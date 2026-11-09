@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../services/api_service.dart';
+import '../services/app_update_service.dart';
 import 'login_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -73,7 +74,7 @@ class ProfileScreen extends StatelessWidget {
                   const Divider(height: 1),
                   _tile(Icons.support_agent_outlined, '24x7 Customer Support Hotline', 'Chat & Call assistance'),
                   const Divider(height: 1),
-                  _tile(Icons.info_outline, 'About Locki Hyperlocal Super App', 'Version 1.0.0 (Fast & Secure)'),
+                  _tile(Icons.info_outline, 'About Locki Hyperlocal Super App', 'Version ${AppUpdateService.currentVersion} (Fast & Secure)'),
                 ],
               ),
             ),

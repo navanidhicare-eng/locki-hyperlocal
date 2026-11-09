@@ -861,9 +861,9 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                Text('Loki App v2.4.0', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                Text('Hyperlocal Network', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8), fontWeight: FontWeight.bold)),
+              children: [
+                Text('Loki App v${AppUpdateService.currentVersion}', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                const Text('Hyperlocal Network', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8), fontWeight: FontWeight.bold)),
               ],
             ),
           ),
