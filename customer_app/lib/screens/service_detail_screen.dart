@@ -360,10 +360,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Colors.grey.shade300),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.location_on, color: AppConstants.primary, size: 18),
-                    SizedBox(width: 8),
+                    const Icon(Icons.location_on, color: AppConstants.primary, size: 18),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         '${ApiService.selectedLocationTitle}, ${ApiService.selectedLocationSubtitle}',

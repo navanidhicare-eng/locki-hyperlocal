@@ -2,12 +2,12 @@
   "customer_app": {
     "appId": "customer_app",
     "appName": "Locki Customer",
-    "version": "1.0.7",
-    "buildNumber": 8,
+    "version": "1.0.8",
+    "buildNumber": 9,
     "apkFileName": "customer_app.apk",
-    "changelog": "Cleaned sidebar navigation, direct cash and UPI payments, real-time notifications",
+    "changelog": "Smart instant search for services, rentals, kirana and categories with history & live recommendations",
     "isForceUpdate": false,
-    "updatedAt": "2026-11-09T15:45:00.000Z"
+    "updatedAt": "2026-11-09T16:00:00.000Z"
   },
   "partner_app": {
     "appId": "partner_app",

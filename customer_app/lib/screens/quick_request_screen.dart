@@ -8,11 +8,13 @@ import 'order_tracking_screen.dart';
 class QuickRequestScreen extends StatefulWidget {
   final ServiceCategory? preselectedCategory;
   final Map<String, dynamic>? preselectedProvider;
+  final String? initialProblemDescription;
 
   const QuickRequestScreen({
     Key? key,
     this.preselectedCategory,
     this.preselectedProvider,
+    this.initialProblemDescription,
   }) : super(key: key);
 
   @override
@@ -46,6 +48,9 @@ class _QuickRequestScreenState extends State<QuickRequestScreen> {
   }
 
   void _initUserData() {
+    if (widget.initialProblemDescription != null && widget.initialProblemDescription!.isNotEmpty) {
+      _descriptionController.text = widget.initialProblemDescription!;
+    }
     final user = _api.currentUser;
     if (user != null) {
       if (user['phone'] != null && user['phone'].toString().isNotEmpty) {

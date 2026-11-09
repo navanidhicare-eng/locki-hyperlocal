@@ -225,6 +225,23 @@ class ApiService {
     return [];
   }
 
+  // Unified Smart Search (Services, Categories, Subcategories, Rentals, Stores)
+  Future<Map<String, dynamic>?> smartSearch(String query) async {
+    try {
+      final uri = Uri.parse('${AppConstants.baseUrl}/search?q=${Uri.encodeComponent(query)}');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true) {
+          return Map<String, dynamic>.from(data);
+        }
+      }
+    } catch (e) {
+      print('Smart search error: $e');
+    }
+    return null;
+  }
+
   // Place a new booking
   Future<OrderModel?> placeOrder({
     required String serviceId,

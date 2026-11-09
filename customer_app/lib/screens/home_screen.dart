@@ -16,6 +16,7 @@ import 'profile_screen.dart';
 import 'quick_request_screen.dart';
 import 'rental_marketplace_screen.dart';
 import 'shop_marketplace_screen.dart';
+import 'smart_search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -1658,30 +1659,46 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
                     const SizedBox(height: 14),
 
-                    // 2. SEARCH BAR (Under Scrolling Banner as requested)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.grey.shade200),
-                        boxShadow: [
-                          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2))
-                        ],
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.search, color: AppConstants.textDim),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Search plumber, electrician, delivery, mechanic...',
-                              style: TextStyle(color: AppConstants.textDim, fontSize: 13),
-                              overflow: TextOverflow.ellipsis,
+                    // 2. SMART SEARCH BAR (Tap opens SmartSearchScreen with live filters & history)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const SmartSearchScreen()),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.grey.shade200),
+                          boxShadow: [
+                            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 3))
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.search, color: AppConstants.primary, size: 21),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'Search plumber, electrician, delivery, mechanic...',
+                                style: TextStyle(color: AppConstants.textDim, fontSize: 13),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                          Icon(Icons.mic, color: AppConstants.primary, size: 18),
-                        ],
+                            Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: AppConstants.primary.withOpacity(0.08),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.mic, color: AppConstants.primary, size: 17),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
 
