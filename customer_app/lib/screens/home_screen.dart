@@ -6,10 +6,12 @@ import '../models/category_model.dart';
 import '../models/service_model.dart';
 import '../services/api_service.dart';
 import '../services/app_update_service.dart';
+import '../services/customer_notification_service.dart';
 import 'category_detail_screen.dart';
 import 'coming_soon_screen.dart';
 import 'login_screen.dart';
 import 'my_orders_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'quick_request_screen.dart';
 import 'rental_marketplace_screen.dart';
@@ -64,6 +66,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _adBannerController = PageController(viewportFraction: 0.78);
     _startAdTimer();
     _startSpotlightTimer();
+
+    // Start Real-Time Customer Notification Service (No Firebase needed)
+    CustomerNotificationService().start();
 
     // Auto-sync banners from Admin every 6 seconds
     _promoSyncTimer = Timer.periodic(const Duration(seconds: 6), (_) {
@@ -122,6 +127,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    CustomerNotificationService().stop();
     _promoSyncTimer?.cancel();
     _bannerTimer?.cancel();
     _bannerController.dispose();
@@ -135,6 +141,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       AppUpdateService.checkForUpdates(context);
+      CustomerNotificationService().checkNewNotifications();
     }
   }
 
@@ -1621,10 +1628,55 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         actions: [
           Container(
             margin: const EdgeInsets.only(right: 14),
-            child: CircleAvatar(
-              radius: 18,
-              backgroundColor: AppConstants.primary.withOpacity(0.1),
-              child: const Icon(Icons.notifications_none, color: AppConstants.primary, size: 20),
+            child: ValueListenableBuilder<int>(
+              valueListenable: CustomerNotificationService().unreadCountNotifier,
+              builder: (context, unreadCount, child) {
+                return Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                        );
+                      },
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: AppConstants.primary.withOpacity(0.1),
+                        child: const Icon(Icons.notifications_none, color: AppConstants.primary, size: 20),
+                      ),
+                    ),
+                    if (unreadCount > 0)
+                      Positioned(
+                        top: 2,
+                        right: 2,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: Colors.redAccent,
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Text(
+                            unreadCount > 9 ? '9+' : unreadCount.toString(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ],

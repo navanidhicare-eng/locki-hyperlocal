@@ -1,10 +1,15 @@
 package com.loki.customer_app
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -13,6 +18,7 @@ import java.io.File
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.locki.app/installer"
+    private val NOTIF_CHANNEL_ID = "locki_customer_alerts"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -44,6 +50,51 @@ class MainActivity : FlutterActivity() {
                         result.success(map)
                     } catch (e: Exception) {
                         result.error("VERSION_ERROR", e.message, null)
+                    }
+                }
+                "showNativeNotification" -> {
+                    try {
+                        val title = call.argument<String>("title") ?: "Locki Alert"
+                        val body = call.argument<String>("body") ?: ""
+                        val notifId = (System.currentTimeMillis() % 100000).toInt()
+
+                        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            val channel = NotificationChannel(
+                                NOTIF_CHANNEL_ID,
+                                "Locki Customer Updates & Offers",
+                                NotificationManager.IMPORTANCE_HIGH
+                            ).apply {
+                                description = "Notifications for new services, products and discounts"
+                                enableVibration(true)
+                            }
+                            notificationManager.createNotificationChannel(channel)
+                        }
+
+                        val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        }
+                        val pendingIntent = PendingIntent.getActivity(
+                            this,
+                            0,
+                            intent,
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_UPDATE_CURRENT
+                        )
+
+                        val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
+                            .setSmallIcon(R.mipmap.ic_launcher)
+                            .setContentTitle(title)
+                            .setContentText(body)
+                            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                            .setPriority(NotificationCompat.PRIORITY_HIGH)
+                            .setAutoCancel(true)
+                            .setContentIntent(pendingIntent)
+
+                        notificationManager.notify(notifId, builder.build())
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("NOTIFICATION_ERROR", e.message, null)
                     }
                 }
                 "installApk" -> {

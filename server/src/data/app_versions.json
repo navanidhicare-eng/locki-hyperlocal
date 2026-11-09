@@ -2,12 +2,12 @@
   "customer_app": {
     "appId": "customer_app",
     "appName": "Locki Customer",
-    "version": "1.0.5",
-    "buildNumber": 6,
+    "version": "1.0.6",
+    "buildNumber": 7,
     "apkFileName": "customer_app.apk",
-    "changelog": "Interactive Delivery Location Selector, Local Chodavaram/Anakapalli Town Setup.",
+    "changelog": "Real-time notifications for new services & products, interactive location selector, quick request autofill",
     "isForceUpdate": false,
-    "updatedAt": "2026-11-09T14:30:00.000Z"
+    "updatedAt": "2026-11-09T15:15:00.000Z"
   },
   "partner_app": {
     "appId": "partner_app",

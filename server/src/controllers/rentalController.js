@@ -299,6 +299,22 @@ exports.createRental = async (req, res) => {
     list.unshift(newRental);
     db.save();
 
+    // Broadcast notification to all customers
+    try {
+      const { createNotificationInternal } = require('./notificationController');
+      const itemTitle = newRental.title || newRental.name || 'Equipment';
+      createNotificationInternal({
+        type: 'new_product',
+        title: `🛍️ New Rental Item: ${itemTitle}`,
+        message: `${itemTitle} is now available for rent at ₹${newRental.price}/${newRental.period || 'day'} by ${newRental.businessName || 'Verified Store'}. Tap to view & rent!`,
+        imageUrl: newRental.imageUrl || (Array.isArray(newRental.images) && newRental.images[0]) || '',
+        targetScreen: 'rentals',
+        targetId: newRental.id
+      }, req.app.get('io'));
+    } catch (e) {
+      console.error('[RentalNotificationError]', e);
+    }
+
     res.status(201).json({
       success: true,
       message: 'Rental listing published successfully',

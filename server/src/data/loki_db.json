@@ -5963,5 +5963,27 @@
       ],
       "createdAt": "2026-11-07T14:48:33.631Z"
     }
+  ],
+  "notifications": [
+    {
+      "id": "notif_mw9eh0d3_rq05",
+      "type": "new_service",
+      "title": "? Test Service Alert!",
+      "message": "AC Repair & Electrician booking is now live in Chodavaram!",
+      "imageUrl": "",
+      "targetScreen": "services",
+      "targetId": "",
+      "createdAt": "2026-11-09T15:12:28.695Z"
+    },
+    {
+      "id": "notif_welcome",
+      "type": "promo",
+      "title": "🎉 Welcome to Locki Hyperlocal!",
+      "message": "Book local home services, store rentals & daily kirana with 0% platform fee.",
+      "imageUrl": "",
+      "targetScreen": "explore",
+      "targetId": "",
+      "createdAt": "2026-11-09T14:59:21.543Z"
+    }
   ]
 }

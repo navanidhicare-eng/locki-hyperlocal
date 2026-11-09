@@ -49,6 +49,20 @@ exports.createService = (req, res) => {
 
   db.save();
 
+  // Broadcast notification to all customers
+  try {
+    const { createNotificationInternal } = require('./notificationController');
+    createNotificationInternal({
+      type: 'new_service',
+      title: `🎉 New Service: ${name}`,
+      message: `${name} is now available in your area starting at ₹${basePrice}. Tap to book verified doorstep specialists!`,
+      targetScreen: 'services',
+      targetId: newService.id
+    }, req.app.get('io'));
+  } catch (e) {
+    console.error('[ServiceNotificationError]', e);
+  }
+
   res.status(201).json({
     success: true,
     message: 'Service created successfully',

@@ -23,6 +23,7 @@ const uploadRoutes = require('./routes/uploadRoutes');
 const rentalRoutes = require('./routes/rentalRoutes');
 const productRoutes = require('./routes/productRoutes');
 const appUpdateRoutes = require('./routes/appUpdateRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -79,6 +80,7 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/rentals', rentalRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/app-updates', appUpdateRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // 404 handler
 app.use((req, res) => {

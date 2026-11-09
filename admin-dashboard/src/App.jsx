@@ -47,7 +47,9 @@ import {
   UploadCloud,
   Image as ImageIcon,
   Store,
-  CheckSquare
+  CheckSquare,
+  Bell,
+  Send
 } from 'lucide-react';
 
 const API_BASE = 'http://localhost:5000/api';
@@ -152,12 +154,21 @@ export default function App() {
   const [promoOffer, setPromoOffer] = useState('');
   const [promoSubtitle, setPromoSubtitle] = useState('');
   const [promoDescription, setPromoDescription] = useState('');
-  const [promoLocation, setPromoLocation] = useState('Main Road, Madhapur, Hyderabad');
+  const [promoLocation, setPromoLocation] = useState('Main Road, Chodavaram Town, Anakapalli');
   const [promoImageUrl, setPromoImageUrl] = useState('');
   const [promoCta, setPromoCta] = useState('Explore Offers');
   const [promoCode, setPromoCode] = useState('');
   const [promoActive, setPromoActive] = useState(true);
   const [promoPriority, setPromoPriority] = useState(1);
+  const [promoNotifyCustomers, setPromoNotifyCustomers] = useState(true);
+
+  // Broadcast Push Notification State
+  const [showNotificationModal, setShowNotificationModal] = useState(false);
+  const [notifTitle, setNotifTitle] = useState('');
+  const [notifMessage, setNotifMessage] = useState('');
+  const [notifType, setNotifType] = useState('new_product'); // 'new_product' | 'new_service' | 'promo'
+  const [notifScreen, setNotifScreen] = useState('explore');
+  const [notifSending, setNotifSending] = useState(false);
 
   // Multi-Business Requests & Lease/Rentals State
   const [businessRequests, setBusinessRequests] = useState([]);
@@ -426,6 +437,21 @@ export default function App() {
 
       const resData = await res.json();
       if (resData.success) {
+        // Automatically broadcast push notification to all customer mobile apps if checked
+        if (!editingPromo && promoNotifyCustomers) {
+          fetch(`${API_BASE}/notifications/broadcast`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: `🎉 ${payload.title || 'New Announcement'}`,
+              message: payload.offer ? `${payload.offer} - ${payload.subtitle || payload.description}` : (payload.subtitle || payload.description || 'Check out our new spotlight update!'),
+              type: 'promo',
+              imageUrl: payload.imageUrl,
+              targetScreen: 'explore'
+            })
+          }).catch(e => console.error('Auto notification error:', e));
+        }
+
         setShowPromoModal(false);
         resetPromoForm();
         loadData();
@@ -435,6 +461,41 @@ export default function App() {
     } catch (err) {
       console.error('Error saving promo:', err);
       alert('Failed to save promotion');
+    }
+  };
+
+  const handleSendNotification = async (e) => {
+    e.preventDefault();
+    if (!notifTitle.trim()) {
+      alert('Please enter a notification title');
+      return;
+    }
+    setNotifSending(true);
+    try {
+      const res = await fetch(`${API_BASE}/notifications/broadcast`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: notifTitle.trim(),
+          message: notifMessage.trim(),
+          type: notifType,
+          targetScreen: notifScreen
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('🎉 Push notification sent successfully to all customer mobile apps!');
+        setShowNotificationModal(false);
+        setNotifTitle('');
+        setNotifMessage('');
+      } else {
+        alert(data.message || 'Failed to broadcast notification');
+      }
+    } catch (err) {
+      console.error('Error broadcasting notification:', err);
+      alert('Failed to send notification: ' + err.message);
+    } finally {
+      setNotifSending(false);
     }
   };
 
@@ -1657,27 +1718,49 @@ export default function App() {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             {activeTab === 'promotions' ? (
-              <button
-                onClick={() => {
-                  resetPromoForm();
-                  setShowPromoModal(true);
-                }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  background: 'linear-gradient(135deg, #DE4915 0%, #B8350B 100%)',
-                  color: '#fff',
-                  padding: '9px 18px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontWeight: 600,
-                  fontSize: '0.85rem',
-                  boxShadow: '0 4px 14px rgba(222, 73, 21, 0.3)',
-                  cursor: 'pointer'
-                }}
-              >
-                <Plus size={16} /> Create New Ad / Banner
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  onClick={() => setShowNotificationModal(true)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    background: '#0F172A',
+                    color: '#fff',
+                    padding: '9px 16px',
+                    borderRadius: 'var(--radius-sm)',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.15)',
+                    cursor: 'pointer',
+                    border: 'none'
+                  }}
+                >
+                  <Bell size={16} color="#F59E0B" /> Broadcast Notification
+                </button>
+                <button
+                  onClick={() => {
+                    resetPromoForm();
+                    setShowPromoModal(true);
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    background: 'linear-gradient(135deg, #DE4915 0%, #B8350B 100%)',
+                    color: '#fff',
+                    padding: '9px 18px',
+                    borderRadius: 'var(--radius-sm)',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    boxShadow: '0 4px 14px rgba(222, 73, 21, 0.3)',
+                    cursor: 'pointer',
+                    border: 'none'
+                  }}
+                >
+                  <Plus size={16} /> Create New Ad / Banner
+                </button>
+              </div>
             ) : activeTab === 'tree' ? (
               <button
                 onClick={handleOpenAddCategory}
@@ -6019,6 +6102,30 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Instant Push Notification Option */}
+              {!editingPromo && (
+                <div style={{
+                  padding: '10px 14px',
+                  borderRadius: 8,
+                  background: '#EFF6FF',
+                  border: '1px solid #BFDBFE',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10
+                }}>
+                  <input
+                    type="checkbox"
+                    id="promoNotify"
+                    checked={promoNotifyCustomers}
+                    onChange={(e) => setPromoNotifyCustomers(e.target.checked)}
+                    style={{ width: 18, height: 18, accentColor: '#2563EB', cursor: 'pointer' }}
+                  />
+                  <label htmlFor="promoNotify" style={{ fontSize: '0.8rem', color: '#1E40AF', fontWeight: 600, cursor: 'pointer' }}>
+                    📢 Send instant mobile push notification to all customers for this new ad
+                  </label>
+                </div>
+              )}
+
               {/* Submit / Cancel Buttons */}
               <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
                 <button
@@ -6033,6 +6140,209 @@ export default function App() {
                   style={{ flex: 1.5, padding: '11px', borderRadius: 8, background: 'linear-gradient(135deg, #DE4915 0%, #B8350B 100%)', color: '#fff', fontWeight: 700, cursor: 'pointer', border: 'none', boxShadow: '0 4px 14px rgba(222, 73, 21, 0.3)' }}
                 >
                   {editingPromo ? 'Update Advertisement' : 'Publish Ad to Customer App'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 5B. MODAL: BROADCAST CUSTOMER PUSH NOTIFICATION */}
+      {showNotificationModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(15, 23, 42, 0.55)',
+          backdropFilter: 'blur(6px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 110,
+          padding: 16
+        }}>
+          <div className="glass-panel" style={{
+            background: '#fff',
+            borderRadius: 16,
+            width: '100%',
+            maxWidth: 520,
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+            border: '1px solid #E2E8F0',
+            overflow: 'hidden'
+          }}>
+            <div style={{
+              padding: '18px 22px',
+              borderBottom: '1px solid var(--border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: '#F8FAFC'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Bell size={20} color="#D97706" />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
+                    📢 Broadcast Customer Notification
+                  </h3>
+                  <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                    Fires system status bar push notifications to customer mobile phones
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowNotificationModal(false)}
+                style={{
+                  background: '#F1F5F9',
+                  border: 'none',
+                  borderRadius: 20,
+                  width: 32,
+                  height: 32,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer'
+                }}
+              >
+                <X size={16} color="var(--text-muted)" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendNotification} style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Notification Type</label>
+                <select
+                  value={notifType}
+                  onChange={(e) => setNotifType(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border)',
+                    marginTop: 4,
+                    fontSize: '0.85rem'
+                  }}
+                >
+                  <option value="new_service">🛠️ New Service Added (e.g. Electrician, AC Repair)</option>
+                  <option value="new_product">🛍️ New Product Added (e.g. Kirana, Farm Fresh, Store item)</option>
+                  <option value="promo">🎉 Special Promotion / Discount Offer</option>
+                  <option value="alert">📢 General Town Announcement</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. ⚡ New High-Speed AC Service Available!"
+                  value={notifTitle}
+                  onChange={(e) => setNotifTitle(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border)',
+                    marginTop: 4,
+                    fontSize: '0.85rem',
+                    fontWeight: 600
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Message Body *</label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="e.g. Book verified local technicians in Chodavaram now with 0% platform fee and doorstep service."
+                  value={notifMessage}
+                  onChange={(e) => setNotifMessage(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border)',
+                    marginTop: 4,
+                    fontSize: '0.85rem',
+                    resize: 'none'
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Target Screen on Tap</label>
+                <select
+                  value={notifScreen}
+                  onChange={(e) => setNotifScreen(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border)',
+                    marginTop: 4,
+                    fontSize: '0.85rem'
+                  }}
+                >
+                  <option value="explore">🏠 Home Explore Screen</option>
+                  <option value="services">🛠️ Services Catalog</option>
+                  <option value="rental">🏠 Rental Marketplace</option>
+                  <option value="kirana">🛒 Local Stores & Kirana</option>
+                </select>
+              </div>
+
+              <div style={{
+                background: '#F8FAFC',
+                border: '1px dashed #CBD5E1',
+                padding: '12px 14px',
+                borderRadius: 8,
+                fontSize: '0.78rem',
+                color: '#64748B'
+              }}>
+                ℹ️ <strong>Direct Native Push:</strong> No Firebase needed. When sent, this pushes to the server notification gateway. Active customer apps receive immediate audio-vibration status alerts and unread bell count increments.
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+                <button
+                  type="button"
+                  onClick={() => setShowNotificationModal(false)}
+                  style={{
+                    flex: 1,
+                    padding: '11px',
+                    borderRadius: 8,
+                    background: '#F1F5F9',
+                    color: 'var(--text-muted)',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    border: 'none'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={notifSending}
+                  style={{
+                    flex: 1.5,
+                    padding: '11px',
+                    borderRadius: 8,
+                    background: 'linear-gradient(135deg, #DE4915 0%, #B8350B 100%)',
+                    color: '#fff',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    border: 'none',
+                    boxShadow: '0 4px 14px rgba(222, 73, 21, 0.3)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8
+                  }}
+                >
+                  <Send size={16} /> {notifSending ? 'Broadcasting...' : 'Broadcast to All Customers'}
                 </button>
               </div>
             </form>
