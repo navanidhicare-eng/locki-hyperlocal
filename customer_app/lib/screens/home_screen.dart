@@ -53,8 +53,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadData();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      AppUpdateService.checkForUpdates(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await AppUpdateService.loadInstalledVersion();
+      if (mounted) setState(() {});
+      if (mounted) AppUpdateService.checkForUpdates(context);
     });
     _bannerController = PageController();
     _startBannerTimer();

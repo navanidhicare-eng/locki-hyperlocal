@@ -1,6 +1,7 @@
 package com.loki.partner_app
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -21,6 +22,29 @@ class MainActivity : FlutterActivity() {
                 "getCacheApkPath" -> {
                     val file = File(cacheDir, "update.apk")
                     result.success(file.absolutePath)
+                }
+                "getAppVersionInfo" -> {
+                    try {
+                        val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getPackageInfo(packageName, 0)
+                        }
+                        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            packageInfo.longVersionCode
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageInfo.versionCode.toLong()
+                        }
+                        val map = mapOf(
+                            "versionName" to (packageInfo.versionName ?: "1.0.0"),
+                            "versionCode" to versionCode
+                        )
+                        result.success(map)
+                    } catch (e: Exception) {
+                        result.error("VERSION_ERROR", e.message, null)
+                    }
                 }
                 "installApk" -> {
                     val filePath = call.argument<String>("filePath")

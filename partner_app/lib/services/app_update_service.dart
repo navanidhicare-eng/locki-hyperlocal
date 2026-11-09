@@ -8,19 +8,38 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/constants.dart';
 
 class AppUpdateService {
-  static const String currentVersion = '1.0.0';
-  static const int currentBuildNumber = 1;
+  static String currentVersion = '1.0.0';
+  static int currentBuildNumber = 1;
   static const String appId = 'partner_app';
 
   static const _installerChannel = MethodChannel('com.locki.app/installer');
   static bool _dialogShowing = false;
   static int? _dismissedBuildNumber;
+  static bool _hasLoadedVersion = false;
+
+  /// Load real package version directly from Android system
+  static Future<void> loadInstalledVersion() async {
+    if (!kIsWeb && Platform.isAndroid) {
+      try {
+        final info = await _installerChannel.invokeMapMethod<String, dynamic>('getAppVersionInfo');
+        if (info != null) {
+          if (info['versionName'] != null) currentVersion = info['versionName'].toString();
+          if (info['versionCode'] != null) currentBuildNumber = (info['versionCode'] as num).toInt();
+          _hasLoadedVersion = true;
+          debugPrint('[Partner AppUpdateService] Native package version: v$currentVersion (build $currentBuildNumber)');
+        }
+      } catch (e) {
+        debugPrint('[Partner AppUpdateService] Error getting package info: $e');
+      }
+    }
+  }
 
   /// Check for updates silently on launch
   static Future<void> checkForUpdates(BuildContext context, {bool showNoUpdateToast = false}) async {
     try {
+      await loadInstalledVersion();
       final uri = Uri.parse('${PartnerConstants.baseUrl}/app-updates/check?appId=$appId&buildNumber=$currentBuildNumber&version=$currentVersion');
-      final res = await http.get(uri).timeout(const Duration(seconds: 4));
+      final res = await http.get(uri).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final latestBuild = data['latestBuildNumber'] as int?;
