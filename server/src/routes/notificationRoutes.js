@@ -7,3 +7,4 @@ router.get('/customer', notificationController.getNotifications);
 router.post('/broadcast', notificationController.createNotification);
 
 module.exports = router;
+

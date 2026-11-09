@@ -134,3 +134,4 @@ exports.createNotification = (req, res) => {
     return res.status(500).json({ success: false, message: 'Server error creating notification' });
   }
 };
+

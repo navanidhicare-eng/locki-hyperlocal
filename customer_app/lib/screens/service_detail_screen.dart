@@ -396,11 +396,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  _paymentChip('Cash on Delivery', selectedPayment, (val) => setModalState(() => selectedPayment = val)),
+                  _paymentChip('Cash on Service', selectedPayment, (val) => setModalState(() => selectedPayment = val)),
                   const SizedBox(width: 8),
-                  _paymentChip('Loki Wallet (₹750)', selectedPayment, (val) => setModalState(() => selectedPayment = val)),
-                  const SizedBox(width: 8),
-                  _paymentChip('UPI / Card', selectedPayment, (val) => setModalState(() => selectedPayment = val)),
+                  _paymentChip('Direct UPI', selectedPayment, (val) => setModalState(() => selectedPayment = val)),
                 ],
               ),
 

@@ -744,36 +744,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-
-                // Loki Wallet Chip in Drawer
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withOpacity(0.15)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: const [
-                          Icon(Icons.account_balance_wallet_outlined, color: AppConstants.accentGold, size: 16),
-                          SizedBox(width: 8),
-                          Text(
-                            'Loki Cash Balance',
-                            style: TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                      const Text(
-                        '₹750.00',
-                        style: TextStyle(fontSize: 14, color: AppConstants.accentGold, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -796,14 +766,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersScreen()));
-                  },
-                ),
-                _buildDrawerItem(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: 'Wallet & Payments',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
                   },
                 ),
                 _buildDrawerItem(
