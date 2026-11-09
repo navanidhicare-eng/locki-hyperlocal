@@ -1019,3 +1019,4 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
     );
   }
 }
+

@@ -146,3 +146,4 @@ exports.smartSearch = (req, res) => {
     });
   }
 };
+

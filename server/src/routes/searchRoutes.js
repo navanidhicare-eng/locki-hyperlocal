@@ -6,3 +6,4 @@ const searchController = require('../controllers/searchController');
 router.get('/', searchController.smartSearch);
 
 module.exports = router;
+
