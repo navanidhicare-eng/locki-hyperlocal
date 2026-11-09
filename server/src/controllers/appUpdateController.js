@@ -83,6 +83,8 @@ exports.checkUpdate = (req, res) => {
 
     const hasUpdate = serverBuild > clientBuild;
 
+    console.log(`>>> [app-updates] Check: appId=${appId}, clientBuild=${clientBuild}, serverBuild=${serverBuild}, hasUpdate=${hasUpdate}`);
+
     return res.json({
       success: true,
       hasUpdate: hasUpdate,

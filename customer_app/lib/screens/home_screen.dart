@@ -24,7 +24,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final ApiService _api = ApiService();
   List<ServiceCategory> _categories = [];
   List<ServiceItem> _trendingServices = [];
@@ -51,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadData();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppUpdateService.checkForUpdates(context);
@@ -117,6 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _promoSyncTimer?.cancel();
     _bannerTimer?.cancel();
     _bannerController.dispose();
@@ -124,6 +126,13 @@ class _HomeScreenState extends State<HomeScreen> {
     _adBannerController.dispose();
     _spotlightTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      AppUpdateService.checkForUpdates(context);
+    }
   }
 
   void _showClothingShopPopup(BuildContext context) {
@@ -836,6 +845,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     Navigator.pop(context);
                   },
                 ),
+                _buildDrawerItem(
+                  icon: Icons.system_update_rounded,
+                  title: 'Check for Updates',
+                  badge: 'v${AppUpdateService.currentVersion}',
+                  badgeColor: AppConstants.primary,
+                  onTap: () {
+                    Navigator.pop(context);
+                    AppUpdateService.checkForUpdates(context, showNoUpdateToast: true);
+                  },
+                ),
                 const Divider(height: 20, color: Color(0xFFF1F5F9)),
                 _buildDrawerItem(
                   icon: Icons.logout_rounded,
@@ -862,7 +881,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Loki App v${AppUpdateService.currentVersion}', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                InkWell(
+                  onTap: () => AppUpdateService.checkForUpdates(context, showNoUpdateToast: true),
+                  child: Text('Loki App v${AppUpdateService.currentVersion}', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                ),
                 const Text('Hyperlocal Network', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8), fontWeight: FontWeight.bold)),
               ],
             ),

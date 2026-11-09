@@ -20,26 +20,29 @@ class AppUpdateService {
   static Future<void> checkForUpdates(BuildContext context, {bool showNoUpdateToast = false}) async {
     try {
       final uri = Uri.parse('${AppConstants.baseUrl}/app-updates/check?appId=$appId&buildNumber=$currentBuildNumber&version=$currentVersion');
-      final res = await http.get(uri).timeout(const Duration(seconds: 4));
+      final res = await http.get(uri).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        final latestBuild = data['latestBuildNumber'] as int?;
-        final isForce = data['isForceUpdate'] == true;
 
         if (data['success'] == true && data['hasUpdate'] == true && !_dialogShowing) {
-          if (!isForce && _dismissedBuildNumber != null && _dismissedBuildNumber == latestBuild && !showNoUpdateToast) {
-            return;
-          }
           if (!context.mounted) return;
           _showUpdateDialog(context, data);
         } else if (showNoUpdateToast && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Your Locki Customer App is up to date! (v$currentVersion)')),
+            SnackBar(
+              content: Text(data['hasUpdate'] == true ? 'Update available!' : 'Your Locki Customer App is up to date! (v$currentVersion)'),
+              backgroundColor: AppConstants.secondary,
+            ),
           );
         }
       }
     } catch (e) {
       debugPrint('Customer AppUpdateService error: $e');
+      if (showNoUpdateToast && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not reach update server: $e'), backgroundColor: Colors.red),
+        );
+      }
     }
   }
 
