@@ -39,6 +39,18 @@ class AppUpdateService {
 
   /// Check for updates silently on launch
   static Future<void> checkForUpdates(BuildContext context, {bool showNoUpdateToast = false}) async {
+    if (kIsWeb) {
+      if (showNoUpdateToast && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('🌐 Locki Web is always running the latest live version!'),
+            backgroundColor: AppConstants.secondary,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+      return;
+    }
     try {
       await loadInstalledVersion();
       final uri = Uri.parse('${AppConstants.baseUrl}/app-updates/check?appId=$appId&buildNumber=$currentBuildNumber&version=$currentVersion');
