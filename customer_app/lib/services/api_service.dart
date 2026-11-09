@@ -13,9 +13,14 @@ class ApiService {
 
   static const String _keyToken = 'locki_customer_token';
   static const String _keyUser = 'locki_customer_user';
+  static const String _keyLocTitle = 'locki_location_title';
+  static const String _keyLocSub = 'locki_location_sub';
 
   String? _authToken;
   Map<String, dynamic>? currentUser;
+
+  static String selectedLocationTitle = 'Chodavaram, Anakapalli';
+  static String selectedLocationSubtitle = 'Station Road / Near RTC Complex';
 
   bool get isLoggedIn => _authToken != null && _authToken!.isNotEmpty;
 
@@ -33,10 +38,40 @@ class ApiService {
           } catch (_) {}
         }
       }
+      await loadSelectedLocation();
       print('[Locki Auth] Init completed. LoggedIn: $isLoggedIn, Token: $_authToken');
     } catch (e) {
       print('[Locki Auth] SharedPreferences error: $e');
     }
+  }
+
+  Future<void> loadSelectedLocation() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final title = prefs.getString(_keyLocTitle);
+      final sub = prefs.getString(_keyLocSub);
+      if (title != null && title.isNotEmpty) {
+        selectedLocationTitle = title;
+        selectedLocationSubtitle = sub ?? '';
+      } else if (currentUser != null && currentUser?['address'] != null && currentUser!['address'].toString().trim().isNotEmpty) {
+        final addr = currentUser!['address'].toString().trim();
+        selectedLocationTitle = addr.contains(',') ? addr.split(',').first.trim() : addr;
+        selectedLocationSubtitle = addr;
+      } else {
+        selectedLocationTitle = 'Chodavaram, Anakapalli';
+        selectedLocationSubtitle = 'Station Road / Near RTC Complex';
+      }
+    } catch (_) {}
+  }
+
+  Future<void> saveSelectedLocation(String title, String subtitle) async {
+    selectedLocationTitle = title;
+    selectedLocationSubtitle = subtitle;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keyLocTitle, title);
+      await prefs.setString(_keyLocSub, subtitle);
+    } catch (_) {}
   }
 
   Future<void> _persistAuth() async {

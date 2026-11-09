@@ -365,7 +365,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     Icon(Icons.location_on, color: AppConstants.primary, size: 18),
                     SizedBox(width: 8),
                     Expanded(
-                      child: Text('Flat 402, Green Meadows, Madhapur, Hyderabad', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                      child: Text(
+                        '${ApiService.selectedLocationTitle}, ${ApiService.selectedLocationSubtitle}',
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                      ),
                     ),
                   ],
                 ),
@@ -412,7 +415,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           setModalState(() => isSubmitting = true);
                           final order = await _api.placeOrder(
                             serviceId: widget.service.id,
-                            customerAddress: 'Flat 402, Green Meadows, Madhapur, Hyderabad',
+                            customerAddress: '${ApiService.selectedLocationTitle}, ${ApiService.selectedLocationSubtitle}',
                             paymentMethod: selectedPayment,
                             notes: notesController.text,
                           );

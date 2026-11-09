@@ -54,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _loadData();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _api.loadSelectedLocation();
       await AppUpdateService.loadInstalledVersion();
       if (mounted) setState(() {});
       if (mounted) AppUpdateService.checkForUpdates(context);
@@ -329,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   SizedBox(width: 3),
                                   Expanded(
                                     child: Text(
-                                      'Main Road, Madhapur (Opp. Metro Pillar 118)',
+                                      'Main Road, Chodavaram (Near RTC Complex)',
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 11,
@@ -620,6 +621,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _loadData() async {
     setState(() => _loading = true);
+    await _api.loadSelectedLocation();
     final cats = await _api.fetchCategories();
     final srvs = await _api.fetchServices();
     await _syncPromotions();
@@ -802,9 +804,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   title: 'Saved Addresses',
                   onTap: () {
                     Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Saved: Flat 402, Green Meadows, Madhapur, Hyderabad')),
-                    );
+                    _showLocationPicker(context);
                   },
                 ),
                 _buildDrawerItem(
@@ -892,6 +892,174 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showLocationPicker(BuildContext context) {
+    final customController = TextEditingController(text: ApiService.selectedLocationSubtitle);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: EdgeInsets.only(
+          top: 20,
+          left: 20,
+          right: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+        ),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+                ),
+              ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppConstants.primary.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.location_on, color: AppConstants.primary, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Select Delivery Location', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppConstants.secondary)),
+                        Text('సర్వీస్ లేదా డెలివరీ ప్రాంతాన్ని ఎంచుకోండి', style: TextStyle(fontSize: 11, color: AppConstants.textMuted)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // Custom Address Input
+              const Text('Enter Custom Area / Colony / Town:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppConstants.secondary)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: customController,
+                      decoration: InputDecoration(
+                        hintText: 'e.g. Chodavaram, RCM Area, Anakapalli',
+                        hintStyle: const TextStyle(fontSize: 13, color: AppConstants.textDim),
+                        prefixIcon: const Icon(Icons.search, size: 20, color: AppConstants.primary),
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppConstants.primary, width: 1.5)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppConstants.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () async {
+                      final text = customController.text.trim();
+                      if (text.isNotEmpty) {
+                        final parts = text.split(',');
+                        final title = parts.first.trim();
+                        final sub = parts.length > 1 ? parts.sublist(1).join(',').trim() : text;
+                        await _api.saveSelectedLocation(title, sub);
+                        if (mounted) setState(() {});
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Location updated to: $title'), backgroundColor: AppConstants.secondary),
+                        );
+                      }
+                    },
+                    child: const Text('Save', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              const Text('Quick Select Nearby Towns:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppConstants.textMuted)),
+              const SizedBox(height: 10),
+
+              _buildLocationTile(
+                ctx,
+                title: 'Chodavaram, Anakapalli',
+                subtitle: 'Station Road / Near RTC Bus Complex',
+                isCurrent: ApiService.selectedLocationTitle.contains('Chodavaram'),
+              ),
+              _buildLocationTile(
+                ctx,
+                title: 'RCM Church Area, Chodavaram',
+                subtitle: 'RCM Street / Main Market Road',
+                isCurrent: ApiService.selectedLocationTitle.contains('RCM'),
+              ),
+              _buildLocationTile(
+                ctx,
+                title: 'Anakapalli Town',
+                subtitle: 'Ring Road / RTC Bus Stand / Gandhi Statue',
+                isCurrent: ApiService.selectedLocationTitle.contains('Anakapalli') && !ApiService.selectedLocationTitle.contains('Chodavaram'),
+              ),
+              _buildLocationTile(
+                ctx,
+                title: 'Visakhapatnam City',
+                subtitle: 'Gajuwaka / Dwaraka Nagar / MVP Colony',
+                isCurrent: ApiService.selectedLocationTitle.contains('Visakhapatnam'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLocationTile(BuildContext ctx, {required String title, required String subtitle, required bool isCurrent}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: isCurrent ? AppConstants.primary.withOpacity(0.08) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isCurrent ? AppConstants.primary : Colors.grey.shade200,
+          width: isCurrent ? 1.5 : 1,
+        ),
+      ),
+      child: ListTile(
+        leading: Icon(
+          isCurrent ? Icons.check_circle : Icons.location_city_rounded,
+          color: isCurrent ? AppConstants.primary : AppConstants.textMuted,
+        ),
+        title: Text(title, style: TextStyle(fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600, fontSize: 13, color: AppConstants.secondary)),
+        subtitle: Text(subtitle, style: const TextStyle(fontSize: 11, color: AppConstants.textMuted)),
+        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: AppConstants.textDim),
+        onTap: () async {
+          await _api.saveSelectedLocation(title, subtitle);
+          if (mounted) setState(() {});
+          Navigator.pop(ctx);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Location updated to: $title'), backgroundColor: AppConstants.secondary),
+          );
+        },
       ),
     );
   }
@@ -1413,30 +1581,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              child: InkWell(
+                onTap: () => _showLocationPicker(context),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.location_on, color: AppConstants.primary, size: 15),
-                      const SizedBox(width: 3),
-                      const Flexible(
-                        child: Text(
-                          'Madhapur, Hyderabad',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppConstants.secondary),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on, color: AppConstants.primary, size: 15),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              ApiService.selectedLocationTitle,
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppConstants.secondary),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Icon(Icons.keyboard_arrow_down, color: Colors.grey.shade600, size: 16),
+                        ],
                       ),
-                      const SizedBox(width: 2),
-                      Icon(Icons.keyboard_arrow_down, color: Colors.grey.shade600, size: 16),
+                      Text(
+                        ApiService.selectedLocationSubtitle.isNotEmpty
+                            ? ApiService.selectedLocationSubtitle
+                            : 'Select delivery location',
+                        style: const TextStyle(fontSize: 11, color: AppConstants.textMuted),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
-                  const Text(
-                    'Flat 402, Green Meadows',
-                    style: TextStyle(fontSize: 11, color: AppConstants.textMuted),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                ),
               ),
             ),
           ],

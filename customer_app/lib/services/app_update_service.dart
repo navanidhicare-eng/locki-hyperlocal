@@ -8,8 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/constants.dart';
 
 class AppUpdateService {
-  static String currentVersion = '1.0.4';
-  static int currentBuildNumber = 5;
+  static String currentVersion = '1.0.5';
+  static int currentBuildNumber = 6;
   static const String appId = 'customer_app';
 
   static const _installerChannel = MethodChannel('com.locki.app/installer');
