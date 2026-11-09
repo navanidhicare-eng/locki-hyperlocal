@@ -30,10 +30,10 @@ class _QuickRequestScreenState extends State<QuickRequestScreen> {
   Map<String, dynamic>? _selectedChildTask;
 
   final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _addressController = TextEditingController(text: 'Station Road, Chodavaram Town');
-  final TextEditingController _mandalController = TextEditingController(text: 'Chodavaram');
-  final TextEditingController _phoneController = TextEditingController(text: '9010737882');
-  final TextEditingController _nameController = TextEditingController(text: 'Gandepalli Prasad');
+  final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _mandalController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
 
   String _selectedPaymentMethod = 'Cash on Service / Direct UPI';
   bool _isSubmitting = false;
@@ -41,7 +41,28 @@ class _QuickRequestScreenState extends State<QuickRequestScreen> {
   @override
   void initState() {
     super.initState();
+    _initUserData();
     _loadCategories();
+  }
+
+  void _initUserData() {
+    final user = _api.currentUser;
+    if (user != null) {
+      if (user['phone'] != null && user['phone'].toString().isNotEmpty) {
+        _phoneController.text = user['phone'].toString();
+      }
+      if (user['name'] != null && user['name'].toString().isNotEmpty) {
+        _nameController.text = user['name'].toString();
+      }
+    }
+    if (ApiService.selectedLocationTitle.isNotEmpty) {
+      _mandalController.text = ApiService.selectedLocationTitle;
+    }
+    if (ApiService.selectedLocationSubtitle.isNotEmpty) {
+      _addressController.text = ApiService.selectedLocationSubtitle;
+    } else if (user != null && user['address'] != null) {
+      _addressController.text = user['address'].toString();
+    }
   }
 
   Future<void> _loadCategories() async {
