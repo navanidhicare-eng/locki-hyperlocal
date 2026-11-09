@@ -73,17 +73,34 @@ exports.checkUpdate = (req, res) => {
       });
     }
 
-    const clientBuild = parseInt(buildNumber, 10) || 1;
+    const rawClientBuild = parseInt(buildNumber, 10) || 1;
+    // Normalize Flutter split-per-abi version codes (e.g. 1005 -> 5, 2005 -> 5, 3005 -> 5)
+    const clientBuild = rawClientBuild >= 1000 ? (rawClientBuild % 1000) : rawClientBuild;
     const serverBuild = parseInt(appRelease.buildNumber, 10) || 1;
+
+    // Also support semver comparison if versions are provided
+    function compareSemver(v1, v2) {
+      if (!v1 || !v2) return 0;
+      const p1 = v1.toString().replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+      const p2 = v2.toString().replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(p1.length, p2.length); i++) {
+        const num1 = p1[i] || 0;
+        const num2 = p2[i] || 0;
+        if (num1 > num2) return 1;
+        if (num1 < num2) return -1;
+      }
+      return 0;
+    }
+
+    const semverDiff = compareSemver(appRelease.version, version);
+    const hasUpdate = (serverBuild > clientBuild) || (semverDiff > 0);
 
     // Build the dynamic APK download URL
     const protocol = req.protocol || 'http';
     const host = req.get('host') || 'localhost:5000';
     const downloadUrl = `${protocol}://${host}/api/app-updates/download/${appId}`;
 
-    const hasUpdate = serverBuild > clientBuild;
-
-    console.log(`>>> [app-updates] Check: appId=${appId}, clientBuild=${clientBuild}, serverBuild=${serverBuild}, hasUpdate=${hasUpdate}`);
+    console.log(`>>> [app-updates] Check: appId=${appId}, clientBuild=${clientBuild} (raw=${rawClientBuild}, ver=${version}), serverBuild=${serverBuild} (ver=${appRelease.version}), hasUpdate=${hasUpdate}`);
 
     return res.json({
       success: true,

@@ -24,7 +24,10 @@ class AppUpdateService {
         final info = await _installerChannel.invokeMapMethod<String, dynamic>('getAppVersionInfo');
         if (info != null) {
           if (info['versionName'] != null) currentVersion = info['versionName'].toString();
-          if (info['versionCode'] != null) currentBuildNumber = (info['versionCode'] as num).toInt();
+          if (info['versionCode'] != null) {
+            final rawCode = (info['versionCode'] as num).toInt();
+            currentBuildNumber = rawCode >= 1000 ? (rawCode % 1000) : rawCode;
+          }
           _hasLoadedVersion = true;
           debugPrint('[Partner AppUpdateService] Native package version: v$currentVersion (build $currentBuildNumber)');
         }
