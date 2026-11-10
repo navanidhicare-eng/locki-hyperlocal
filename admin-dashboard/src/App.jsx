@@ -2225,11 +2225,11 @@ export default function App() {
                                     fontWeight: 700,
                                     padding: '1px 6px',
                                     borderRadius: 4,
-                                    background: cat.businessType === 'rental' ? '#FAF5FF' : cat.businessType === 'shop' ? '#ECFDF5' : '#EFF6FF',
-                                    color: cat.businessType === 'rental' ? '#7E22CE' : cat.businessType === 'shop' ? '#047857' : '#1D4ED8',
-                                    border: `1px solid ${cat.businessType === 'rental' ? '#E9D5FF' : cat.businessType === 'shop' ? '#A7F3D0' : '#BFDBFE'}`
+                                    background: cat.businessType === 'buy_sell' ? '#FEF3C7' : cat.businessType === 'rental' ? '#FAF5FF' : cat.businessType === 'shop' ? '#ECFDF5' : '#EFF6FF',
+                                    color: cat.businessType === 'buy_sell' ? '#B45309' : cat.businessType === 'rental' ? '#7E22CE' : cat.businessType === 'shop' ? '#047857' : '#1D4ED8',
+                                    border: `1px solid ${cat.businessType === 'buy_sell' ? '#FDE68A' : cat.businessType === 'rental' ? '#E9D5FF' : cat.businessType === 'shop' ? '#A7F3D0' : '#BFDBFE'}`
                                   }}>
-                                    {cat.businessType === 'rental' ? '🏠 Rental' : cat.businessType === 'shop' ? '🏪 Shop' : '🛠️ Service'}
+                                    {cat.businessType === 'buy_sell' ? '🤝 Resale' : cat.businessType === 'rental' ? '🏠 Rental' : cat.businessType === 'shop' ? '🏪 Shop' : '🛠️ Service'}
                                   </span>
                                 </div>
                               </div>
@@ -5076,11 +5076,12 @@ export default function App() {
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-main)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
                   Category Type / Business Model *
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 8 }}>
                   {[
                     { id: 'service', label: 'Service', desc: 'On-Demand Works', icon: '🛠️', bg: '#EFF6FF', border: '#3B82F6', activeColor: '#1D4ED8' },
                     { id: 'shop', label: 'Shop / Retail', desc: 'Store & Products', icon: '🏪', bg: '#ECFDF5', border: '#10B981', activeColor: '#047857' },
-                    { id: 'rental', label: 'Lease & Rental', desc: 'Rentals & Assets', icon: '🏠', bg: '#FAF5FF', border: '#8B5CF6', activeColor: '#6D28D9' }
+                    { id: 'rental', label: 'Lease & Rental', desc: 'Rentals & Assets', icon: '🏠', bg: '#FAF5FF', border: '#8B5CF6', activeColor: '#6D28D9' },
+                    { id: 'buy_sell', label: 'Buy & Sell', desc: 'Resale & Used Goods', icon: '🤝', bg: '#FEF3C7', border: '#D97706', activeColor: '#92400E' }
                   ].map(m => {
                     const isCurrent = (catBusinessTypeInput || 'service') === m.id;
                     return (

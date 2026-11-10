@@ -9,6 +9,7 @@ exports.smartSearch = (req, res) => {
     const services = db.data.services || [];
     const rentals = db.data.rentals || [];
     const products = db.data.products || [];
+    const resaleItems = db.data.resaleItems || [];
 
     // If query is empty, return popular / trending recommendations
     if (!q) {
@@ -16,11 +17,11 @@ exports.smartSearch = (req, res) => {
         'Plumber',
         'Electrician',
         'AC Service',
-        'Bike Mechanic',
+        'Second-Hand Bikes',
+        'Used Mobiles',
         'House Rental',
         'Tent House',
-        'Water Tank Cleaning',
-        'Kirana Store'
+        'Water Tank Cleaning'
       ];
 
       const popularServices = services.slice(0, 6);
@@ -35,6 +36,7 @@ exports.smartSearch = (req, res) => {
         subCategories: [],
         rentals: rentals.slice(0, 4),
         products: products.slice(0, 4),
+        resaleItems: resaleItems.slice(0, 4),
         totalCount: popularServices.length + featuredCategories.length
       });
     }
@@ -110,12 +112,21 @@ exports.smartSearch = (req, res) => {
       matchesTokens(p.storeName)
     ).slice(0, 10);
 
+    // 6. Search Resale / Buy & Sell Items
+    const matchedResale = resaleItems.filter(item =>
+      matchesTokens(item.title) ||
+      matchesTokens(item.description) ||
+      matchesTokens(item.subCategory) ||
+      matchesTokens(item.location)
+    ).slice(0, 10);
+
     // Build intelligent suggestions
     const suggestionsSet = new Set();
     matchedServices.forEach(s => suggestionsSet.add(s.name));
     matchedSubCategories.forEach(sub => suggestionsSet.add(sub.name));
     matchedCategories.forEach(c => suggestionsSet.add(c.name));
     matchedRentals.forEach(r => suggestionsSet.add(r.title));
+    matchedResale.forEach(item => suggestionsSet.add(item.title));
 
     const suggestions = Array.from(suggestionsSet).slice(0, 6);
 
@@ -124,7 +135,8 @@ exports.smartSearch = (req, res) => {
       matchedCategories.length +
       matchedSubCategories.length +
       matchedRentals.length +
-      matchedProducts.length;
+      matchedProducts.length +
+      matchedResale.length;
 
     return res.json({
       success: true,
@@ -135,7 +147,8 @@ exports.smartSearch = (req, res) => {
       categories: matchedCategories,
       subCategories: matchedSubCategories.slice(0, 10),
       rentals: matchedRentals,
-      products: matchedProducts
+      products: matchedProducts,
+      resaleItems: matchedResale
     });
   } catch (err) {
     console.error('[SmartSearch] Error executing search:', err);

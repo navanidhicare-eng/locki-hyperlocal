@@ -8,6 +8,7 @@ import '../services/api_service.dart';
 import 'category_detail_screen.dart';
 import 'quick_request_screen.dart';
 import 'rental_marketplace_screen.dart';
+import 'resale_detail_screen.dart';
 import 'service_detail_screen.dart';
 import 'shop_marketplace_screen.dart';
 
@@ -46,6 +47,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
   List<Map<String, dynamic>> _subCategories = [];
   List<Map<String, dynamic>> _rentals = [];
   List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _resaleItems = [];
   List<String> _suggestions = [];
 
   static const String _keyRecent = 'locki_smart_search_recent';
@@ -145,6 +147,9 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
         if (data['products'] is List) {
           _products = List<Map<String, dynamic>>.from(data['products']);
         }
+        if (data['resaleItems'] is List) {
+          _resaleItems = List<Map<String, dynamic>>.from(data['resaleItems']);
+        }
       });
     } else if (mounted) {
       setState(() => _isLoading = false);
@@ -183,6 +188,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
         _subCategories = List<Map<String, dynamic>>.from(data['subCategories'] ?? []);
         _rentals = List<Map<String, dynamic>>.from(data['rentals'] ?? []);
         _products = List<Map<String, dynamic>>.from(data['products'] ?? []);
+        _resaleItems = List<Map<String, dynamic>>.from(data['resaleItems'] ?? []);
       });
     } else {
       setState(() {
@@ -191,6 +197,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
         _subCategories.clear();
         _rentals.clear();
         _products.clear();
+        _resaleItems.clear();
       });
     }
   }
@@ -220,7 +227,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final isQueryEmpty = _searchController.text.trim().isEmpty;
-    final totalResults = _services.length + _categories.length + _subCategories.length + _rentals.length + _products.length;
+    final totalResults = _services.length + _categories.length + _subCategories.length + _rentals.length + _products.length + _resaleItems.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -497,6 +504,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
                   _buildFilterChip('categories', 'Categories (${_categories.length + _subCategories.length})'),
                 if (_rentals.isNotEmpty) _buildFilterChip('rentals', 'Rentals (${_rentals.length})'),
                 if (_products.isNotEmpty) _buildFilterChip('products', 'Store Items (${_products.length})'),
+                if (_resaleItems.isNotEmpty) _buildFilterChip('resale', 'Resale Items (${_resaleItems.length})'),
               ],
             ),
           ),
@@ -568,6 +576,13 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
               if ((_activeFilter == 'all' || _activeFilter == 'products') && _products.isNotEmpty) ...[
                 _buildSectionHeader('🛍️ Local Stores & Products (${_products.length})'),
                 ..._products.map((p) => _buildProductTile(p)).toList(),
+                const SizedBox(height: 12),
+              ],
+
+              // 5. RESALE & USED GOODS (Buy & Sell)
+              if ((_activeFilter == 'all' || _activeFilter == 'resale') && _resaleItems.isNotEmpty) ...[
+                _buildSectionHeader('🤝 Used Goods & Resale (${_resaleItems.length})'),
+                ..._resaleItems.map((item) => _buildResaleTile(item)).toList(),
                 const SizedBox(height: 12),
               ],
 
@@ -953,6 +968,85 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
             Text(
               '₹$price',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.purple),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Resale Item Result Card
+  Widget _buildResaleTile(Map<String, dynamic> item) {
+    final title = item['title'] ?? 'Used Item';
+    final price = (item['price'] ?? 0).toDouble();
+    final condition = item['condition'] ?? 'Good';
+    final location = item['location'] ?? 'Chodavaram';
+
+    return InkWell(
+      onTap: () {
+        _saveRecentSearch(_searchController.text);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => ResaleDetailScreen(item: item)),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFF059669).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.handshake_outlined, color: Color(0xFF059669), size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppConstants.secondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          condition,
+                          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(location, style: const TextStyle(fontSize: 11, color: AppConstants.textMuted), overflow: TextOverflow.ellipsis),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '₹${price.toInt()}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF059669)),
             ),
           ],
         ),

@@ -7,6 +7,7 @@ import '../models/service_model.dart';
 import '../services/api_service.dart';
 import '../services/app_update_service.dart';
 import '../services/customer_notification_service.dart';
+import 'buy_sell_screen.dart';
 import 'category_detail_screen.dart';
 import 'coming_soon_screen.dart';
 import 'login_screen.dart';
@@ -1327,6 +1328,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isAppliance = cat.id == 'cat_appliances' || cat.name.toLowerCase().contains('appliance');
     final isCable = cat.id == 'cat_bd22116b' || cat.name.toLowerCase().contains('cable');
     final isLeaseRental = cat.id == 'cat_ab5c5cd1' || cat.name.toLowerCase().contains('lease') || cat.name.toLowerCase().contains('rent');
+    final isBuySell = cat.id == 'cat_buy_sell' || cat.name.toLowerCase().contains('buy') || cat.name.toLowerCase().contains('resale');
 
     if (isPlumbing) {
       return Image.asset(
@@ -1382,6 +1384,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => Icon(Icons.apartment, color: cat.color, size: 26),
       );
+    } else if (isBuySell) {
+      return const Icon(Icons.handshake_rounded, color: Color(0xFF059669), size: 28);
     } else {
       return Icon(cat.getIconData(), color: cat.color, size: 26);
     }
@@ -1853,6 +1857,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             highlightColor: Colors.transparent,
                             splashColor: AppConstants.primary.withOpacity(0.08),
                             onTap: () {
+                              final isBuySell = cat.id == 'cat_buy_sell' ||
+                                  cat.name.toLowerCase().contains('buy') ||
+                                  cat.name.toLowerCase().contains('resale');
                               final isLeaseRental = cat.id == 'cat_ab5c5cd1' ||
                                   cat.name.toLowerCase().contains('lease') ||
                                   cat.name.toLowerCase().contains('rent');
@@ -1860,7 +1867,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   cat.name.toLowerCase().contains('shop') ||
                                   cat.name.toLowerCase().contains('kirana');
 
-                              if (isLeaseRental) {
+                              if (isBuySell) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const BuySellScreen()),
+                                );
+                              } else if (isLeaseRental) {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(builder: (_) => const RentalMarketplaceScreen()),

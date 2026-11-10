@@ -443,6 +443,118 @@ class ApiService {
     return [];
   }
 
+  // Fetch Resale / Buy & Sell Items (Used Goods, Vehicles, Mobiles, Furniture, Cattle)
+  Future<List<Map<String, dynamic>>> fetchResaleItems({
+    String? subCategory,
+    String? mandal,
+    String? search,
+    String? status,
+    double? minPrice,
+    double? maxPrice,
+  }) async {
+    try {
+      String url = '${AppConstants.baseUrl}/resale';
+      final params = <String>[];
+      if (status != null && status.isNotEmpty && status != 'all') {
+        params.add('status=${Uri.encodeComponent(status)}');
+      }
+      if (subCategory != null && subCategory.isNotEmpty && subCategory != 'all') {
+        params.add('subCategory=${Uri.encodeComponent(subCategory)}');
+      }
+      if (mandal != null && mandal.isNotEmpty && mandal != 'all') {
+        params.add('mandal=${Uri.encodeComponent(mandal)}');
+      }
+      if (search != null && search.trim().isNotEmpty) {
+        params.add('search=${Uri.encodeComponent(search.trim())}');
+      }
+      if (minPrice != null) params.add('minPrice=$minPrice');
+      if (maxPrice != null) params.add('maxPrice=$maxPrice');
+
+      if (params.isNotEmpty) {
+        url += '?${params.join('&')}';
+      }
+
+      final res = await http.get(Uri.parse(url));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['items'] is List) {
+          return List<Map<String, dynamic>>.from(data['items']);
+        }
+      }
+    } catch (e) {
+      print('Fetch resale error: $e');
+    }
+    return [];
+  }
+
+  // Post a Used Item for Sale
+  Future<Map<String, dynamic>?> postResaleItem({
+    required String title,
+    required String subCategory,
+    required double price,
+    bool isNegotiable = true,
+    String condition = 'Good Condition',
+    String description = '',
+    List<String> images = const [],
+    required String sellerPhone,
+    String? sellerWhatsapp,
+    String? sellerName,
+    String? location,
+    String? district,
+    String? mandal,
+    String? village,
+  }) async {
+    try {
+      final res = await http.post(
+        Uri.parse('${AppConstants.baseUrl}/resale'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'title': title,
+          'subCategory': subCategory,
+          'price': price,
+          'isNegotiable': isNegotiable,
+          'condition': condition,
+          'description': description,
+          'images': images,
+          'sellerPhone': sellerPhone,
+          'sellerWhatsapp': sellerWhatsapp ?? sellerPhone,
+          'sellerName': sellerName ?? (currentUser?['name'] ?? 'Verified Citizen'),
+          'location': location ?? '$selectedLocationTitle, $selectedLocationSubtitle',
+          'district': district ?? 'Anakapalli',
+          'mandal': mandal ?? 'Chodavaram',
+          'village': village ?? 'Chodavaram Town',
+        }),
+      );
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['item'] != null) {
+          return Map<String, dynamic>.from(data['item']);
+        }
+      }
+    } catch (e) {
+      print('Post resale item error: $e');
+    }
+    return null;
+  }
+
+  // Mark Resale Item as SOLD
+  Future<bool> markResaleItemSold(String id) async {
+    try {
+      final res = await http.patch(
+        Uri.parse('${AppConstants.baseUrl}/resale/$id/status'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'status': 'sold'}),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        return data['success'] == true;
+      }
+    } catch (e) {
+      print('Mark resale sold error: $e');
+    }
+    return false;
+  }
+
   // Fetch Locations (Districts -> Mandals -> Villages) configured in Admin Location Management
   Future<List<dynamic>> fetchLocations() async {
     try {
