@@ -39,6 +39,17 @@ class AppUpdateService {
 
   /// Check for updates silently on launch
   static Future<void> checkForUpdates(BuildContext context, {bool showNoUpdateToast = false}) async {
+    if (kIsWeb) {
+      if (showNoUpdateToast && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('🌐 Locki Partner Web is running the latest live version!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+      return;
+    }
     try {
       await loadInstalledVersion();
       final uri = Uri.parse('${PartnerConstants.baseUrl}/app-updates/check?appId=$appId&buildNumber=$currentBuildNumber&version=$currentVersion');
@@ -56,7 +67,7 @@ class AppUpdateService {
           _showUpdateDialog(context, data);
         } else if (showNoUpdateToast && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Your Locki Partner App is up to date! (v$currentVersion)')),
+            SnackBar(content: Text('Your Locki Partner App is up to date! (v$currentVersion)')),
           );
         }
       }
