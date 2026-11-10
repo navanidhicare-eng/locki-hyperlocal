@@ -54,22 +54,16 @@
             {
               "id": "ch_10c50ba4",
               "name": "Residential",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_8ba42ac8",
               "name": "Commercial",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_9ea97a33",
               "name": "Function halls",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             }
           ],
@@ -92,22 +86,16 @@
             {
               "id": "ch_f529ebf4",
               "name": "Self-drive cars,/bikes",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_d73ce9e9",
               "name": "Commercial / Goods",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_ef9deb5e",
               "name": "Agriculture",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             }
           ],
@@ -130,22 +118,16 @@
             {
               "id": "ch_ef95861b",
               "name": "Furniture & Tent",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_7046f475",
               "name": "Audio & Visual",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_eef6e095",
               "name": "Catering Items",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             }
           ],
@@ -168,22 +150,16 @@
             {
               "id": "ch_ba538b5a",
               "name": "Building Material:",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_a0309a5c",
               "name": "Power Tools",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_8aa3aff8",
               "name": "Heavy Machinery",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             }
           ],
@@ -206,22 +182,16 @@
             {
               "id": "ch_48adff95",
               "name": "Photography: DSLR cameras",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_c33eed72",
               "name": "Home Appliances",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_ea67a114",
               "name": "Office/ Laptops/, printers,",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             }
           ],
@@ -244,22 +214,16 @@
             {
               "id": "ch_3e281563",
               "name": "Bridal & Groom",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_954ba312",
               "name": "Jewelry",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             },
             {
               "id": "ch_2b1ece4a",
               "name": "Kids: Fancy dress",
-              "basePrice": 299,
-              "duration": "30 mins",
               "description": ""
             }
           ],
@@ -571,6 +535,23 @@
           "description": "",
           "icon": "",
           "iconUrl": "http://localhost:5000/uploads/subcategories/icons8-tv-off-94_1794324199657.png",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": [
+            {
+              "id": "ch_22fd22c1",
+              "name": "Led Tv Service",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_554c90e8",
+          "name": "Plumbing Work",
+          "description": "",
+          "icon": "",
+          "iconUrl": "http://localhost:5000/uploads/subcategories/icons8-plumbing-94_1794324256943.png",
           "hasChildCategories": true,
           "basePrice": null,
           "duration": null,

@@ -602,8 +602,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             final cMap = child is Map<String, dynamic> ? child : <String, dynamic>{'name': child.toString()};
             final title = cMap['name']?.toString() ?? 'Service Option';
             final desc = cMap['description']?.toString() ?? '';
-            final duration = cMap['duration']?.toString() ?? '';
-            final price = cMap['basePrice'] ?? cMap['price'];
 
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -626,22 +624,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         if (desc.isNotEmpty) ...[
                           const SizedBox(height: 3),
                           Text(desc, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                        ],
-                        if (duration.isNotEmpty || price != null) ...[
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              if (duration.isNotEmpty) ...[
-                                const Icon(Icons.timer_outlined, size: 12, color: Color(0xFFD97706)),
-                                const SizedBox(width: 3),
-                                Text(duration, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFD97706))),
-                                const SizedBox(width: 10),
-                              ],
-                              if (price != null) ...[
-                                Text('₹$price', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF059669))),
-                              ],
-                            ],
-                          ),
                         ],
                       ],
                     ),

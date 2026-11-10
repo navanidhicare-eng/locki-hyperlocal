@@ -824,9 +824,7 @@ export default function App() {
           Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
-          name: childNameInput.trim(),
-          basePrice: 0,
-          duration: '30 mins'
+          name: childNameInput.trim()
         })
       });
       const data = await res.json();
@@ -2791,17 +2789,14 @@ export default function App() {
                               <Sparkles size={16} color="#059669" />
                             </div>
                             <div>
-                              <p style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)', lineHeight: 1.3 }}>
+                              <p style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)', margin: 0, lineHeight: 1.3 }}>
                                 {ch.name}
                               </p>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 3 }}>
-                                  <Clock size={12} color="var(--text-dim)" /> 30-45 mins
-                                </span>
-                                <span style={{ fontSize: '0.72rem', color: '#2563EB', fontWeight: 600 }}>
-                                  • Instant Booking
-                                </span>
-                              </div>
+                              {ch.description ? (
+                                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                                  {ch.description}
+                                </p>
+                              ) : null}
                             </div>
                           </div>
 

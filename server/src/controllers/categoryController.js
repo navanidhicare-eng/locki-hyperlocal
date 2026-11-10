@@ -184,10 +184,10 @@ exports.addChildCategory = (req, res) => {
 
   const newChild = {
     id: `ch_${uuidv4().substring(0, 8)}`,
-    name,
-    basePrice: Number(basePrice) || 299,
-    duration: duration || '30-45 mins',
-    description: description || ''
+    name: name.trim(),
+    basePrice: basePrice !== undefined && basePrice !== null && basePrice !== '' && Number(basePrice) > 0 ? Number(basePrice) : null,
+    duration: duration ? duration.trim() : '',
+    description: description ? description.trim() : ''
   };
 
   sub.childCategories.push(newChild);
