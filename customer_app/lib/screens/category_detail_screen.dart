@@ -217,8 +217,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // 1. Category Header Info Card
-            _buildCategoryBanner(),
+            // 1. Quick Request CTA Banner at Top (Placed where Category Card used to be)
+            _buildQuickRequestBanner(),
 
             const SizedBox(height: 18),
 
@@ -236,118 +236,50 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               const SizedBox(height: 20),
             ],
 
-            // 4. Quick Request CTA Banner
-            _buildQuickRequestBanner(),
-
-            const SizedBox(height: 20),
-
-            // 5. Verified Specialists Section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'Verified Specialists (${filteredProviders.length})',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppConstants.secondary,
-                      ),
-                    ),
-                    if (_selectedSubCategory != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppConstants.primary.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          _selectedSubCategory!['name'] ?? '',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppConstants.primary),
+            // 4. Verified Specialists Section (Only shown when specialists are registered)
+            if (filteredProviders.isNotEmpty) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        'Verified Specialists (${filteredProviders.length})',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppConstants.secondary,
                         ),
                       ),
+                      if (_selectedSubCategory != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppConstants.primary.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            _selectedSubCategory!['name'] ?? '',
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppConstants.primary),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                if (_providers.isNotEmpty)
+                  ),
                   const Text(
                     'Tap to view/call',
                     style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                   ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            // 6. Specialists List or Empty State
-            if (filteredProviders.isNotEmpty)
-              ...filteredProviders.map((p) => _buildCleanSpecialistCard(p))
-            else
-              _buildNoSpecialistsCard(),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...filteredProviders.map((p) => _buildCleanSpecialistCard(p)),
+            ],
 
             const SizedBox(height: 30),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildCategoryBanner() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: widget.category.color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(widget.category.getIconData(), color: widget.category.color, size: 28),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      widget.category.name,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppConstants.secondary),
-                    ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.verified, size: 16, color: Color(0xFF2563EB)),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  widget.category.description.isNotEmpty
-                      ? widget.category.description
-                      : 'Verified local technicians & experts available at your doorstep in Anakapalli & Chodavaram',
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), height: 1.3),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -803,69 +735,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               elevation: 0,
             ),
             child: const Text('Post Request', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNoSpecialistsCard() {
-    final name = _selectedSubCategory != null ? _selectedSubCategory!['name'] : widget.category.name;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF1F5F9),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.person_search_rounded, color: Color(0xFF64748B), size: 32),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Direct Request Available for $name',
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppConstants.secondary),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'We are actively onboarding verified partners in Anakapalli & Chodavaram. You can still post your requirement now and nearby specialists will contact you directly!',
-            style: TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.35),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => QuickRequestScreen(
-                      preselectedCategory: widget.category,
-                      preselectedSubCategory: _selectedSubCategory,
-                    ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.flash_on_rounded, size: 18),
-              label: const Text('Request Specialist Now', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppConstants.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
           ),
         ],
       ),
