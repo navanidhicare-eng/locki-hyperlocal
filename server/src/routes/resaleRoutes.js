@@ -18,3 +18,4 @@ router.patch('/:id/status', resaleController.updateResaleStatus);
 router.delete('/:id', resaleController.deleteResaleItem);
 
 module.exports = router;
+

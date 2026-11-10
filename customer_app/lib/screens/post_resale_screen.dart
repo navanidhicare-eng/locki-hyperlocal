@@ -35,10 +35,10 @@ class _PostResaleScreenState extends State<PostResaleScreen> {
     'General Items'
   ];
 
-  final List<String> _conditions = [
-    'Like New (కొత్తది వలే)',
-    'Good Condition (మంచి స్థితి)',
-    'Fair Condition (వాడుకలో ఉన్నది)'
+  final List<Map<String, String>> _conditions = [
+    {'value': 'Like New', 'label': 'Like New (కొత్తది వలే)'},
+    {'value': 'Good Condition', 'label': 'Good Condition (మంచి స్థితి)'},
+    {'value': 'Fair Condition', 'label': 'Fair Condition (వాడుకలో ఉన్నది)'},
   ];
 
   @override
@@ -267,8 +267,8 @@ class _PostResaleScreenState extends State<PostResaleScreen> {
                     isExpanded: true,
                     items: _conditions.map((c) {
                       return DropdownMenuItem<String>(
-                        value: c,
-                        child: Text(c, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        value: c['value']!,
+                        child: Text(c['label']!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                       );
                     }).toList(),
                     onChanged: (val) {

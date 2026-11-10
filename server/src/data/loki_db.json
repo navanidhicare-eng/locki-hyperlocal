@@ -685,7 +685,8 @@
           "hasChildCategories": false,
           "childCategories": []
         }
-      ]
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png"
     }
   ],
   "services": [

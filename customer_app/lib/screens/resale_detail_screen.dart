@@ -449,3 +449,4 @@ class _ResaleDetailScreenState extends State<ResaleDetailScreen> {
     );
   }
 }
+

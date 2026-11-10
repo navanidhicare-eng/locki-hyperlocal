@@ -2,12 +2,12 @@
   "customer_app": {
     "appId": "customer_app",
     "appName": "Locki Customer",
-    "version": "1.0.9",
-    "buildNumber": 10,
+    "version": "1.0.10",
+    "buildNumber": 11,
     "apkFileName": "customer_app.apk",
-    "changelog": "Buy & Sell (Resale) Marketplace for used bikes, mobiles, furniture and cattle with direct Call and WhatsApp contact",
+    "changelog": "Fixed resale item condition dropdown and post form",
     "isForceUpdate": false,
-    "updatedAt": "2026-11-10T07:25:00.000Z"
+    "updatedAt": "2026-11-10T07:35:00.000Z"
   },
   "partner_app": {
     "appId": "partner_app",
