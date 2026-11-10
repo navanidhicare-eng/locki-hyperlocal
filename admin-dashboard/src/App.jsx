@@ -189,6 +189,10 @@ export default function App() {
   const [catColorInput, setCatColorInput] = useState('#DE4915');
   const [catUploading, setCatUploading] = useState(false);
   const [subNameInput, setSubNameInput] = useState('');
+  const [subIconUrlInput, setSubIconUrlInput] = useState('');
+  const [subIconPreview, setSubIconPreview] = useState('');
+  const [subUploading, setSubUploading] = useState(false);
+  const [editingSub, setEditingSub] = useState(null);
   const [childNameInput, setChildNameInput] = useState('');
   const [childPriceInput, setChildPriceInput] = useState('299');
 
@@ -592,6 +596,68 @@ export default function App() {
     reader.readAsDataURL(file);
   };
 
+  const handleSubCategoryIconUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result;
+      setSubIconPreview(base64);
+
+      try {
+        setSubUploading(true);
+        const token = await getAdminToken();
+        const res = await fetch(`${API_BASE}/upload`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            dataUrl: base64,
+            filename: file.name,
+            folder: 'subcategories'
+          })
+        });
+        const data = await res.json();
+        if (data.success && data.url) {
+          setSubIconUrlInput(data.url);
+        } else {
+          setSubIconUrlInput(base64);
+        }
+      } catch (err) {
+        console.warn('SubCategory upload error, falling back to base64:', err);
+        setSubIconUrlInput(base64);
+      } finally {
+        setSubUploading(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const resetSubInputs = () => {
+    setSubNameInput('');
+    setSubIconUrlInput('');
+    setSubIconPreview('');
+    setEditingSub(null);
+  };
+
+  const openAddSubModal = (cat) => {
+    setTargetCat(cat);
+    resetSubInputs();
+    setShowAddSubModal(true);
+  };
+
+  const openEditSubCategory = (cat, sub) => {
+    setTargetCat(cat);
+    setEditingSub(sub);
+    setSubNameInput(sub.name || '');
+    setSubIconUrlInput(sub.iconUrl || '');
+    setSubIconPreview(sub.iconUrl || '');
+    setShowAddSubModal(true);
+  };
+
   // 1. Add / Edit Category Handler
   const handleSaveCategory = async (e) => {
     e.preventDefault();
@@ -669,34 +735,61 @@ export default function App() {
     }
   };
 
-  // 2. Add Sub-Category
+  // 2. Add / Edit Sub-Category
   const handleAddSubCategory = async (e) => {
     e.preventDefault();
     if (!subNameInput.trim() || !targetCat) return;
     try {
       const token = await getAdminToken();
-      const res = await fetch(`${API_BASE}/categories/${targetCat.id}/subcategories`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          name: subNameInput.trim(),
-          hasChildCategories: true,
-          childCategories: []
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setShowAddSubModal(false);
-        setSubNameInput('');
-        await loadData();
+      const finalIconUrl = subIconUrlInput || subIconPreview || '';
+
+      if (editingSub) {
+        // Edit existing sub-category
+        const res = await fetch(`${API_BASE}/categories/${targetCat.id}/subcategories/${editingSub.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            name: subNameInput.trim(),
+            iconUrl: finalIconUrl
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          setShowAddSubModal(false);
+          resetSubInputs();
+          await loadData();
+        } else {
+          alert(data.message || 'Error updating sub-category');
+        }
       } else {
-        alert(data.message || 'Error adding sub-category');
+        // Add new sub-category
+        const res = await fetch(`${API_BASE}/categories/${targetCat.id}/subcategories`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            name: subNameInput.trim(),
+            iconUrl: finalIconUrl,
+            hasChildCategories: true,
+            childCategories: []
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          setShowAddSubModal(false);
+          resetSubInputs();
+          await loadData();
+        } else {
+          alert(data.message || 'Error adding sub-category');
+        }
       }
     } catch (err) {
-      alert('Error adding sub-category: ' + err.message);
+      alert('Error saving sub-category: ' + err.message);
     }
   };
 
@@ -2326,10 +2419,7 @@ export default function App() {
 
                     <button
                       disabled={!selectedCat}
-                      onClick={() => {
-                        setTargetCat(selectedCat);
-                        setShowAddSubModal(true);
-                      }}
+                      onClick={() => openAddSubModal(selectedCat)}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -2358,10 +2448,7 @@ export default function App() {
                       <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
                         <p style={{ fontSize: '0.85rem', marginBottom: 12 }}>No sub-categories yet under <strong>{selectedCat.name}</strong>.</p>
                         <button
-                          onClick={() => {
-                            setTargetCat(selectedCat);
-                            setShowAddSubModal(true);
-                          }}
+                          onClick={() => openAddSubModal(selectedCat)}
                           style={{
                             background: '#FFFBEB',
                             border: '1px solid #FDE68A',
@@ -2403,13 +2490,24 @@ export default function App() {
                                   width: 32,
                                   height: 32,
                                   borderRadius: 8,
-                                  background: isSelected ? '#FEF3C7' : '#F1F5F9',
+                                  background: sub.iconUrl ? '#FFFFFF' : (isSelected ? '#FEF3C7' : '#F1F5F9'),
+                                  border: sub.iconUrl ? '1px solid #E2E8F0' : 'none',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  flexShrink: 0
+                                  flexShrink: 0,
+                                  overflow: 'hidden'
                                 }}>
-                                  <Folder size={16} color={isSelected ? '#D97706' : '#64748B'} />
+                                  {sub.iconUrl ? (
+                                    <img
+                                      src={sub.iconUrl}
+                                      alt={sub.name}
+                                      style={{ width: 22, height: 22, objectFit: 'contain' }}
+                                      onError={(e) => { e.target.style.display = 'none'; }}
+                                    />
+                                  ) : (
+                                    <Folder size={16} color={isSelected ? '#D97706' : '#64748B'} />
+                                  )}
                                 </div>
                                 <div style={{ minWidth: 0, overflow: 'hidden' }}>
                                   <p style={{
@@ -2431,6 +2529,31 @@ export default function App() {
 
                               {/* Perfectly Aligned Action Buttons Group */}
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openEditSubCategory(selectedCat, sub);
+                                  }}
+                                  title="Edit Sub-Category Name & Icon"
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 4,
+                                    background: '#FFFFFF',
+                                    border: '1px solid #CBD5E1',
+                                    color: '#334155',
+                                    padding: '5px 8px',
+                                    borderRadius: 6,
+                                    fontSize: '0.73rem',
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s ease'
+                                  }}
+                                  onMouseEnter={(e) => e.currentTarget.style.background = '#F1F5F9'}
+                                  onMouseLeave={(e) => e.currentTarget.style.background = '#FFFFFF'}
+                                >
+                                  <Edit size={12} /> Icon
+                                </button>
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -5333,7 +5456,7 @@ export default function App() {
         </div>
       )}
 
-      {/* 2. SIMPLE MODAL: ADD SUB-CATEGORY */}
+      {/* 2. MODAL: ADD / EDIT SUB-CATEGORY (WITH CUSTOM ICON UPLOAD) */}
       {showAddSubModal && (
         <div style={{
           position: 'fixed',
@@ -5348,19 +5471,19 @@ export default function App() {
           justifyContent: 'center',
           zIndex: 100
         }}>
-          <div className="glass-panel" style={{ width: 420, padding: 26, background: '#FFFFFF', boxShadow: '0 20px 40px rgba(0,0,0,0.12)' }}>
+          <div className="glass-panel" style={{ width: 440, padding: 26, background: '#FFFFFF', boxShadow: '0 20px 40px rgba(0,0,0,0.12)' }}>
             <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: 4 }}>
-              Add Sub-Category
+              {editingSub ? 'Edit Sub-Category & Icon' : 'Add Sub-Category'}
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#DE4915', marginBottom: 16, fontWeight: 600 }}>
               Under: <strong>{targetCat?.name}</strong>
             </p>
             <form onSubmit={handleAddSubCategory} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Sub-Category Name</label>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Sub-Category Name *</label>
                 <input
                   type="text"
-                  placeholder="e.g. AC Services, Bathroom Cleaning..."
+                  placeholder="e.g. photo graphy, Wedding Shoots, AC Repair..."
                   autoFocus
                   required
                   value={subNameInput}
@@ -5369,19 +5492,168 @@ export default function App() {
                 />
               </div>
 
+              {/* Sub-Category Icon / Image Upload */}
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <label style={{ fontSize: '0.8rem', color: 'var(--text-main)', fontWeight: 700 }}>
+                    Sub-Category Icon / Image (PNG / SVG / JPG)
+                  </label>
+                  {subUploading && (
+                    <span style={{ fontSize: '0.72rem', color: '#DE4915', fontWeight: 700 }}>
+                      Uploading image...
+                    </span>
+                  )}
+                </div>
+
+                {subIconPreview || subIconUrlInput ? (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 14,
+                    padding: 12,
+                    borderRadius: 8,
+                    background: '#F0FDF4',
+                    border: '1.5px solid #86EFAC'
+                  }}>
+                    <div style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 8,
+                      background: '#FFFFFF',
+                      border: '1px solid #BBF7D0',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden'
+                    }}>
+                      <img
+                        src={subIconPreview || subIconUrlInput}
+                        alt="Sub Icon Preview"
+                        style={{ width: 34, height: 34, objectFit: 'contain' }}
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    </div>
+                    <div style={{ flex: 1, overflow: 'hidden' }}>
+                      <p style={{ margin: 0, fontSize: '0.82rem', fontWeight: 700, color: '#059669', display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <Check size={14} /> Icon Ready
+                      </p>
+                      <p style={{ margin: '3px 0 0', fontSize: '0.7rem', color: '#64748B', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                        {subIconUrlInput.startsWith('data:') ? 'Custom uploaded image (embedded)' : subIconUrlInput}
+                      </p>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <label style={{
+                        padding: '6px 10px',
+                        borderRadius: 6,
+                        background: '#FFFFFF',
+                        border: '1px solid #86EFAC',
+                        color: '#059669',
+                        fontSize: '0.74rem',
+                        fontWeight: 700,
+                        cursor: 'pointer'
+                      }}>
+                        Change
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleSubCategoryIconUpload}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => { setSubIconUrlInput(''); setSubIconPreview(''); }}
+                        style={{
+                          padding: '6px 8px',
+                          borderRadius: 6,
+                          background: '#FEF2F2',
+                          border: '1px solid #FECACA',
+                          color: '#DC2626',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '16px 12px',
+                    borderRadius: 8,
+                    border: '1.5px dashed #CBD5E1',
+                    background: '#F8FAFC',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease'
+                  }}>
+                    <UploadCloud size={26} color="#94A3B8" />
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginTop: 5 }}>
+                      Click to Upload Custom Icon / Image
+                    </span>
+                    <span style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: 2 }}>
+                      PNG, SVG, JPG (Transparent icons look best in Customer App)
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleSubCategoryIconUpload}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                )}
+
+                {/* Direct Image URL input option */}
+                <div style={{ marginTop: 8 }}>
+                  <input
+                    type="url"
+                    placeholder="...or paste direct image URL (https://.../icon.png)"
+                    value={subIconUrlInput}
+                    onChange={(e) => {
+                      setSubIconUrlInput(e.target.value);
+                      setSubIconPreview(e.target.value);
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '7px 10px',
+                      borderRadius: 6,
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      fontSize: '0.76rem',
+                      color: '#475569',
+                      outline: 'none'
+                    }}
+                  />
+                </div>
+              </div>
+
               <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
                 <button
                   type="button"
-                  onClick={() => setShowAddSubModal(false)}
-                  style={{ flex: 1, padding: '10px', borderRadius: 8, background: '#F1F5F9', color: 'var(--text-muted)', fontWeight: 600, cursor: 'pointer' }}
+                  onClick={() => { setShowAddSubModal(false); resetSubInputs(); }}
+                  style={{ flex: 1, padding: '10px', borderRadius: 8, background: '#F1F5F9', color: 'var(--text-muted)', fontWeight: 600, cursor: 'pointer', border: 'none' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ flex: 1, padding: '10px', borderRadius: 8, background: 'var(--primary)', color: '#fff', fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 10px rgba(222, 73, 21, 0.25)' }}
+                  disabled={subUploading}
+                  style={{
+                    flex: 1.5,
+                    padding: '10px',
+                    borderRadius: 8,
+                    background: 'var(--primary)',
+                    color: '#fff',
+                    fontWeight: 700,
+                    cursor: subUploading ? 'wait' : 'pointer',
+                    boxShadow: '0 2px 10px rgba(222, 73, 21, 0.25)',
+                    border: 'none',
+                    opacity: subUploading ? 0.7 : 1
+                  }}
                 >
-                  Save Sub-Category
+                  {subUploading ? 'Uploading...' : (editingSub ? 'Update Sub-Category' : 'Save Sub-Category')}
                 </button>
               </div>
             </form>

@@ -97,6 +97,8 @@ exports.addSubCategory = (req, res) => {
     id: `sub_${uuidv4().substring(0, 8)}`,
     name,
     description: description || '',
+    icon: req.body.icon || '',
+    iconUrl: req.body.iconUrl || '',
     hasChildCategories: Boolean(hasChildCategories),
     basePrice: hasChildCategories ? null : (Number(basePrice) || 199),
     duration: hasChildCategories ? null : (duration || '30 mins'),

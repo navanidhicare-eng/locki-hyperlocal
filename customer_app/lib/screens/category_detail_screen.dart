@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../models/category_model.dart';
@@ -517,19 +518,30 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
 
     if (iconUrl != null && iconUrl.toString().isNotEmpty) {
       final urlStr = iconUrl.toString();
-      if (urlStr.startsWith('http://') || urlStr.startsWith('https://')) {
+      if (urlStr.startsWith('data:image')) {
+        try {
+          final base64Str = urlStr.split(',').last;
+          return Image.memory(
+            base64Decode(base64Str),
+            width: 28,
+            height: 28,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
+          );
+        } catch (_) {}
+      } else if (urlStr.startsWith('http://') || urlStr.startsWith('https://')) {
         return Image.network(
           urlStr,
-          width: 26,
-          height: 26,
+          width: 28,
+          height: 28,
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
         );
       } else if (urlStr.startsWith('assets/')) {
         return Image.asset(
           urlStr,
-          width: 26,
-          height: 26,
+          width: 28,
+          height: 28,
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
         );
