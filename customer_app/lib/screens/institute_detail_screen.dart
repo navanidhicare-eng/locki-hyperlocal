@@ -711,3 +711,4 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
     );
   }
 }
+

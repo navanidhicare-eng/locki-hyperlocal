@@ -715,4 +715,113 @@ class ApiService {
     }
     return null;
   }
+
+  // --- LOCAL JOBS & VACANCIES METHODS ---
+
+  // 1. Fetch jobs with filters
+  Future<List<Map<String, dynamic>>> fetchJobs({
+    String? subCategory,
+    String? jobType,
+    String? mandal,
+    String? search,
+    String? status,
+    String? userId,
+  }) async {
+    try {
+      String url = '${AppConstants.baseUrl}/jobs';
+      final params = <String>[];
+      if (subCategory != null && subCategory.isNotEmpty && subCategory != 'All') {
+        params.add('subCategory=${Uri.encodeComponent(subCategory)}');
+      }
+      if (jobType != null && jobType.isNotEmpty && jobType != 'all') {
+        params.add('jobType=${Uri.encodeComponent(jobType)}');
+      }
+      if (mandal != null && mandal.isNotEmpty && mandal != 'All') {
+        params.add('mandal=${Uri.encodeComponent(mandal)}');
+      }
+      if (search != null && search.trim().isNotEmpty) {
+        params.add('search=${Uri.encodeComponent(search.trim())}');
+      }
+      if (status != null && status.isNotEmpty) {
+        params.add('status=${Uri.encodeComponent(status)}');
+      }
+      if (userId != null && userId.isNotEmpty) {
+        params.add('userId=${Uri.encodeComponent(userId)}');
+      }
+      if (params.isNotEmpty) {
+        url += '?${params.join('&')}';
+      }
+
+      final res = await http.get(Uri.parse(url));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['data'] != null) {
+          return List<Map<String, dynamic>>.from(data['data']);
+        }
+      }
+    } catch (e) {
+      print('Fetch jobs error: $e');
+    }
+    return [];
+  }
+
+  // 2. Fetch single job by ID
+  Future<Map<String, dynamic>?> fetchJobById(String id) async {
+    try {
+      final res = await http.get(Uri.parse('${AppConstants.baseUrl}/jobs/$id'));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['data'] != null) {
+          return Map<String, dynamic>.from(data['data']);
+        }
+      }
+    } catch (e) {
+      print('Fetch job by id error: $e');
+    }
+    return null;
+  }
+
+  // 3. Post a new job vacancy
+  Future<Map<String, dynamic>?> postJob(Map<String, dynamic> jobData) async {
+    try {
+      final res = await http.post(
+        Uri.parse('${AppConstants.baseUrl}/jobs'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(jobData),
+      );
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        return data;
+      }
+    } catch (e) {
+      print('Post job error: $e');
+    }
+    return null;
+  }
+
+  // 4. Update job (e.g. mark filled or update details)
+  Future<bool> updateJob(String id, Map<String, dynamic> updateData) async {
+    try {
+      final res = await http.put(
+        Uri.parse('${AppConstants.baseUrl}/jobs/$id'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(updateData),
+      );
+      return res.statusCode == 200;
+    } catch (e) {
+      print('Update job error: $e');
+      return false;
+    }
+  }
+
+  // 5. Delete job post
+  Future<bool> deleteJob(String id) async {
+    try {
+      final res = await http.delete(Uri.parse('${AppConstants.baseUrl}/jobs/$id'));
+      return res.statusCode == 200;
+    } catch (e) {
+      print('Delete job error: $e');
+      return false;
+    }
+  }
 }

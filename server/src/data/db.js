@@ -218,6 +218,9 @@ class Database {
         if (!this.data.institute_inquiries) {
           this.data.institute_inquiries = [];
         }
+        if (!this.data.jobs) {
+          this.data.jobs = [];
+        }
         // Ensure providers have isProfileComplete
         this.data.providers.forEach(p => {
           if (p.kycStatus === 'approved' && p.isProfileComplete === undefined) {

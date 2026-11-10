@@ -11,6 +11,7 @@ import 'buy_sell_screen.dart';
 import 'category_detail_screen.dart';
 import 'coming_soon_screen.dart';
 import 'institutes_list_screen.dart';
+import 'jobs_list_screen.dart';
 import 'login_screen.dart';
 import 'my_orders_screen.dart';
 import 'notifications_screen.dart';
@@ -1331,6 +1332,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isLeaseRental = cat.id == 'cat_ab5c5cd1' || cat.name.toLowerCase().contains('lease') || cat.name.toLowerCase().contains('rent');
     final isBuySell = cat.id == 'cat_buy_sell' || cat.name.toLowerCase().contains('buy') || cat.name.toLowerCase().contains('resale');
     final isEducation = cat.id == 'cat_education' || cat.name.toLowerCase().contains('school') || cat.name.toLowerCase().contains('college') || cat.name.toLowerCase().contains('education');
+    final isJobs = cat.id == 'cat_jobs' || cat.name.toLowerCase().contains('job') || cat.name.toLowerCase().contains('vacanc');
 
     if (isPlumbing) {
       return Image.asset(
@@ -1390,6 +1392,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return const Icon(Icons.handshake_rounded, color: Color(0xFF059669), size: 28);
     } else if (isEducation) {
       return const Icon(Icons.school_rounded, color: Color(0xFF2563EB), size: 28);
+    } else if (isJobs) {
+      return const Icon(Icons.work_rounded, color: Color(0xFF0D9488), size: 28);
     } else {
       return Icon(cat.getIconData(), color: cat.color, size: 26);
     }
@@ -1861,6 +1865,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             highlightColor: Colors.transparent,
                             splashColor: AppConstants.primary.withOpacity(0.08),
                             onTap: () {
+                              final isJobs = cat.id == 'cat_jobs' ||
+                                  cat.name.toLowerCase().contains('job') ||
+                                  cat.name.toLowerCase().contains('vacanc');
                               final isEducation = cat.id == 'cat_education' ||
                                   cat.name.toLowerCase().contains('school') ||
                                   cat.name.toLowerCase().contains('college') ||
@@ -1875,7 +1882,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   cat.name.toLowerCase().contains('shop') ||
                                   cat.name.toLowerCase().contains('kirana');
 
-                              if (isEducation) {
+                              if (isJobs) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const JobsListScreen()),
+                                );
+                              } else if (isEducation) {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(builder: (_) => const InstitutesListScreen()),

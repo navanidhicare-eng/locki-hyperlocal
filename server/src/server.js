@@ -27,6 +27,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const resaleRoutes = require('./routes/resaleRoutes');
 const instituteRoutes = require('./routes/instituteRoutes');
+const jobRoutes = require('./routes/jobRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -87,6 +88,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/resale', resaleRoutes);
 app.use('/api/institutes', instituteRoutes);
+app.use('/api/jobs', jobRoutes);
 
 // 404 handler
 app.use((req, res) => {

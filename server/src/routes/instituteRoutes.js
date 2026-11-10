@@ -18,3 +18,4 @@ router.delete('/:id', instituteController.deleteInstitute);
 router.post('/:id/inquiries', instituteController.submitInquiry);
 
 module.exports = router;
+

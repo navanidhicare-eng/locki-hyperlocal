@@ -11,6 +11,7 @@ exports.smartSearch = (req, res) => {
     const products = db.data.products || [];
     const resaleItems = db.data.resaleItems || [];
     const institutes = db.data.institutes || [];
+    const jobs = db.data.jobs || [];
 
     // If query is empty, return popular / trending recommendations
     if (!q) {
@@ -134,6 +135,20 @@ exports.smartSearch = (req, res) => {
       (inst.courses || []).some(c => matchesTokens(c))
     ).slice(0, 10);
 
+    // 8. Search Local Jobs & Vacancies
+    const matchedJobs = jobs.filter(j =>
+      (j.status || 'active').toLowerCase() === 'active' && (
+        matchesTokens(j.title) ||
+        matchesTokens(j.teluguTitle) ||
+        matchesTokens(j.subCategory) ||
+        matchesTokens(j.employerName) ||
+        matchesTokens(j.location) ||
+        matchesTokens(j.mandal) ||
+        matchesTokens(j.qualification) ||
+        matchesTokens(j.description)
+      )
+    ).slice(0, 10);
+
     // Build intelligent suggestions
     const suggestionsSet = new Set();
     matchedServices.forEach(s => suggestionsSet.add(s.name));
@@ -142,6 +157,7 @@ exports.smartSearch = (req, res) => {
     matchedRentals.forEach(r => suggestionsSet.add(r.title));
     matchedResale.forEach(item => suggestionsSet.add(item.title));
     matchedInstitutes.forEach(inst => suggestionsSet.add(inst.name));
+    matchedJobs.forEach(j => suggestionsSet.add(j.title));
 
     const suggestions = Array.from(suggestionsSet).slice(0, 6);
 
@@ -152,7 +168,8 @@ exports.smartSearch = (req, res) => {
       matchedRentals.length +
       matchedProducts.length +
       matchedResale.length +
-      matchedInstitutes.length;
+      matchedInstitutes.length +
+      matchedJobs.length;
 
     return res.json({
       success: true,
@@ -165,7 +182,8 @@ exports.smartSearch = (req, res) => {
       rentals: matchedRentals,
       products: matchedProducts,
       resaleItems: matchedResale,
-      institutes: matchedInstitutes
+      institutes: matchedInstitutes,
+      jobs: matchedJobs
     });
   } catch (err) {
     console.error('[SmartSearch] Error executing search:', err);

@@ -7,6 +7,7 @@ import '../models/service_model.dart';
 import '../services/api_service.dart';
 import 'category_detail_screen.dart';
 import 'institute_detail_screen.dart';
+import 'job_detail_screen.dart';
 import 'quick_request_screen.dart';
 import 'rental_marketplace_screen.dart';
 import 'resale_detail_screen.dart';
@@ -50,6 +51,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _resaleItems = [];
   List<Map<String, dynamic>> _institutes = [];
+  List<Map<String, dynamic>> _jobs = [];
   List<String> _suggestions = [];
 
   static const String _keyRecent = 'locki_smart_search_recent';
@@ -192,6 +194,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
         _products = List<Map<String, dynamic>>.from(data['products'] ?? []);
         _resaleItems = List<Map<String, dynamic>>.from(data['resaleItems'] ?? []);
         _institutes = List<Map<String, dynamic>>.from(data['institutes'] ?? []);
+        _jobs = List<Map<String, dynamic>>.from(data['jobs'] ?? []);
       });
     } else {
       setState(() {
@@ -202,6 +205,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
         _products.clear();
         _resaleItems.clear();
         _institutes.clear();
+        _jobs.clear();
       });
     }
   }
@@ -510,6 +514,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
                 if (_products.isNotEmpty) _buildFilterChip('products', 'Store Items (${_products.length})'),
                 if (_resaleItems.isNotEmpty) _buildFilterChip('resale', 'Resale Items (${_resaleItems.length})'),
                 if (_institutes.isNotEmpty) _buildFilterChip('education', 'Colleges & Schools (${_institutes.length})'),
+                if (_jobs.isNotEmpty) _buildFilterChip('jobs', 'Jobs & Vacancies (${_jobs.length})'),
               ],
             ),
           ),
@@ -595,6 +600,13 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
               if ((_activeFilter == 'all' || _activeFilter == 'education') && _institutes.isNotEmpty) ...[
                 _buildSectionHeader('🎓 Colleges & Schools (${_institutes.length})'),
                 ..._institutes.map((inst) => _buildInstituteTile(inst)).toList(),
+                const SizedBox(height: 12),
+              ],
+
+              // 7. LOCAL JOBS & VACANCIES
+              if ((_activeFilter == 'all' || _activeFilter == 'jobs') && _jobs.isNotEmpty) ...[
+                _buildSectionHeader('💼 Local Jobs & Vacancies (${_jobs.length})'),
+                ..._jobs.map((job) => _buildJobTile(job)).toList(),
                 const SizedBox(height: 12),
               ],
 
@@ -1159,6 +1171,94 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
               ),
             ),
             const Icon(Icons.chevron_right, color: Color(0xFF94A3B8), size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Job Result Tile
+  Widget _buildJobTile(Map<String, dynamic> job) {
+    final title = job['title'] ?? 'Job Vacancy';
+    final employer = job['employerName'] ?? 'Employer';
+    final salary = job['salaryDisplay'] ?? 'Salary Negotiable';
+    final location = job['location'] ?? 'Chodavaram';
+    final jobType = job['jobType'] ?? 'Full-Time';
+
+    return InkWell(
+      onTap: () {
+        _saveRecentSearch(_searchController.text);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => JobDetailScreen(jobId: job['id'] ?? '', initialData: job)),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDFA),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFCCFBF1)),
+              ),
+              child: const Icon(Icons.business_center, color: Color(0xFF0D9488), size: 24),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppConstants.secondary),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    employer,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0D9488)),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          jobType,
+                          style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(location, style: const TextStyle(fontSize: 10.5, color: AppConstants.textMuted), overflow: TextOverflow.ellipsis),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              salary.split(' /')[0],
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF047857)),
+            ),
           ],
         ),
       ),
