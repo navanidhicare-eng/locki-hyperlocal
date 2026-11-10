@@ -255,7 +255,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
-                    value: _selectedSubCategory,
+                    value: _subCategories.contains(_selectedSubCategory) ? _selectedSubCategory : _subCategories.first,
                     isExpanded: true,
                     items: _subCategories.map((cat) {
                       return DropdownMenuItem<String>(
@@ -311,7 +311,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
-                              value: _selectedJobType,
+                              value: _jobTypes.contains(_selectedJobType) ? _selectedJobType : _jobTypes.first,
                               isExpanded: true,
                               items: _jobTypes.map((t) => DropdownMenuItem(value: t, child: Text(t, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)))).toList(),
                               onChanged: (v) {
@@ -338,7 +338,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
-                              value: _selectedGender,
+                              value: _genders.contains(_selectedGender) ? _selectedGender : _genders.first,
                               isExpanded: true,
                               items: _genders.map((g) => DropdownMenuItem(value: g, child: Text(g, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)))).toList(),
                               onChanged: (v) {

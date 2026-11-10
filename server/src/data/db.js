@@ -203,12 +203,6 @@ class Database {
         const raw = fs.readFileSync(DB_FILE, 'utf-8');
         this.data = JSON.parse(raw);
         const init = initialData();
-        if (!this.data.categories || !Array.isArray(this.data.categories) || this.data.categories.length === 0) {
-          this.data.categories = init.categories || [];
-        }
-        if (!this.data.services || !Array.isArray(this.data.services)) {
-          this.data.services = init.services || [];
-        }
         if (!this.data.users || this.data.users.length === 0) {
           this.data.users = init.users;
         }
@@ -226,24 +220,6 @@ class Database {
         }
         if (!this.data.jobs) {
           this.data.jobs = [];
-        }
-        if (!this.data.notifications) {
-          this.data.notifications = [];
-        }
-        if (!this.data.locations) {
-          this.data.locations = [];
-        }
-        if (!this.data.promotions) {
-          this.data.promotions = [];
-        }
-        if (!this.data.rentals) {
-          this.data.rentals = [];
-        }
-        if (!this.data.products) {
-          this.data.products = [];
-        }
-        if (!this.data.resaleItems) {
-          this.data.resaleItems = [];
         }
         // Ensure providers have isProfileComplete
         this.data.providers.forEach(p => {

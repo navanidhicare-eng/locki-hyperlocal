@@ -16,7 +16,6 @@ import 'my_orders_screen.dart';
 import 'notifications_screen.dart';
 import 'quick_request_screen.dart';
 import 'rental_marketplace_screen.dart';
-import 'services_hub_screen.dart';
 import 'shop_marketplace_screen.dart';
 import 'smart_search_screen.dart';
 
@@ -1331,7 +1330,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isBuySell = cat.id == 'cat_buy_sell' || cat.name.toLowerCase().contains('buy') || cat.name.toLowerCase().contains('resale');
     final isEducation = cat.id == 'cat_education' || cat.name.toLowerCase().contains('school') || cat.name.toLowerCase().contains('college') || cat.name.toLowerCase().contains('education');
     final isJobs = cat.id == 'cat_jobs' || cat.name.toLowerCase().contains('job') || cat.name.toLowerCase().contains('vacanc');
-    final isPhotography = cat.id == 'cat_photography' || cat.name.toLowerCase().contains('photo') || cat.name.toLowerCase().contains('camera');
+    final isPhotography = cat.id == 'cat_photography' || cat.name.toLowerCase().contains('photo') || cat.name.toLowerCase().contains('video');
 
     if (isPlumbing) {
       return Image.asset(
@@ -1398,422 +1397,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } else {
       return Icon(cat.getIconData(), color: cat.color, size: 26);
     }
-  }
-
-  Widget _buildSuperAppPillarsGrid() {
-    // Find matching categories
-    ServiceCategory? shopCat;
-    ServiceCategory? rentalCat;
-    ServiceCategory? buySellCat;
-    ServiceCategory? educationCat;
-    ServiceCategory? jobsCat;
-    ServiceCategory? deliveryCat;
-
-    for (final c in _categories) {
-      if (shopCat == null && (c.businessType == 'shop' || c.id == 'cat_shops' || c.name.toLowerCase().contains('shop'))) {
-        shopCat = c;
-      } else if (rentalCat == null && (c.businessType == 'rental' || c.id == 'cat_ab5c5cd1' || c.name.toLowerCase().contains('rent') || c.name.toLowerCase().contains('lease'))) {
-        rentalCat = c;
-      } else if (buySellCat == null && (c.businessType == 'buy_sell' || c.id == 'cat_buy_sell' || c.name.toLowerCase().contains('buy') || c.name.toLowerCase().contains('resale'))) {
-        buySellCat = c;
-      } else if (educationCat == null && (c.businessType == 'education' || c.id == 'cat_education' || c.name.toLowerCase().contains('school') || c.name.toLowerCase().contains('college'))) {
-        educationCat = c;
-      } else if (jobsCat == null && (c.businessType == 'jobs' || c.id == 'cat_jobs' || c.name.toLowerCase().contains('job'))) {
-        jobsCat = c;
-      } else if (deliveryCat == null && (c.id == 'cat_delivery' || c.name.toLowerCase().contains('deliver'))) {
-        deliveryCat = c;
-      }
-    }
-
-    final pillars = [
-      {
-        'title': 'Home & Expert\nServices',
-        'subtitle': 'ప్లంబర్, స్టూడియో & మోర్',
-        'icon': 'plumbing_tap.png',
-        'fallbackIcon': Icons.handyman_rounded,
-        'color': const Color(0xFF2563EB),
-        'badge': '8+ సేవలు',
-        'onTap': () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ServicesHubScreen(initialCategories: _categories),
-            ),
-          );
-        },
-      },
-      {
-        'title': 'Local Shops\n& Kirana',
-        'subtitle': 'కిరాణా & సూపర్ మార్కెట్',
-        'icon': 'local_shop.png',
-        'fallbackIcon': Icons.storefront_rounded,
-        'color': const Color(0xFFEA580C),
-        'badge': null,
-        'onTap': () {
-          if (shopCat != null) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => ShopMarketplaceScreen(category: shopCat!)),
-            );
-          }
-        },
-      },
-      {
-        'title': 'Lease &\nRental',
-        'subtitle': 'ఇళ్ళు, స్థలాలు & కార్లు',
-        'icon': 'lease_rental.png',
-        'fallbackIcon': Icons.apartment_rounded,
-        'color': const Color(0xFF7C3AED),
-        'badge': null,
-        'onTap': () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const RentalMarketplaceScreen()),
-          );
-        },
-      },
-      {
-        'title': 'Buy & Sell\n(Resale)',
-        'subtitle': 'సెకండ్ హ్యాండ్ బైక్స్, ఫోన్లు',
-        'icon': null,
-        'fallbackIcon': Icons.handshake_rounded,
-        'color': const Color(0xFF059669),
-        'badge': null,
-        'onTap': () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const BuySellScreen()),
-          );
-        },
-      },
-      {
-        'title': 'Colleges &\nSchools',
-        'subtitle': 'అడ్మిషన్లు & విద్యా సంస్థలు',
-        'icon': null,
-        'fallbackIcon': Icons.school_rounded,
-        'color': const Color(0xFF1D4ED8),
-        'badge': null,
-        'onTap': () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const InstitutesListScreen()),
-          );
-        },
-      },
-      {
-        'title': 'Local Jobs &\nVacancies',
-        'subtitle': 'స్టాఫ్ హైరింగ్ & జాబ్స్',
-        'icon': null,
-        'fallbackIcon': Icons.work_rounded,
-        'color': const Color(0xFF0D9488),
-        'badge': 'Urgent',
-        'onTap': () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const JobsListScreen()),
-          );
-        },
-      },
-      {
-        'title': 'Instant\nDelivery',
-        'subtitle': '30-నిమిషాల పార్శిల్',
-        'icon': 'instant_delivery.png',
-        'fallbackIcon': Icons.delivery_dining_rounded,
-        'color': const Color(0xFFDC2626),
-        'badge': null,
-        'onTap': () {
-          if (deliveryCat != null) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => CategoryDetailScreen(category: deliveryCat!)),
-            );
-          } else {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const QuickRequestScreen()),
-            );
-          }
-        },
-      },
-      {
-        'title': 'Emergency\nQuick Alert',
-        'subtitle': 'శీఘ్ర సర్వీస్ రిక్వెస్ట్',
-        'icon': null,
-        'fallbackIcon': Icons.flash_on_rounded,
-        'color': const Color(0xFFD97706),
-        'badge': 'Fast',
-        'onTap': () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const QuickRequestScreen()),
-          );
-        },
-      },
-    ];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 8,
-        childAspectRatio: 0.78,
-      ),
-      itemCount: pillars.length,
-      itemBuilder: (ctx, idx) {
-        final p = pillars[idx];
-        final title = p['title'] as String;
-        final icon = p['icon'] as String?;
-        final fallbackIcon = p['fallbackIcon'] as IconData;
-        final color = p['color'] as Color;
-        final badge = p['badge'] as String?;
-        final onTap = p['onTap'] as VoidCallback;
-
-        return InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Column(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: color.withOpacity(0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(9),
-                    alignment: Alignment.center,
-                    child: icon != null
-                        ? Image.asset(
-                            'assets/images/$icon',
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => Icon(fallbackIcon, color: color, size: 28),
-                          )
-                        : Icon(fallbackIcon, color: color, size: 28),
-                  ),
-                  if (badge != null)
-                    Positioned(
-                      top: -4,
-                      right: -4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: color.withOpacity(0.4),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          badge,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 1),
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E293B),
-                    height: 1.15,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildQuickTechniciansRow() {
-    final serviceCats = _categories.where((c) {
-      if (c.businessType == 'shop' ||
-          c.businessType == 'rental' ||
-          c.businessType == 'buy_sell' ||
-          c.businessType == 'education' ||
-          c.businessType == 'jobs' ||
-          c.id == 'cat_delivery') {
-        return false;
-      }
-      return true;
-    }).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Row(
-              children: [
-                Icon(Icons.flash_on_rounded, color: Color(0xFFEA580C), size: 18),
-                SizedBox(width: 5),
-                Text(
-                  'Quick Technicians & Experts',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E293B),
-                  ),
-                ),
-              ],
-            ),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ServicesHubScreen(initialCategories: _categories),
-                  ),
-                );
-              },
-              child: const Text(
-                'View All (8+) ➔',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppConstants.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 82,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: serviceCats.length + 1,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (ctx, idx) {
-              if (idx == serviceCats.length) {
-                return InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ServicesHubScreen(initialCategories: _categories),
-                      ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    width: 82,
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppConstants.primary.withOpacity(0.06),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppConstants.primary.withOpacity(0.2)),
-                    ),
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.apps_rounded, color: AppConstants.primary, size: 24),
-                        SizedBox(height: 5),
-                        Text(
-                          'View All\n8+ Services',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: AppConstants.primary,
-                            height: 1.15,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              final cat = serviceCats[idx];
-              return InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CategoryDetailScreen(category: cat),
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  width: 82,
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: FittedBox(
-                          fit: BoxFit.contain,
-                          child: _getCategoryFallbackWidget(cat),
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        cat.name.split(' ').first,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF334155),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
   }
 
   Widget _buildSpotlightBillboard() {
@@ -2205,72 +1788,122 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
                     const SizedBox(height: 20),
 
-                    // 3. Super-App Pillars & Verticals Section
+                    // 3. Categories Section
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Explore Loki Verticals',
-                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: AppConstants.secondary),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'స్థానిక సేవలు, మార్కెట్ & వ్యాపార విభాగాలు',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                            ),
-                          ],
+                        const Text(
+                          'All Hyperlocal Services',
+                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppConstants.secondary),
                         ),
-                        InkWell(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ServicesHubScreen(initialCategories: _categories),
-                              ),
-                            );
-                          },
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AppConstants.primary.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'All Services',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppConstants.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                SizedBox(width: 3),
-                                Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 14,
-                                  color: AppConstants.primary,
-                                ),
-                              ],
-                            ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppConstants.primary.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            '${_categories.length} Categories',
+                            style: const TextStyle(fontSize: 12, color: AppConstants.primary, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 14),
 
-                    // Grid of 8 Core Pillars (4 Columns x 2 Rows)
-                    _buildSuperAppPillarsGrid(),
+                    // Grid of Services (All Categories displayed directly in Old Standard Layout)
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 4,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 6,
+                        childAspectRatio: 0.86,
+                      ),
+                      itemCount: _categories.length,
+                        itemBuilder: (ctx, idx) {
+                          final cat = _categories[idx];
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            hoverColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
+                            splashColor: AppConstants.primary.withOpacity(0.08),
+                            onTap: () {
+                              final isJobs = cat.id == 'cat_jobs' ||
+                                  cat.name.toLowerCase().contains('job') ||
+                                  cat.name.toLowerCase().contains('vacanc');
+                              final isEducation = cat.id == 'cat_education' ||
+                                  cat.name.toLowerCase().contains('school') ||
+                                  cat.name.toLowerCase().contains('college') ||
+                                  cat.name.toLowerCase().contains('education');
+                              final isBuySell = cat.id == 'cat_buy_sell' ||
+                                  cat.name.toLowerCase().contains('buy') ||
+                                  cat.name.toLowerCase().contains('resale');
+                              final isLeaseRental = cat.id == 'cat_ab5c5cd1' ||
+                                  cat.name.toLowerCase().contains('lease') ||
+                                  cat.name.toLowerCase().contains('rent');
+                              final isShop = cat.id == 'cat_shops' ||
+                                  cat.name.toLowerCase().contains('shop') ||
+                                  cat.name.toLowerCase().contains('kirana');
 
-                    const SizedBox(height: 20),
-
-                    // Horizontal Quick-Access Row for Frequent Technician Trades (Plumbing, Electrician, Photo Studio, etc.)
-                    _buildQuickTechniciansRow(),
+                              if (isJobs) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const JobsListScreen()),
+                                );
+                              } else if (isEducation) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const InstitutesListScreen()),
+                                );
+                              } else if (isBuySell) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const BuySellScreen()),
+                                );
+                              } else if (isLeaseRental) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const RentalMarketplaceScreen()),
+                                );
+                              } else if (isShop) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => ShopMarketplaceScreen(category: cat)),
+                                );
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => CategoryDetailScreen(category: cat)),
+                                );
+                              }
+                            },
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                _buildCategoryIconCard(cat),
+                                const SizedBox(height: 6),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                                  child: Text(
+                                    cat.name,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppConstants.secondary,
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
 
                     const SizedBox(height: 24),
 

@@ -182,7 +182,7 @@ class _PostResaleScreenState extends State<PostResaleScreen> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
-                    value: _selectedSubCategory,
+                    value: _subCategories.contains(_selectedSubCategory) ? _selectedSubCategory : _subCategories.first,
                     isExpanded: true,
                     items: _subCategories.map((cat) {
                       return DropdownMenuItem<String>(
@@ -263,7 +263,9 @@ class _PostResaleScreenState extends State<PostResaleScreen> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
-                    value: _selectedCondition,
+                    value: _conditions.any((c) => c['value'] == _selectedCondition)
+                        ? _selectedCondition
+                        : _conditions[1]['value'],
                     isExpanded: true,
                     items: _conditions.map((c) {
                       return DropdownMenuItem<String>(
