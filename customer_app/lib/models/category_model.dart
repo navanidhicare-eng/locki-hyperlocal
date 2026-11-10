@@ -8,6 +8,7 @@ class ServiceCategory {
   final Color color;
   final String description;
   final int servicesCount;
+  final String businessType;
   final List<Map<String, dynamic>> subCategories;
 
   ServiceCategory({
@@ -18,6 +19,7 @@ class ServiceCategory {
     required this.color,
     required this.description,
     required this.servicesCount,
+    this.businessType = 'service',
     this.subCategories = const [],
   });
 
@@ -44,6 +46,7 @@ class ServiceCategory {
       color: parsedColor,
       description: json['description'] ?? '',
       servicesCount: json['servicesCount'] ?? 0,
+      businessType: json['businessType'] ?? 'service',
       subCategories: parsedSubs,
     );
   }
@@ -66,6 +69,8 @@ class ServiceCategory {
         return Icons.tv;
       case 'cat_bd22116b':
         return Icons.router;
+      case 'cat_photography':
+        return Icons.camera_alt;
       case 'cat_ab5c5cd1':
         return Icons.apartment;
       default:

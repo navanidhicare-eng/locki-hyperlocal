@@ -441,3 +441,4 @@ exports.deleteJob = (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to delete job' });
   }
 };
+

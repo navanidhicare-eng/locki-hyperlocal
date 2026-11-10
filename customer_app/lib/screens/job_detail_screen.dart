@@ -448,3 +448,4 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     );
   }
 }
+
