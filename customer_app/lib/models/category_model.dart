@@ -69,13 +69,38 @@ class ServiceCategory {
       case 'cat_ab5c5cd1':
         return Icons.apartment;
       default:
-        if (icon == 'wifi' || name.toLowerCase().contains('cable')) {
+        final lower = name.toLowerCase();
+        if (icon == 'wifi' || lower.contains('cable') || lower.contains('wifi')) {
           return Icons.router;
         }
-        if (icon == 'apartment' || name.toLowerCase().contains('lease') || name.toLowerCase().contains('rent')) {
+        if (icon == 'apartment' || lower.contains('lease') || lower.contains('rent')) {
           return Icons.apartment;
         }
-        return Icons.home_repair_service;
+        if (lower.contains('photo') || lower.contains('camera') || lower.contains('video')) {
+          return Icons.camera_alt_rounded;
+        }
+        if (lower.contains('healt') || lower.contains('helth') || lower.contains('medic') || lower.contains('clinic') || lower.contains('doctor')) {
+          return Icons.health_and_safety_rounded;
+        }
+        if (lower.contains('serv') || lower.contains('service')) {
+          return Icons.miscellaneous_services_rounded;
+        }
+        if (lower.contains('clean')) {
+          return Icons.cleaning_services;
+        }
+        if (lower.contains('appliance') || lower.contains('tv')) {
+          return Icons.tv;
+        }
+        if (lower.contains('salon') || lower.contains('beauty') || lower.contains('spa')) {
+          return Icons.face_retouching_natural_rounded;
+        }
+        if (lower.contains('edu') || lower.contains('school') || lower.contains('college')) {
+          return Icons.school_rounded;
+        }
+        if (lower.contains('job')) {
+          return Icons.work_rounded;
+        }
+        return Icons.layers_rounded;
     }
   }
 }

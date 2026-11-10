@@ -7,12 +7,16 @@ import 'order_tracking_screen.dart';
 
 class QuickRequestScreen extends StatefulWidget {
   final ServiceCategory? preselectedCategory;
+  final Map<String, dynamic>? preselectedSubCategory;
+  final Map<String, dynamic>? preselectedChildTask;
   final Map<String, dynamic>? preselectedProvider;
   final String? initialProblemDescription;
 
   const QuickRequestScreen({
     Key? key,
     this.preselectedCategory,
+    this.preselectedSubCategory,
+    this.preselectedChildTask,
     this.preselectedProvider,
     this.initialProblemDescription,
   }) : super(key: key);
@@ -94,7 +98,15 @@ class _QuickRequestScreenState extends State<QuickRequestScreen> {
 
   void _autoSelectFirstSub() {
     if (_selectedCategory != null && _selectedCategory!.subCategories.isNotEmpty) {
-      _selectedSubCategory = _selectedCategory!.subCategories.first;
+      if (widget.preselectedSubCategory != null) {
+        final match = _selectedCategory!.subCategories.firstWhere(
+          (s) => s['id'] == widget.preselectedSubCategory!['id'] || s['name'] == widget.preselectedSubCategory!['name'],
+          orElse: () => _selectedCategory!.subCategories.first,
+        );
+        _selectedSubCategory = match;
+      } else {
+        _selectedSubCategory = _selectedCategory!.subCategories.first;
+      }
       _autoSelectFirstChild();
     } else {
       _selectedSubCategory = null;
@@ -106,7 +118,16 @@ class _QuickRequestScreenState extends State<QuickRequestScreen> {
     if (_selectedSubCategory != null &&
         _selectedSubCategory!['childCategories'] != null &&
         (_selectedSubCategory!['childCategories'] as List).isNotEmpty) {
-      _selectedChildTask = (_selectedSubCategory!['childCategories'] as List).first;
+      final children = _selectedSubCategory!['childCategories'] as List;
+      if (widget.preselectedChildTask != null) {
+        final match = children.firstWhere(
+          (c) => c['id'] == widget.preselectedChildTask!['id'] || c['name'] == widget.preselectedChildTask!['name'],
+          orElse: () => children.first,
+        );
+        _selectedChildTask = match as Map<String, dynamic>;
+      } else {
+        _selectedChildTask = children.first as Map<String, dynamic>;
+      }
     } else {
       _selectedChildTask = null;
     }
