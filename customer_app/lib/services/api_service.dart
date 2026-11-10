@@ -623,4 +623,96 @@ class ApiService {
     }
     return false;
   }
+
+  // --- COLLEGES & SCHOOLS (EDUCATION DIRECTORY) METHODS ---
+
+  // 1. Fetch institutes with filters
+  Future<List<Map<String, dynamic>>> fetchInstitutes({
+    String? subCategory,
+    String? type,
+    String? mandal,
+    String? search,
+  }) async {
+    try {
+      String url = '${AppConstants.baseUrl}/institutes';
+      final params = <String>[];
+      if (subCategory != null && subCategory.isNotEmpty && subCategory != 'All') {
+        params.add('subCategory=${Uri.encodeComponent(subCategory)}');
+      }
+      if (type != null && type.isNotEmpty && type != 'all') {
+        params.add('type=${Uri.encodeComponent(type)}');
+      }
+      if (mandal != null && mandal.isNotEmpty && mandal != 'All') {
+        params.add('mandal=${Uri.encodeComponent(mandal)}');
+      }
+      if (search != null && search.trim().isNotEmpty) {
+        params.add('search=${Uri.encodeComponent(search.trim())}');
+      }
+      if (params.isNotEmpty) {
+        url += '?${params.join('&')}';
+      }
+
+      final res = await http.get(Uri.parse(url));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['data'] != null) {
+          return List<Map<String, dynamic>>.from(data['data']);
+        }
+      }
+    } catch (e) {
+      print('Fetch institutes error: $e');
+    }
+    return [];
+  }
+
+  // 2. Fetch single institute details
+  Future<Map<String, dynamic>?> fetchInstituteById(String id) async {
+    try {
+      final res = await http.get(Uri.parse('${AppConstants.baseUrl}/institutes/$id'));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['data'] != null) {
+          return Map<String, dynamic>.from(data['data']);
+        }
+      }
+    } catch (e) {
+      print('Fetch institute by id error: $e');
+    }
+    return null;
+  }
+
+  // 3. Submit student admission enquiry
+  Future<Map<String, dynamic>?> submitAdmissionInquiry({
+    required String instituteId,
+    required String studentName,
+    required String phone,
+    String? parentName,
+    String? desiredCourse,
+    String? currentClass,
+    String? village,
+    String? message,
+  }) async {
+    try {
+      final res = await http.post(
+        Uri.parse('${AppConstants.baseUrl}/institutes/$instituteId/inquiries'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'studentName': studentName,
+          'phone': phone,
+          'parentName': parentName ?? '',
+          'desiredCourse': desiredCourse ?? '',
+          'currentClass': currentClass ?? '',
+          'village': village ?? '$selectedLocationTitle, $selectedLocationSubtitle',
+          'message': message ?? '',
+        }),
+      );
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        return data;
+      }
+    } catch (e) {
+      print('Submit admission inquiry error: $e');
+    }
+    return null;
+  }
 }

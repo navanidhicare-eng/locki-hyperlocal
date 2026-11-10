@@ -555,4 +555,77 @@ class PartnerApiService {
       return false;
     }
   }
+
+  // --- EDUCATION & INSTITUTES METHODS ---
+
+  // 1. Fetch inquiries for this partner / institute
+  Future<List<Map<String, dynamic>>> fetchPartnerInquiries({String? partnerId}) async {
+    try {
+      final pId = partnerId ?? (_profile?['id'] ?? 'prov_demo_partner');
+      final res = await http.get(
+        Uri.parse('${PartnerConstants.baseUrl}/institutes/inquiries/partner/$pId'),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['data'] is List) {
+          return List<Map<String, dynamic>>.from(data['data']);
+        }
+      }
+    } catch (e) {
+      print('Fetch partner inquiries error: $e');
+    }
+    return [];
+  }
+
+  // 2. Update admission enquiry status ('new' | 'contacted' | 'admitted' | 'closed')
+  Future<bool> updateInquiryStatus(String inquiryId, String status, {String? note}) async {
+    try {
+      final res = await http.put(
+        Uri.parse('${PartnerConstants.baseUrl}/institutes/inquiries/$inquiryId/status'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'status': status,
+          if (note != null) 'note': note,
+        }),
+      );
+      return res.statusCode == 200;
+    } catch (e) {
+      print('Update inquiry status error: $e');
+      return false;
+    }
+  }
+
+  // 3. Fetch institutes belonging to this partner
+  Future<List<Map<String, dynamic>>> fetchPartnerInstitutes({String? partnerId}) async {
+    try {
+      final pId = partnerId ?? (_profile?['id'] ?? 'prov_demo_partner');
+      final res = await http.get(
+        Uri.parse('${PartnerConstants.baseUrl}/institutes?partnerId=$pId'),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['data'] is List) {
+          return List<Map<String, dynamic>>.from(data['data']);
+        }
+      }
+    } catch (e) {
+      print('Fetch partner institutes error: $e');
+    }
+    return [];
+  }
+
+  // 4. Update institute profile
+  Future<bool> updateInstituteProfile(String instituteId, Map<String, dynamic> data) async {
+    try {
+      final res = await http.put(
+        Uri.parse('${PartnerConstants.baseUrl}/institutes/$instituteId'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(data),
+      );
+      return res.statusCode == 200;
+    } catch (e) {
+      print('Update institute profile error: $e');
+      return false;
+    }
+  }
 }

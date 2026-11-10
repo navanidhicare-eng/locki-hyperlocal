@@ -10,6 +10,7 @@ import '../services/customer_notification_service.dart';
 import 'buy_sell_screen.dart';
 import 'category_detail_screen.dart';
 import 'coming_soon_screen.dart';
+import 'institutes_list_screen.dart';
 import 'login_screen.dart';
 import 'my_orders_screen.dart';
 import 'notifications_screen.dart';
@@ -1329,6 +1330,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isCable = cat.id == 'cat_bd22116b' || cat.name.toLowerCase().contains('cable');
     final isLeaseRental = cat.id == 'cat_ab5c5cd1' || cat.name.toLowerCase().contains('lease') || cat.name.toLowerCase().contains('rent');
     final isBuySell = cat.id == 'cat_buy_sell' || cat.name.toLowerCase().contains('buy') || cat.name.toLowerCase().contains('resale');
+    final isEducation = cat.id == 'cat_education' || cat.name.toLowerCase().contains('school') || cat.name.toLowerCase().contains('college') || cat.name.toLowerCase().contains('education');
 
     if (isPlumbing) {
       return Image.asset(
@@ -1386,6 +1388,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
     } else if (isBuySell) {
       return const Icon(Icons.handshake_rounded, color: Color(0xFF059669), size: 28);
+    } else if (isEducation) {
+      return const Icon(Icons.school_rounded, color: Color(0xFF2563EB), size: 28);
     } else {
       return Icon(cat.getIconData(), color: cat.color, size: 26);
     }
@@ -1857,6 +1861,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             highlightColor: Colors.transparent,
                             splashColor: AppConstants.primary.withOpacity(0.08),
                             onTap: () {
+                              final isEducation = cat.id == 'cat_education' ||
+                                  cat.name.toLowerCase().contains('school') ||
+                                  cat.name.toLowerCase().contains('college') ||
+                                  cat.name.toLowerCase().contains('education');
                               final isBuySell = cat.id == 'cat_buy_sell' ||
                                   cat.name.toLowerCase().contains('buy') ||
                                   cat.name.toLowerCase().contains('resale');
@@ -1867,7 +1875,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   cat.name.toLowerCase().contains('shop') ||
                                   cat.name.toLowerCase().contains('kirana');
 
-                              if (isBuySell) {
+                              if (isEducation) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const InstitutesListScreen()),
+                                );
+                              } else if (isBuySell) {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(builder: (_) => const BuySellScreen()),

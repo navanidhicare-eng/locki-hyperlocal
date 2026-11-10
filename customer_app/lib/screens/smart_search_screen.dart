@@ -6,6 +6,7 @@ import '../models/category_model.dart';
 import '../models/service_model.dart';
 import '../services/api_service.dart';
 import 'category_detail_screen.dart';
+import 'institute_detail_screen.dart';
 import 'quick_request_screen.dart';
 import 'rental_marketplace_screen.dart';
 import 'resale_detail_screen.dart';
@@ -48,6 +49,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
   List<Map<String, dynamic>> _rentals = [];
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _resaleItems = [];
+  List<Map<String, dynamic>> _institutes = [];
   List<String> _suggestions = [];
 
   static const String _keyRecent = 'locki_smart_search_recent';
@@ -189,6 +191,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
         _rentals = List<Map<String, dynamic>>.from(data['rentals'] ?? []);
         _products = List<Map<String, dynamic>>.from(data['products'] ?? []);
         _resaleItems = List<Map<String, dynamic>>.from(data['resaleItems'] ?? []);
+        _institutes = List<Map<String, dynamic>>.from(data['institutes'] ?? []);
       });
     } else {
       setState(() {
@@ -198,6 +201,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
         _rentals.clear();
         _products.clear();
         _resaleItems.clear();
+        _institutes.clear();
       });
     }
   }
@@ -505,6 +509,7 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
                 if (_rentals.isNotEmpty) _buildFilterChip('rentals', 'Rentals (${_rentals.length})'),
                 if (_products.isNotEmpty) _buildFilterChip('products', 'Store Items (${_products.length})'),
                 if (_resaleItems.isNotEmpty) _buildFilterChip('resale', 'Resale Items (${_resaleItems.length})'),
+                if (_institutes.isNotEmpty) _buildFilterChip('education', 'Colleges & Schools (${_institutes.length})'),
               ],
             ),
           ),
@@ -583,6 +588,13 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
               if ((_activeFilter == 'all' || _activeFilter == 'resale') && _resaleItems.isNotEmpty) ...[
                 _buildSectionHeader('🤝 Used Goods & Resale (${_resaleItems.length})'),
                 ..._resaleItems.map((item) => _buildResaleTile(item)).toList(),
+                const SizedBox(height: 12),
+              ],
+
+              // 6. COLLEGES & SCHOOLS (Education Directory)
+              if ((_activeFilter == 'all' || _activeFilter == 'education') && _institutes.isNotEmpty) ...[
+                _buildSectionHeader('🎓 Colleges & Schools (${_institutes.length})'),
+                ..._institutes.map((inst) => _buildInstituteTile(inst)).toList(),
                 const SizedBox(height: 12),
               ],
 
@@ -1048,6 +1060,105 @@ class _SmartSearchScreenState extends State<SmartSearchScreen> {
               '₹${price.toInt()}',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF059669)),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Institute / School / College Result Tile
+  Widget _buildInstituteTile(Map<String, dynamic> inst) {
+    final name = inst['name'] ?? 'Institute';
+    final teluguName = inst['teluguName'] ?? '';
+    final subCategory = inst['subCategory'] ?? 'College';
+    final address = inst['address'] ?? '';
+    final images = (inst['images'] as List?) ?? [];
+    final imgUrl = images.isNotEmpty ? images.first.toString() : '';
+
+    return InkWell(
+      onTap: () {
+        _saveRecentSearch(_searchController.text);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => InstituteDetailScreen(instituteId: inst['id'] ?? '', initialData: inst)),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: imgUrl.isNotEmpty
+                  ? Image.network(
+                      imgUrl,
+                      width: 52,
+                      height: 52,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 52,
+                        height: 52,
+                        color: const Color(0xFFEFF6FF),
+                        child: const Icon(Icons.school, color: Color(0xFF2563EB), size: 24),
+                      ),
+                    )
+                  : Container(
+                      width: 52,
+                      height: 52,
+                      color: const Color(0xFFEFF6FF),
+                      child: const Icon(Icons.school, color: Color(0xFF2563EB), size: 24),
+                    ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppConstants.secondary),
+                  ),
+                  if (teluguName.isNotEmpty) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      teluguName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          subCategory,
+                          style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(address, style: const TextStyle(fontSize: 10.5, color: AppConstants.textMuted), overflow: TextOverflow.ellipsis),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Color(0xFF94A3B8), size: 20),
           ],
         ),
       ),

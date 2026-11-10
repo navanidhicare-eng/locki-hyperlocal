@@ -26,6 +26,7 @@ const appUpdateRoutes = require('./routes/appUpdateRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const resaleRoutes = require('./routes/resaleRoutes');
+const instituteRoutes = require('./routes/instituteRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -85,6 +86,7 @@ app.use('/api/app-updates', appUpdateRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/resale', resaleRoutes);
+app.use('/api/institutes', instituteRoutes);
 
 // 404 handler
 app.use((req, res) => {

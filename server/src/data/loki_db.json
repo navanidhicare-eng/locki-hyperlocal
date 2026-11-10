@@ -687,6 +687,47 @@
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png"
+    },
+    {
+      "id": "cat_education",
+      "name": "Colleges & Schools",
+      "icon": "graduation-cap",
+      "color": "#2563EB",
+      "description": "Schools, Junior & Degree Colleges, Polytechnic, ITI & Coaching Centers",
+      "servicesCount": 24,
+      "active": true,
+      "businessType": "education",
+      "subCategories": [
+        {
+          "id": "sub_edu_colleges",
+          "name": "Junior & Degree Colleges",
+          "description": "Intermediate MPC/BiPC, B.Sc, B.Com, Degree & PG Colleges",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_edu_schools",
+          "name": "Schools (State & CBSE)",
+          "description": "Play Schools, Primary & High Schools (Nursery to 10th Class)",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_edu_technical",
+          "name": "Technical & Professional",
+          "description": "Engineering (B.Tech), Polytechnic Diploma, ITI & Nursing",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_edu_coaching",
+          "name": "Coaching & Computer Institutes",
+          "description": "School Tuitions, Spoken English, DTP/Tally & Competitive Exams",
+          "hasChildCategories": false,
+          "childCategories": []
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/education_cap.png"
     }
   ],
   "services": [
@@ -6131,6 +6172,315 @@
       "viewsCount": 65,
       "isApproved": true,
       "createdAt": "2026-11-10T03:16:15.958Z"
+    }
+  ],
+  "institutes": [
+    {
+      "id": "inst_chaitanya_chodavaram",
+      "name": "Sri Chaitanya Junior College",
+      "teluguName": "శ్రీ చైతన్య జూనియర్ కళాశాల",
+      "category": "cat_education",
+      "subCategory": "Junior & Degree Colleges",
+      "type": "college",
+      "badge": "TOP RANKER",
+      "affiliation": "Board of Intermediate Education, AP (BIEAP)",
+      "medium": "English Medium",
+      "establishedYear": "2012",
+      "address": "Station Road, Near RTC Complex, Chodavaram, AP 531036",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.8286,
+        "longitude": 82.9377
+      },
+      "contactPhone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "email": "admissions.chodavaram@srichaitanya.net",
+      "principalName": "P. V. Ramana Rao, M.Sc, M.Ed",
+      "rating": 4.8,
+      "reviewCount": 94,
+      "verified": true,
+      "partnerId": "prov_demo_partner",
+      "images": [
+        "https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Sri Chaitanya Junior College Chodavaram provides premier coaching for IIT-JEE, NEET, and EAMCET along with standard intermediate education. With dedicated study hours, experienced faculty, and high state ranks.",
+      "courses": [
+        "Intermediate MPC (IIT-JEE & EAMCET Focus)",
+        "Intermediate BiPC (NEET & Medical Orientation)",
+        "Intermediate MEC (Economics & Commerce)",
+        "Intermediate CEC (Civil Services Foundation)"
+      ],
+      "facilities": [
+        "🚌 College Bus Transport to all Mandals",
+        "🏢 AC Digital Classrooms & Projectors",
+        "🔬 Physics, Chemistry & Biology Labs",
+        "📚 Extensive Library & Study Material",
+        "🛡️ 24/7 CCTV & Campus Security"
+      ],
+      "busRoutes": [
+        "Chodavaram Town & Station Road",
+        "Govada & Sugar Factory",
+        "Vaddadi & Gowripatnam",
+        "Rolugunta & Madugula",
+        "Anakapalli Bypass",
+        "Ravikamatham"
+      ],
+      "createdAt": "2026-11-08T07:51:55.389Z"
+    },
+    {
+      "id": "inst_gdc_chodavaram",
+      "name": "Government Degree College, Chodavaram",
+      "teluguName": "ప్రభుత్వ డిగ్రీ కళాశాల, చోడవరం",
+      "category": "cat_education",
+      "subCategory": "Junior & Degree Colleges",
+      "type": "college",
+      "badge": "GOVT NAAC B",
+      "affiliation": "Affiliated to Andhra University, Visakhapatnam",
+      "medium": "English & Telugu Medium",
+      "establishedYear": "1981",
+      "address": "College Road, Near Government Hospital, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.8315,
+        "longitude": 82.9342
+      },
+      "contactPhone": "9848012345",
+      "whatsappPhone": "9848012345",
+      "email": "gdcchodavaram@gmail.com",
+      "principalName": "Dr. K. Srinivasa Rao, Ph.D",
+      "rating": 4.5,
+      "reviewCount": 68,
+      "verified": true,
+      "partnerId": "",
+      "images": [
+        "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Government Degree College Chodavaram is an accredited institution providing affordable higher education to rural and town students with full scholarship support, NSS, sports and career guidance.",
+      "courses": [
+        "B.Sc (Maths, Physics, Computer Science)",
+        "B.Sc (Chemistry, Botany, Zoology - CBZ)",
+        "B.Com (Computer Applications & E-Commerce)",
+        "B.A (History, Economics, Politics - HEP)",
+        "BBA (Bachelor of Business Administration)"
+      ],
+      "facilities": [
+        "🎓 Full Jagananna Vidya Deevena & Scholarships",
+        "🏢 5-Acre Spacious Lush Green Campus",
+        "💻 APSSDC Skill Hub & Computer Centre",
+        "⚽ Cricket & Volleyball Sports Ground",
+        "📖 District Central Branch Library Access"
+      ],
+      "busRoutes": [
+        "Connected by all RTC Town and Palle Velugu Buses"
+      ],
+      "createdAt": "2026-11-07T07:51:55.389Z"
+    },
+    {
+      "id": "inst_bhashyam_chodavaram",
+      "name": "Bhashyam Blooms High School",
+      "teluguName": "భాష్యం బ్లూమ్స్ హైస్కూల్",
+      "category": "cat_education",
+      "subCategory": "Schools (State & CBSE)",
+      "type": "school",
+      "badge": "100% RESULTS",
+      "affiliation": "Recognized by Govt. of Andhra Pradesh (SSC / State Board)",
+      "medium": "English Medium",
+      "establishedYear": "2015",
+      "address": "Bypass Road, Opp. Reliance Petrol Pump, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.8241,
+        "longitude": 82.9311
+      },
+      "contactPhone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "email": "chodavaram@bhashyam.in",
+      "principalName": "M. S. Sarma, M.A, B.Ed",
+      "rating": 4.7,
+      "reviewCount": 112,
+      "verified": true,
+      "partnerId": "prov_demo_partner",
+      "images": [
+        "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Bhashyam Blooms Chodavaram offers quality foundational education with innovative STEM learning, smart class animations, Olympiad coaching, and safe transportation for every student.",
+      "courses": [
+        "Pre-Primary: Nursery, LKG, UKG (Activity-based)",
+        "Primary: 1st to 5th Class (Concept Foundation)",
+        "Middle & High School: 6th to 10th Class (SSC IIT Foundation)"
+      ],
+      "facilities": [
+        "🚌 GPS-tracked School Buses with Female Attendant",
+        "🖥️ Smart Class Digiboards in every classroom",
+        "🔬 Child-friendly Science & Robotics Lab",
+        "🥋 Karate, Yoga, Dance & Music Activities",
+        "💧 RO Mineral Water & Clean Hygienic Washrooms"
+      ],
+      "busRoutes": [
+        "Chodavaram Town Door-to-Door",
+        "Vaddadi, Gowripatnam, Govada",
+        "Ravikamatham & K.J. Puram Villages",
+        "Dandigopala Puram & Buchayyeta"
+      ],
+      "createdAt": "2026-11-06T07:51:55.389Z"
+    },
+    {
+      "id": "inst_sanketika_poly",
+      "name": "Sanketika Polytechnic & ITI Institute",
+      "teluguName": "సాంకేతిక పాలిటెక్నిక్ & ఐటీఐ కాలేజ్",
+      "category": "cat_education",
+      "subCategory": "Technical & Professional",
+      "type": "technical",
+      "badge": "100% PLACEMENTS",
+      "affiliation": "SBTET Andhra Pradesh & AICTE Approved",
+      "medium": "English Medium",
+      "establishedYear": "2008",
+      "address": "Anakapalli - Chodavaram Highway, Near Toll Plaza",
+      "mandal": "Anakapalli",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.7012,
+        "longitude": 82.9984
+      },
+      "contactPhone": "9885544332",
+      "whatsappPhone": "9885544332",
+      "email": "admissions@sanketikapoly.edu.in",
+      "principalName": "Er. N. Murali Krishna, M.Tech",
+      "rating": 4.6,
+      "reviewCount": 82,
+      "verified": true,
+      "partnerId": "",
+      "images": [
+        "https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Premier technical diploma institute with state-of-the-art machinery, mechanical workshops, CAD/CAM computer labs, and guaranteed placements in steel, manufacturing and IT industries.",
+      "courses": [
+        "Diploma in Mechanical Engineering (DME - 3 Years)",
+        "Diploma in Electrical & Electronics (DEEE - 3 Years)",
+        "Diploma in Computer Engineering (DCME - 3 Years)",
+        "Diploma in Civil Engineering (DCE - 3 Years)",
+        "ITI Electrician & Fitter Trades (2 Years)"
+      ],
+      "facilities": [
+        "🏭 Full Industrial Lathe & Welding Workshops",
+        "🤝 Campus Placements in Visakhapatnam Pharma & Steel",
+        "🚌 Dedicated Buses from Chodavaram & Anakapalli",
+        "🏢 Boys & Girls On-Campus Hostels",
+        "📜 SBTET Exam Center"
+      ],
+      "busRoutes": [
+        "Anakapalli Town & Railway Station",
+        "Chodavaram, Govada, Vaddadi",
+        "Munagapaka & Kasimkota",
+        "Yellamanchili & Parawada SEZ"
+      ],
+      "createdAt": "2026-11-05T07:51:55.389Z"
+    },
+    {
+      "id": "inst_srimedha_coaching",
+      "name": "Sri Medha Tuitions & Computer Academy",
+      "teluguName": "శ్రీ మేధ ట్యూషన్స్ & కంప్యూటర్ అకాడమీ",
+      "category": "cat_education",
+      "subCategory": "Coaching & Computer Institutes",
+      "type": "coaching",
+      "badge": "POPULAR",
+      "affiliation": "Govt. Registered Skill Centre",
+      "medium": "English & Telugu",
+      "establishedYear": "2018",
+      "address": "Opp. State Bank of India, Main Road, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.829,
+        "longitude": 82.9365
+      },
+      "contactPhone": "9440123456",
+      "whatsappPhone": "9440123456",
+      "email": "srimedha.chodavaram@gmail.com",
+      "principalName": "B. Jagadeesh Kumar, M.Sc (Maths)",
+      "rating": 4.9,
+      "reviewCount": 140,
+      "verified": true,
+      "partnerId": "prov_demo_partner",
+      "images": [
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Sri Medha is the leading tuition and skill coaching center in Chodavaram. Special batches for 10th class Maths & Science, Intermediate MPC tuitions, plus certified DTP, Tally and Spoken English courses.",
+      "courses": [
+        "10th Class All Subjects Daily Tuitions & Test Series",
+        "Intermediate 1st & 2nd Year Maths 1A/1B & Physics",
+        "DTP, PGDCA & MS Office Certified Computer Course",
+        "Tally Prime with GST for Commerce Students",
+        "Spoken English & Personality Development Batches"
+      ],
+      "facilities": [
+        "❄️ Air-Cooled Modern Classrooms",
+        "💻 1-to-1 Practical Computer Workstations",
+        "📝 Comprehensive Printed Study Materials",
+        "📈 Weekly Grand Tests & SMS Reports to Parents",
+        "⏰ Morning 6 AM to Evening 8:30 PM Flexible Batches"
+      ],
+      "busRoutes": [
+        "Centrally Located in Chodavaram (Walkable from RTC Bus Stand)"
+      ],
+      "createdAt": "2026-11-04T07:51:55.389Z"
+    }
+  ],
+  "institute_inquiries": [
+    {
+      "id": "inq_1794297936821_tee7",
+      "instituteId": "inst_chaitanya_chodavaram",
+      "instituteName": "Sri Chaitanya Junior College",
+      "partnerId": "prov_demo_partner",
+      "studentName": "Naveen Varma",
+      "parentName": "Appala Raju",
+      "phone": "9848998877",
+      "desiredCourse": "Intermediate BiPC (NEET)",
+      "currentClass": "10th Passed",
+      "village": "Chodavaram",
+      "message": "Requesting hostel fee details for BiPC girl student.",
+      "status": "contacted",
+      "createdAt": "2026-11-10T08:05:36.821Z",
+      "updatedAt": "2026-11-10T08:05:51.985Z"
+    },
+    {
+      "id": "inq_101",
+      "instituteId": "inst_chaitanya_chodavaram",
+      "instituteName": "Sri Chaitanya Junior College",
+      "partnerId": "prov_demo_partner",
+      "studentName": "K. Sai Tarun",
+      "parentName": "K. Satyanarayana",
+      "phone": "9848123456",
+      "desiredCourse": "Intermediate MPC (IIT-JEE)",
+      "currentClass": "10th Class Completed",
+      "village": "Vaddadi",
+      "message": "Looking for college bus facility and fee structure for Day Scholar.",
+      "status": "new",
+      "createdAt": "2026-11-10T05:51:55.391Z"
+    },
+    {
+      "id": "inq_102",
+      "instituteId": "inst_bhashyam_chodavaram",
+      "instituteName": "Bhashyam Blooms High School",
+      "partnerId": "prov_demo_partner",
+      "studentName": "P. Ananya",
+      "parentName": "P. Prasad",
+      "phone": "9010737882",
+      "desiredCourse": "6th Class Admission",
+      "currentClass": "5th Class",
+      "village": "Chodavaram Town",
+      "message": "Need info regarding admission test date and books syllabus.",
+      "status": "contacted",
+      "createdAt": "2026-11-09T07:51:55.391Z"
     }
   ]
 }

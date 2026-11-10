@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/js_interop.dart' as js_helper;
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/constants.dart';
 import '../models/partner_order_model.dart';
 import '../services/partner_api_service.dart';
@@ -53,6 +54,33 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
   final List<String> _shopCustomCategories = [];
   String _shopTimings = '8:00 AM - 9:30 PM';
 
+  // Education & Institutes Partner state
+  List<Map<String, dynamic>> _myEducationInquiries = [];
+  bool _loadingEducationInquiries = false;
+  String _educationStatusFilter = 'all';
+
+  bool _isEducationBusiness(Map<String, dynamic>? biz) {
+    if (biz == null) return false;
+    final bType = (biz['businessType'] ?? '').toString().toLowerCase();
+    final cat = (biz['tradeCategory'] ?? biz['categoryId'] ?? biz['category'] ?? '').toString().toLowerCase();
+    final catName = (biz['tradeCategoryName'] ?? biz['categoryName'] ?? biz['category'] ?? '').toString().toLowerCase();
+    final subName = (biz['subCategoryName'] ?? biz['subCategory'] ?? '').toString().toLowerCase();
+    final name = (biz['businessName'] ?? biz['name'] ?? '').toString().toLowerCase();
+    return bType == 'education' ||
+        cat == 'cat_education' ||
+        catName.contains('school') ||
+        catName.contains('college') ||
+        catName.contains('education') ||
+        subName.contains('school') ||
+        subName.contains('college') ||
+        name.contains('school') ||
+        name.contains('college') ||
+        name.contains('vidya') ||
+        name.contains('tuition') ||
+        name.contains('academy') ||
+        name.contains('institute');
+  }
+
   bool _isRentalBusiness(Map<String, dynamic>? biz) {
     if (biz == null) return false;
     final bType = (biz['businessType'] ?? '').toString().toLowerCase();
@@ -80,6 +108,7 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
   }
 
   String _getBusinessProfileTypeLabel(Map<String, dynamic>? biz) {
+    if (_isEducationBusiness(biz)) return 'EDUCATION & INSTITUTES PORTAL';
     if (_isRentalBusiness(biz)) return 'RENTAL MERCHANT STORE';
     if (_isShopBusiness(biz)) return 'RETAIL MERCHANT STORE';
     return 'SERVICE TECHNICIAN';
@@ -556,7 +585,9 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
           _activeBusiness = active != null && active.isNotEmpty ? active : null;
           _activeBusinessId = _activeBusiness?['id']?.toString();
         });
-        if (_isRentalBusiness(_activeBusiness)) {
+        if (_isEducationBusiness(_activeBusiness)) {
+          _loadEducationData();
+        } else if (_isRentalBusiness(_activeBusiness)) {
           _loadPartnerRentals();
         } else if (_isShopBusiness(_activeBusiness)) {
           _loadPartnerProducts();
@@ -564,6 +595,21 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
       }
     } catch (e) {
       debugPrint('Load businesses error: $e');
+    }
+  }
+
+  Future<void> _loadEducationData() async {
+    setState(() => _loadingEducationInquiries = true);
+    try {
+      final inqs = await _api.fetchPartnerInquiries(partnerId: _api.profile?['id']);
+      if (mounted) {
+        setState(() {
+          _myEducationInquiries = inqs;
+          _loadingEducationInquiries = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _loadingEducationInquiries = false);
     }
   }
 
@@ -886,11 +932,13 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
                 child: !isProfileComplete
                     ? _buildNewPartnerDashboard(profile)
                     : (isApproved
-                        ? (_isRentalBusiness(_activeBusiness)
-                            ? _buildRentalMerchantDashboard(profile)
-                            : (_isShopBusiness(_activeBusiness)
-                                ? _buildShopMerchantDashboard(profile)
-                                : _buildActivePartnerDashboard(profile)))
+                        ? (_isEducationBusiness(_activeBusiness)
+                            ? _buildEducationPartnerDashboard(profile)
+                            : (_isRentalBusiness(_activeBusiness)
+                                ? _buildRentalMerchantDashboard(profile)
+                                : (_isShopBusiness(_activeBusiness)
+                                    ? _buildShopMerchantDashboard(profile)
+                                    : _buildActivePartnerDashboard(profile))))
                         : _buildPendingApprovalDashboard(profile)),
               ),
             ),
@@ -1774,8 +1822,9 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
 
   Widget _buildBusinessSwitcherBar() {
     final bizName = _activeBusiness?['businessName'] ?? _activeBusiness?['name'] ?? _api.profile?['businessName'] ?? _api.profile?['name'] ?? 'My Business';
-    final isRental = _isRentalBusiness(_activeBusiness);
-    final isShop = _isShopBusiness(_activeBusiness);
+    final isEducation = _isEducationBusiness(_activeBusiness);
+    final isRental = !isEducation && _isRentalBusiness(_activeBusiness);
+    final isShop = !isEducation && _isShopBusiness(_activeBusiness);
     final count = _businesses.length;
 
     return Container(
@@ -1783,18 +1832,20 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: isRental
-              ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-              : isShop
-                  ? [const Color(0xFFC2410C), const Color(0xFF9A3412)]
-                  : [const Color(0xFF0F766E), const Color(0xFF115E59)],
+          colors: isEducation
+              ? [const Color(0xFF1E3A8A), const Color(0xFF1D4ED8)]
+              : isRental
+                  ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                  : isShop
+                      ? [const Color(0xFFC2410C), const Color(0xFF9A3412)]
+                      : [const Color(0xFF0F766E), const Color(0xFF115E59)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: (isRental ? Colors.black : (isShop ? const Color(0xFFC2410C) : const Color(0xFF0F766E))).withOpacity(0.18),
+            color: (isEducation ? const Color(0xFF1E3A8A) : (isRental ? Colors.black : (isShop ? const Color(0xFFC2410C) : const Color(0xFF0F766E)))).withOpacity(0.18),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -1809,11 +1860,13 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
-              isRental
-                  ? Icons.car_rental_rounded
-                  : isShop
-                      ? Icons.storefront_rounded
-                      : Icons.home_repair_service_rounded,
+              isEducation
+                  ? Icons.school_rounded
+                  : isRental
+                      ? Icons.car_rental_rounded
+                      : isShop
+                          ? Icons.storefront_rounded
+                          : Icons.home_repair_service_rounded,
               color: Colors.white,
               size: 22,
             ),
@@ -1829,19 +1882,23 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
-                        color: isRental
-                            ? const Color(0xFFF59E0B)
-                            : isShop
-                                ? const Color(0xFFFB923C)
-                                : const Color(0xFF38BDF8),
+                        color: isEducation
+                            ? const Color(0xFF93C5FD)
+                            : isRental
+                                ? const Color(0xFFF59E0B)
+                                : isShop
+                                    ? const Color(0xFFFB923C)
+                                    : const Color(0xFF38BDF8),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        isRental
-                            ? 'RENTAL MERCHANT STORE'
-                            : isShop
-                                ? 'RETAIL MERCHANT STORE'
-                                : 'SERVICE TECHNICIAN',
+                        isEducation
+                            ? 'EDUCATION & INSTITUTES PORTAL'
+                            : isRental
+                                ? 'RENTAL MERCHANT STORE'
+                                : isShop
+                                    ? 'RETAIL MERCHANT STORE'
+                                    : 'SERVICE TECHNICIAN',
                         style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w900,
@@ -3712,6 +3769,557 @@ class _PartnerHomeScreenState extends State<PartnerHomeScreen> {
     }
 
     return childList;
+  }
+
+  // =========================================================================
+  // EDUCATION & INSTITUTES PARTNER DASHBOARD
+  // =========================================================================
+
+  Widget _buildEducationPartnerDashboard(Map<String, dynamic> profile) {
+    final bizName = _activeBusiness?['businessName'] ?? _activeBusiness?['name'] ?? profile['businessName'] ?? profile['name'] ?? 'College & School Portal';
+    final address = _activeBusiness?['address'] ?? _activeBusiness?['shopAddress'] ?? 'Chodavaram, Andhra Pradesh';
+    final phone = _activeBusiness?['contactPhone'] ?? _activeBusiness?['phone'] ?? profile['phone'] ?? '9010737882';
+
+    // Filter inquiries
+    List<Map<String, dynamic>> inquiries = List.from(_myEducationInquiries);
+    if (_educationStatusFilter != 'all') {
+      inquiries = inquiries.where((q) => (q['status'] ?? 'new') == _educationStatusFilter).toList();
+    }
+
+    final totalCount = _myEducationInquiries.length;
+    final newCount = _myEducationInquiries.where((q) => (q['status'] ?? 'new') == 'new').length;
+    final contactedCount = _myEducationInquiries.where((q) => q['status'] == 'contacted').length;
+    final admittedCount = _myEducationInquiries.where((q) => q['status'] == 'admitted').length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildBusinessSwitcherBar(),
+
+        // 1. Campus Hero Card
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2563EB).withOpacity(0.25),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.18),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Center(
+                      child: Icon(Icons.school, color: Colors.white, size: 28),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF59E0B),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Text(
+                                'OFFICIAL ADMISSIONS PORTAL',
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          bizName,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          address,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 11.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 1, color: Colors.white24),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.verified, color: Color(0xFF6EE7B7), size: 16),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Verified Institution Profile',
+                        style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    'Campus Help: $phone',
+                    style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 11),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        // 2. Metrics 4-Grid
+        Row(
+          children: [
+            _buildEduMetricCard('Total Leads', '$totalCount', Icons.people_alt, const Color(0xFF2563EB), const Color(0xFFEFF6FF)),
+            const SizedBox(width: 10),
+            _buildEduMetricCard('Pending Call', '$newCount', Icons.phone_callback, const Color(0xFFEA580C), const Color(0xFFFFF7ED)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _buildEduMetricCard('Contacted', '$contactedCount', Icons.record_voice_over, const Color(0xFF7C3AED), const Color(0xFFFAF5FF)),
+            const SizedBox(width: 10),
+            _buildEduMetricCard('Admitted', '$admittedCount', Icons.task_alt, const Color(0xFF059669), const Color(0xFFECFDF5)),
+          ],
+        ),
+        const SizedBox(height: 22),
+
+        // 3. Section Header: Student Admission Enquiries
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Admission Enquiries & Leads',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                ),
+                Text(
+                  'Real-time student leads from Loki Customer App',
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                ),
+              ],
+            ),
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Color(0xFF2563EB)),
+              onPressed: _loadEducationData,
+              tooltip: 'Refresh Leads',
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Filter Tabs
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildEduFilterTab('all', 'All ($totalCount)'),
+              const SizedBox(width: 8),
+              _buildEduFilterTab('new', '⚡ New / Pending ($newCount)'),
+              const SizedBox(width: 8),
+              _buildEduFilterTab('contacted', 'Contacted ($contactedCount)'),
+              const SizedBox(width: 8),
+              _buildEduFilterTab('admitted', '✅ Admitted ($admittedCount)'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // 4. Inquiries List
+        if (_loadingEducationInquiries)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: CircularProgressIndicator(color: Color(0xFF2563EB)),
+            ),
+          )
+        else if (inquiries.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(28),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFEFF6FF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.inbox, color: Color(0xFF2563EB), size: 36),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'No Enquiries in this tab',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Student inquiries submitted on Loki App will appear here instantly.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                ),
+              ],
+            ),
+          )
+        else
+          Column(
+            children: inquiries.map((q) => _buildInquiryLeadCard(q)).toList(),
+          ),
+
+        const SizedBox(height: 40),
+      ],
+    );
+  }
+
+  Widget _buildEduMetricCard(String title, String count, IconData icon, Color color, Color bg) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6, offset: const Offset(0, 2)),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(count, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+                const SizedBox(height: 2),
+                Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEduFilterTab(String key, String label) {
+    final isSelected = _educationStatusFilter == key;
+    return InkWell(
+      onTap: () => setState(() => _educationStatusFilter = key),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF2563EB) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+            color: isSelected ? Colors.white : const Color(0xFF475569),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInquiryLeadCard(Map<String, dynamic> q) {
+    final inqId = q['id']?.toString() ?? '';
+    final studentName = q['studentName'] ?? 'Student';
+    final course = q['desiredCourse'] ?? 'Course';
+    final phone = q['phone'] ?? '';
+    final village = q['village'] ?? 'Local Village';
+    final parent = q['parentName'] ?? '';
+    final message = q['message'] ?? '';
+    final status = (q['status'] ?? 'new').toString().toLowerCase();
+
+    Color statusBg = const Color(0xFFFFF7ED);
+    Color statusColor = const Color(0xFFEA580C);
+    String statusLabel = '⚡ NEW LEAD';
+
+    if (status == 'contacted') {
+      statusBg = const Color(0xFFFAF5FF);
+      statusColor = const Color(0xFF7C3AED);
+      statusLabel = '📞 CONTACTED';
+    } else if (status == 'admitted') {
+      statusBg = const Color(0xFFECFDF5);
+      statusColor = const Color(0xFF059669);
+      statusLabel = '✅ ADMITTED';
+    } else if (status == 'closed') {
+      statusBg = const Color(0xFFF1F5F9);
+      statusColor = const Color(0xFF64748B);
+      statusLabel = 'CLOSED';
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 3)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEFF6FF),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: Icon(Icons.person, color: Color(0xFF2563EB), size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        studentName,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                      ),
+                      if (parent.isNotEmpty)
+                        Text('Parent: $parent', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                    ],
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  statusLabel,
+                  style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Course & Village Details
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFF1F5F9)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.menu_book, size: 14, color: Color(0xFF2563EB)),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Seeking: $course',
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 14, color: Color(0xFF64748B)),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Location: $village',
+                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                    ),
+                  ],
+                ),
+                if (message.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Notes: "$message"',
+                    style: const TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: Color(0xFF475569)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Actions Row: Call Parent, WhatsApp, Status dropdown
+          Row(
+            children: [
+              // Call Parent
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final clean = phone.replaceAll(RegExp(r'[^0-9+]'), '');
+                    final uri = Uri.parse('tel:$clean');
+                    if (await canLaunchUrl(uri)) await launchUrl(uri);
+                  },
+                  icon: const Icon(Icons.call, size: 15, color: Color(0xFF2563EB)),
+                  label: const Text('Call Parent', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF2563EB),
+                    side: const BorderSide(color: Color(0xFFBFDBFE)),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+
+              // WhatsApp
+              InkWell(
+                onTap: () async {
+                  final clean = phone.replaceAll(RegExp(r'[^0-9]'), '');
+                  final uri = Uri.parse('https://wa.me/91$clean?text=${Uri.encodeComponent("Namaste, regarding admission enquiry for $studentName on Loki app.")}');
+                  if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: const Icon(Icons.chat_bubble_outline, color: Color(0xFF059669), size: 18),
+                ),
+              ),
+              const SizedBox(width: 8),
+
+              // Status Change Menu Button
+              PopupMenuButton<String>(
+                onSelected: (newStatus) async {
+                  final ok = await _api.updateInquiryStatus(inqId, newStatus);
+                  if (ok) {
+                    _loadEducationData();
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Lead updated to ${newStatus.toUpperCase()}')),
+                    );
+                  }
+                },
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                itemBuilder: (ctx) => [
+                  const PopupMenuItem(
+                    value: 'contacted',
+                    child: Row(
+                      children: [
+                        Icon(Icons.phone_forwarded, size: 16, color: Color(0xFF7C3AED)),
+                        SizedBox(width: 8),
+                        Text('Mark Contacted (మాట్లాడాము)'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'admitted',
+                    child: Row(
+                      children: [
+                        Icon(Icons.check_circle, size: 16, color: Color(0xFF059669)),
+                        SizedBox(width: 8),
+                        Text('Confirm Admitted (చేరారు)'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'closed',
+                    child: Row(
+                      children: [
+                        Icon(Icons.cancel_outlined, size: 16, color: Color(0xFF64748B)),
+                        SizedBox(width: 8),
+                        Text('Close / Not Interested'),
+                      ],
+                    ),
+                  ),
+                ],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Text('Update', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                      SizedBox(width: 4),
+                      Icon(Icons.arrow_drop_down, size: 18, color: Color(0xFF64748B)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildRentalMerchantDashboard(Map<String, dynamic> profile) {

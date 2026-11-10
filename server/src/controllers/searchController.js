@@ -10,6 +10,7 @@ exports.smartSearch = (req, res) => {
     const rentals = db.data.rentals || [];
     const products = db.data.products || [];
     const resaleItems = db.data.resaleItems || [];
+    const institutes = db.data.institutes || [];
 
     // If query is empty, return popular / trending recommendations
     if (!q) {
@@ -21,6 +22,8 @@ exports.smartSearch = (req, res) => {
         'Used Mobiles',
         'House Rental',
         'Tent House',
+        'Junior Colleges',
+        'Schools',
         'Water Tank Cleaning'
       ];
 
@@ -120,6 +123,17 @@ exports.smartSearch = (req, res) => {
       matchesTokens(item.location)
     ).slice(0, 10);
 
+    // 7. Search Colleges, Schools & Institutes
+    const matchedInstitutes = institutes.filter(inst =>
+      matchesTokens(inst.name) ||
+      matchesTokens(inst.teluguName) ||
+      matchesTokens(inst.subCategory) ||
+      matchesTokens(inst.affiliation) ||
+      matchesTokens(inst.address) ||
+      matchesTokens(inst.mandal) ||
+      (inst.courses || []).some(c => matchesTokens(c))
+    ).slice(0, 10);
+
     // Build intelligent suggestions
     const suggestionsSet = new Set();
     matchedServices.forEach(s => suggestionsSet.add(s.name));
@@ -127,6 +141,7 @@ exports.smartSearch = (req, res) => {
     matchedCategories.forEach(c => suggestionsSet.add(c.name));
     matchedRentals.forEach(r => suggestionsSet.add(r.title));
     matchedResale.forEach(item => suggestionsSet.add(item.title));
+    matchedInstitutes.forEach(inst => suggestionsSet.add(inst.name));
 
     const suggestions = Array.from(suggestionsSet).slice(0, 6);
 
@@ -136,7 +151,8 @@ exports.smartSearch = (req, res) => {
       matchedSubCategories.length +
       matchedRentals.length +
       matchedProducts.length +
-      matchedResale.length;
+      matchedResale.length +
+      matchedInstitutes.length;
 
     return res.json({
       success: true,
@@ -148,7 +164,8 @@ exports.smartSearch = (req, res) => {
       subCategories: matchedSubCategories.slice(0, 10),
       rentals: matchedRentals,
       products: matchedProducts,
-      resaleItems: matchedResale
+      resaleItems: matchedResale,
+      institutes: matchedInstitutes
     });
   } catch (err) {
     console.error('[SmartSearch] Error executing search:', err);
