@@ -25,7 +25,8 @@
             "3_months": 299,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/plumbing_tap.png"
         },
         {
           "id": "sub_tank_service",
@@ -51,7 +52,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/plumbing_tap.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/plumbing_tap.png",
@@ -82,7 +84,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/electrician_bolt.png"
         },
         {
           "id": "sub_fan_inverter",
@@ -108,7 +111,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/electrician_bolt.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/electrician_bolt.png",
@@ -140,7 +144,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/instant_delivery.png"
         },
         {
           "id": "sub_heavy_parcel",
@@ -154,7 +159,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/instant_delivery.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/instant_delivery.png",
@@ -191,7 +197,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/mechanic_tools.png"
         },
         {
           "id": "sub_car_repair",
@@ -205,7 +212,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/mechanic_tools.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/mechanic_tools.png",
@@ -236,7 +244,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/local_shop.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/local_shop.png",
@@ -278,7 +287,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/deep_cleaning.png"
         },
         {
           "id": "sub_pest",
@@ -292,7 +302,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/deep_cleaning.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/deep_cleaning.png",
@@ -341,7 +352,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/appliance_repairs.png"
         },
         {
           "id": "sub_fridge",
@@ -355,7 +367,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/appliance_repairs.png"
         },
         {
           "id": "sub_washing",
@@ -381,7 +394,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/appliance_repairs.png"
         },
         {
           "id": "sub_f85515b9",
@@ -395,7 +409,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/appliance_repairs.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/appliance_repairs.png",
@@ -441,7 +456,14 @@
               "duration": "30 mins",
               "description": ""
             }
-          ]
+          ],
+          "iconUrl": "http://localhost:5000/uploads/categories/lease_rental.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_422fa86a",
@@ -472,7 +494,14 @@
               "duration": "30 mins",
               "description": ""
             }
-          ]
+          ],
+          "iconUrl": "http://localhost:5000/uploads/categories/lease_rental.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_7e99c1f8",
@@ -503,7 +532,14 @@
               "duration": "30 mins",
               "description": ""
             }
-          ]
+          ],
+          "iconUrl": "http://localhost:5000/uploads/categories/lease_rental.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_295a5d80",
@@ -534,7 +570,14 @@
               "duration": "30 mins",
               "description": ""
             }
-          ]
+          ],
+          "iconUrl": "http://localhost:5000/uploads/categories/lease_rental.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_c6d2f7f5",
@@ -565,7 +608,14 @@
               "duration": "30 mins",
               "description": ""
             }
-          ]
+          ],
+          "iconUrl": "http://localhost:5000/uploads/categories/lease_rental.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_359cf77b",
@@ -596,7 +646,14 @@
               "duration": "30 mins",
               "description": ""
             }
-          ]
+          ],
+          "iconUrl": "http://localhost:5000/uploads/categories/lease_rental.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         }
       ],
       "servicesCount": 2,
@@ -625,12 +682,13 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/cable_technicians.png"
         }
       ],
       "servicesCount": 0,
       "active": true,
-      "iconUrl": "http://localhost:5000/uploads/categories/icons8-wi-fi-router-94_1793887970416.png",
+      "iconUrl": "http://localhost:5000/uploads/categories/cable_technicians.png",
       "businessType": "service"
     },
     {
@@ -648,42 +706,84 @@
           "name": "Second-Hand Bikes & Vehicles",
           "description": "Used motorcycles, scooties, commercial autos & tractors",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_resale_electronics",
           "name": "Used Mobiles & Electronics",
           "description": "Smartphones, LED TVs, laptops, tabs & cameras",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_resale_furniture",
           "name": "Furniture & Home Decor",
           "description": "Teak cots, sofa sets, almirahs, dining tables & chairs",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_resale_appliances",
           "name": "Home Appliances & Gadgets",
           "description": "Refrigerators, washing machines, coolers, ACs & inverters",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_resale_cattle",
           "name": "Cattle & Farm Livestock",
           "description": "Milking cows, Murrah buffaloes, calves & goats",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_resale_general",
           "name": "General & Commercial Items",
           "description": "Bicycles, gym items, shop counters & workshop tools",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png"
@@ -703,28 +803,56 @@
           "name": "Junior & Degree Colleges",
           "description": "Intermediate MPC/BiPC, B.Sc, B.Com, Degree & PG Colleges",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/education_cap.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_edu_schools",
           "name": "Schools (State & CBSE)",
           "description": "Play Schools, Primary & High Schools (Nursery to 10th Class)",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/education_cap.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_edu_technical",
           "name": "Technical & Professional",
           "description": "Engineering (B.Tech), Polytechnic Diploma, ITI & Nursing",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/education_cap.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_edu_coaching",
           "name": "Coaching & Computer Institutes",
           "description": "School Tuitions, Spoken English, DTP/Tally & Competitive Exams",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/education_cap.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/education_cap.png"
@@ -745,42 +873,84 @@
           "name": "Shop & Retail Sales",
           "description": "Kirana helpers, medical stores, cloth shops & sales boys/girls",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_jobs_drivers",
           "name": "Drivers & Delivery Staff",
           "description": "Bike delivery boys, car/auto drivers, tractor & van drivers",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_jobs_office",
           "name": "Office, DTP & Accounts",
           "description": "Computer operators, Tally accountants, receptionist & data entry",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_jobs_technicians",
           "name": "Technicians & Workshop Helpers",
           "description": "Electricians, mechanics, AC repair assistants & welding workers",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_jobs_hotel",
           "name": "Hotel, Tea & Restaurant Staff",
           "description": "Cooks, kitchen helpers, waiters & tea masters",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         },
         {
           "id": "sub_jobs_general",
           "name": "General Helpers & Labour",
           "description": "Loading workers, warehouse helpers, farm & domestic helpers",
           "hasChildCategories": false,
-          "childCategories": []
+          "childCategories": [],
+          "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png",
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png"
@@ -824,7 +994,8 @@
             "3_months": 799,
             "6_months": 1499,
             "1_year": 2499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/photo_studio.png"
         },
         {
           "id": "sub_photo_drone",
@@ -838,7 +1009,8 @@
             "3_months": 799,
             "6_months": 1499,
             "1_year": 2499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/photo_studio.png"
         },
         {
           "id": "sub_photo_studio",
@@ -852,7 +1024,8 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/photo_studio.png"
         },
         {
           "id": "sub_photo_birthday",
@@ -866,11 +1039,202 @@
             "3_months": 499,
             "6_months": 899,
             "1_year": 1499
-          }
+          },
+          "iconUrl": "http://localhost:5000/uploads/categories/photo_studio.png"
         }
       ],
       "iconUrl": "http://localhost:5000/uploads/categories/photo_studio.png",
       "businessType": "service"
+    },
+    {
+      "id": "cat_services",
+      "name": "Services",
+      "icon": "tool",
+      "color": "#F97316",
+      "description": "Verified local technicians & experts available at your doorstep in Anakapalli & Chodavaram",
+      "servicesCount": 8,
+      "active": true,
+      "businessType": "service",
+      "iconUrl": "http://localhost:5000/uploads/categories/icons8-services-94_1794320683381.png",
+      "subCategories": [
+        {
+          "id": "sub_serv_photo",
+          "name": "photo graphy",
+          "iconUrl": "http://localhost:5000/uploads/categories/photo_studio.png",
+          "description": "Weddings, events, portrait, baby & drone shoots",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_serv_plumb",
+          "name": "Plumbing Services",
+          "iconUrl": "http://localhost:5000/uploads/categories/plumbing_tap.png",
+          "description": "Taps, shower, motor installation & pipe leakage",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_serv_elec",
+          "name": "Electricians",
+          "iconUrl": "http://localhost:5000/uploads/categories/electrician_bolt.png",
+          "description": "Wiring, switchboard, ceiling fan & inverter setup",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_serv_appl",
+          "name": "Appliance Repairs",
+          "iconUrl": "http://localhost:5000/uploads/categories/appliance_repairs.png",
+          "description": "AC gas refill, refrigerator, washing machine & TV repair",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_serv_clean",
+          "name": "Deep Cleaning & Pest Control",
+          "iconUrl": "http://localhost:5000/uploads/categories/deep_cleaning.png",
+          "description": "Full house deep cleaning & pest control disinfection",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_serv_cable",
+          "name": "Cable Technicians",
+          "iconUrl": "http://localhost:5000/uploads/categories/cable_technicians.png",
+          "description": "WiFi router setup, DTH, optic fiber & broadband repairs",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_serv_mech",
+          "name": "Mechanics (Bike & Car)",
+          "iconUrl": "http://localhost:5000/uploads/categories/mechanic_tools.png",
+          "description": "Puncture, engine oil service, breakdown & emergency towing",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_serv_deliv",
+          "name": "Instant Delivery",
+          "iconUrl": "http://localhost:5000/uploads/categories/instant_delivery.png",
+          "description": "Instant pickup & delivery of parcels within 30 mins",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ]
+    },
+    {
+      "id": "cat_health",
+      "name": "Health & Medical",
+      "icon": "heart",
+      "color": "#10B981",
+      "description": "Clinics, general physicians, pharmacy & diagnostic labs",
+      "servicesCount": 4,
+      "active": true,
+      "businessType": "service",
+      "iconUrl": "http://localhost:5000/uploads/categories/icons8-heart-with-pulse-94_1794320736317.png",
+      "subCategories": [
+        {
+          "id": "sub_health_clinic",
+          "name": "Clinics & General Physicians",
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-heart-with-pulse-94_1794320736317.png",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_health_pharmacy",
+          "name": "Medical Stores & Pharmacy",
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-heart-with-pulse-94_1794320736317.png",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_health_lab",
+          "name": "Diagnostic Labs & Blood Tests",
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-heart-with-pulse-94_1794320736317.png",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_health_dental",
+          "name": "Dental Care & Tooth Fix",
+          "iconUrl": "http://localhost:5000/uploads/categories/icons8-heart-with-pulse-94_1794320736317.png",
+          "hasChildCategories": false,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ]
     }
   ],
   "services": [

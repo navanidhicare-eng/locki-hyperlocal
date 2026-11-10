@@ -403,15 +403,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         ),
         const SizedBox(height: 14),
 
-        // Sub-Categories Icons Grid (3 Columns)
+        // Sub-Categories Icons Grid (4 Columns)
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.88,
+            crossAxisCount: 4,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 8,
+            childAspectRatio: 0.82,
           ),
           itemCount: subs.length,
           itemBuilder: (ctx, idx) => _buildSubCategoryCard(subs[idx]),
@@ -437,77 +437,68 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         });
       },
       borderRadius: BorderRadius.circular(16),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: isSelected ? AppConstants.primary.withOpacity(0.08) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppConstants.primary : const Color(0xFFE2E8F0),
-            width: isSelected ? 2 : 1,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Elevated Square Icon Box
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: isSelected ? AppConstants.primary.withOpacity(0.12) : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isSelected ? AppConstants.primary : const Color(0xFFE2E8F0),
+                width: isSelected ? 2 : 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: isSelected ? AppConstants.primary.withOpacity(0.2) : Colors.black.withOpacity(0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: _getSubCategoryIcon(sub, isSelected),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isSelected ? AppConstants.primary.withOpacity(0.12) : Colors.black.withOpacity(0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+          const SizedBox(height: 6),
+
+          // Subcategory Title
+          Text(
+            subName,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+              color: isSelected ? AppConstants.primary : AppConstants.secondary,
+              height: 1.15,
             ),
-          ],
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Icon in Round Avatar Box
+          ),
+
+          if (childCount > 0) ...[
+            const SizedBox(height: 3),
             Container(
-              width: 48,
-              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
               decoration: BoxDecoration(
-                color: isSelected ? AppConstants.primary.withOpacity(0.15) : const Color(0xFFF8FAFC),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? AppConstants.primary.withOpacity(0.3) : const Color(0xFFE2E8F0),
-                ),
+                color: isSelected ? AppConstants.primary : const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(6),
               ),
-              alignment: Alignment.center,
-              child: _getSubCategoryIcon(sub, isSelected),
-            ),
-            const SizedBox(height: 8),
-
-            // Subcategory Title
-            Text(
-              subName,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? AppConstants.primary : AppConstants.secondary,
-                height: 1.2,
+              child: Text(
+                '$childCount',
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                  color: isSelected ? Colors.white : const Color(0xFF64748B),
+                ),
               ),
             ),
-
-            if (childCount > 0) ...[
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppConstants.primary : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$childCount Options',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : const Color(0xFF64748B),
-                  ),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }
@@ -518,123 +509,126 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
 
     if (iconUrl != null && iconUrl.toString().isNotEmpty) {
       final urlStr = iconUrl.toString();
-      if (urlStr.startsWith('data:image')) {
-        try {
-          final base64Str = urlStr.split(',').last;
-          return Image.memory(
-            base64Decode(base64Str),
-            width: 28,
-            height: 28,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
-          );
-        } catch (_) {}
-      } else if (urlStr.startsWith('http://') || urlStr.startsWith('https://')) {
-        return Image.network(
-          urlStr,
-          width: 28,
-          height: 28,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
-        );
-      } else if (urlStr.startsWith('assets/')) {
+
+      // Check for local asset by filename for instant zero-latency loading
+      final filename = urlStr.split('/').last.split('?').first;
+      String? localAsset;
+      if (filename == 'photo_studio.png' || name.contains('photo') || name.contains('studio')) {
+        localAsset = 'assets/images/photo_studio.png';
+      } else if (filename == 'plumbing_tap.png' || name.contains('plumb') || name.contains('tap')) {
+        localAsset = 'assets/images/plumbing_tap.png';
+      } else if (filename == 'electrician_bolt.png' || name.contains('electric')) {
+        localAsset = 'assets/images/electrician_bolt.png';
+      } else if (filename == 'appliance_repairs.png' || name.contains('ac') || name.contains('fridge') || name.contains('appliance')) {
+        localAsset = 'assets/images/appliance_repairs.png';
+      } else if (filename == 'deep_cleaning.png' || name.contains('clean') || name.contains('pest')) {
+        localAsset = 'assets/images/deep_cleaning.png';
+      } else if (filename == 'cable_technicians.png' || name.contains('cable') || name.contains('wifi') || name.contains('dth')) {
+        localAsset = 'assets/images/cable_technicians.png';
+      } else if (filename == 'mechanic_tools.png' || name.contains('mechanic') || name.contains('bike') || name.contains('car')) {
+        localAsset = 'assets/images/mechanic_tools.png';
+      } else if (filename == 'instant_delivery.png' || name.contains('delivery') || name.contains('courier')) {
+        localAsset = 'assets/images/instant_delivery.png';
+      } else if (filename == 'lease_rental.png' || name.contains('rental') || name.contains('lease')) {
+        localAsset = 'assets/images/lease_rental.png';
+      } else if (filename == 'local_jobs.png' || name.contains('job') || name.contains('driver')) {
+        localAsset = 'assets/images/local_jobs.png';
+      } else if (filename == 'education_cap.png' || name.contains('college') || name.contains('school')) {
+        localAsset = 'assets/images/education_cap.png';
+      } else if (filename == 'local_shop.png' || name.contains('shop') || name.contains('kirana')) {
+        localAsset = 'assets/images/local_shop.png';
+      }
+
+      if (localAsset != null) {
         return Image.asset(
-          urlStr,
-          width: 28,
-          height: 28,
+          localAsset,
+          width: 32,
+          height: 32,
           fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
+          errorBuilder: (_, __, ___) => _buildNetworkOrFallback(urlStr, name, isSelected),
         );
       }
+
+      return _buildNetworkOrFallback(urlStr, name, isSelected);
     }
 
     return _getFallbackSubIcon(name, isSelected);
   }
 
-  Widget _getFallbackSubIcon(String name, bool isSelected) {
-    Color iconColor = isSelected ? AppConstants.primary : widget.category.color;
-    IconData iconData;
-
-    if (name.contains('photo') || name.contains('camera') || name.contains('studio') || name.contains('portrait')) {
-      iconData = Icons.camera_alt_rounded;
-      if (!isSelected) iconColor = const Color(0xFF8B5CF6);
-    } else if (name.contains('video') || name.contains('drone') || name.contains('shoot') || name.contains('film')) {
-      iconData = Icons.videocam_rounded;
-      if (!isSelected) iconColor = const Color(0xFF6366F1);
-    } else if (name.contains('wedding') || name.contains('marriage') || name.contains('reception')) {
-      iconData = Icons.favorite_rounded;
-      if (!isSelected) iconColor = const Color(0xFFEC4899);
-    } else if (name.contains('birthday') || name.contains('baby') || name.contains('party')) {
-      iconData = Icons.cake_rounded;
-      if (!isSelected) iconColor = const Color(0xFFF59E0B);
-    } else if (name.contains('clean') || name.contains('deep') || name.contains('housekeeping')) {
-      iconData = Icons.cleaning_services_rounded;
-      if (!isSelected) iconColor = const Color(0xFF06B6D4);
-    } else if (name.contains('pest') || name.contains('termite') || name.contains('cockroach')) {
-      iconData = Icons.pest_control_rounded;
-      if (!isSelected) iconColor = const Color(0xFF84CC16);
-    } else if (name.contains('ac') || name.contains('air condition') || name.contains('cool')) {
-      iconData = Icons.ac_unit_rounded;
-      if (!isSelected) iconColor = const Color(0xFF0EA5E9);
-    } else if (name.contains('fridge') || name.contains('refrigerator')) {
-      iconData = Icons.kitchen_rounded;
-      if (!isSelected) iconColor = const Color(0xFF3B82F6);
-    } else if (name.contains('washing') || name.contains('laundry')) {
-      iconData = Icons.local_laundry_service_rounded;
-      if (!isSelected) iconColor = const Color(0xFF6366F1);
-    } else if (name.contains('tv') || name.contains('television')) {
-      iconData = Icons.tv_rounded;
-      if (!isSelected) iconColor = const Color(0xFFA855F7);
-    } else if (name.contains('geyser') || name.contains('ro') || name.contains('purifier') || name.contains('water')) {
-      iconData = Icons.water_drop_rounded;
-      if (!isSelected) iconColor = const Color(0xFF06B6D4);
-    } else if (name.contains('tap') || name.contains('pipe') || name.contains('plumb') || name.contains('leak') || name.contains('valve')) {
-      iconData = Icons.plumbing_rounded;
-      if (!isSelected) iconColor = const Color(0xFF2563EB);
-    } else if (name.contains('electric') || name.contains('wire') || name.contains('switch') || name.contains('fan') || name.contains('light')) {
-      iconData = Icons.bolt_rounded;
-      if (!isSelected) iconColor = const Color(0xFFEAB308);
-    } else if (name.contains('bike') || name.contains('scooter') || name.contains('two wheeler')) {
-      iconData = Icons.two_wheeler_rounded;
-      if (!isSelected) iconColor = const Color(0xFFEF4444);
-    } else if (name.contains('car') || name.contains('taxi') || name.contains('four wheeler')) {
-      iconData = Icons.directions_car_rounded;
-      if (!isSelected) iconColor = const Color(0xFF3B82F6);
-    } else if (name.contains('mechanic') || name.contains('repair') || name.contains('tools')) {
-      iconData = Icons.build_rounded;
-      if (!isSelected) iconColor = const Color(0xFFF97316);
-    } else if (name.contains('health') || name.contains('helth') || name.contains('doctor') || name.contains('clinic') || name.contains('medic')) {
-      iconData = Icons.local_hospital_rounded;
-      if (!isSelected) iconColor = const Color(0xFF10B981);
-    } else if (name.contains('dental') || name.contains('dentist') || name.contains('teeth')) {
-      iconData = Icons.medical_services_rounded;
-      if (!isSelected) iconColor = const Color(0xFF14B8A6);
-    } else if (name.contains('lab') || name.contains('test') || name.contains('blood')) {
-      iconData = Icons.biotech_rounded;
-      if (!isSelected) iconColor = const Color(0xFF8B5CF6);
-    } else if (name.contains('pharmacy') || name.contains('medicine') || name.contains('drug')) {
-      iconData = Icons.medication_rounded;
-      if (!isSelected) iconColor = const Color(0xFF059669);
-    } else if (name.contains('shop') || name.contains('kirana') || name.contains('grocery') || name.contains('store')) {
-      iconData = Icons.storefront_rounded;
-      if (!isSelected) iconColor = const Color(0xFF10B981);
-    } else if (name.contains('beauty') || name.contains('salon') || name.contains('parlour') || name.contains('spa') || name.contains('makeup')) {
-      iconData = Icons.face_retouching_natural_rounded;
-      if (!isSelected) iconColor = const Color(0xFFF43F5E);
-    } else if (name.contains('tailor') || name.contains('stitch') || name.contains('boutique')) {
-      iconData = Icons.content_cut_rounded;
-      if (!isSelected) iconColor = const Color(0xFFD946EF);
-    } else if (name.contains('school') || name.contains('college') || name.contains('coaching') || name.contains('tuition')) {
-      iconData = Icons.school_rounded;
-      if (!isSelected) iconColor = const Color(0xFF2563EB);
-    } else if (name.contains('job') || name.contains('driver') || name.contains('retail') || name.contains('office') || name.contains('helper')) {
-      iconData = Icons.work_rounded;
-      if (!isSelected) iconColor = const Color(0xFF0D9488);
-    } else {
-      iconData = Icons.layers_rounded;
+  Widget _buildNetworkOrFallback(String urlStr, String name, bool isSelected) {
+    if (urlStr.startsWith('data:image')) {
+      try {
+        final base64Str = urlStr.split(',').last;
+        return Image.memory(
+          base64Decode(base64Str),
+          width: 32,
+          height: 32,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
+        );
+      } catch (_) {}
+    } else if (urlStr.startsWith('http://') || urlStr.startsWith('https://')) {
+      return Image.network(
+        urlStr,
+        width: 32,
+        height: 32,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
+      );
+    } else if (urlStr.startsWith('assets/')) {
+      return Image.asset(
+        urlStr,
+        width: 32,
+        height: 32,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => _getFallbackSubIcon(name, isSelected),
+      );
     }
+    return _getFallbackSubIcon(name, isSelected);
+  }
 
-    return Icon(iconData, color: iconColor, size: 26);
+  Widget _getFallbackSubIcon(String name, bool isSelected) {
+    if (name.contains('photo') || name.contains('camera') || name.contains('studio') || name.contains('portrait') || name.contains('shoot')) {
+      return Image.asset('assets/images/photo_studio.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.camera_alt_rounded, const Color(0xFF8B5CF6)));
+    }
+    if (name.contains('plumb') || name.contains('tap') || name.contains('pipe') || name.contains('tank') || name.contains('valve') || name.contains('leak')) {
+      return Image.asset('assets/images/plumbing_tap.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.plumbing_rounded, const Color(0xFF2563EB)));
+    }
+    if (name.contains('electric') || name.contains('wire') || name.contains('switch') || name.contains('fan') || name.contains('inverter')) {
+      return Image.asset('assets/images/electrician_bolt.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.bolt_rounded, const Color(0xFFEAB308)));
+    }
+    if (name.contains('ac') || name.contains('fridge') || name.contains('appliance') || name.contains('tv') || name.contains('washing') || name.contains('refrigerator')) {
+      return Image.asset('assets/images/appliance_repairs.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.tv_rounded, const Color(0xFFEC4899)));
+    }
+    if (name.contains('clean') || name.contains('pest') || name.contains('cockroach') || name.contains('deep')) {
+      return Image.asset('assets/images/deep_cleaning.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.cleaning_services_rounded, const Color(0xFF06B6D4)));
+    }
+    if (name.contains('cable') || name.contains('wifi') || name.contains('dth') || name.contains('broadband') || name.contains('router')) {
+      return Image.asset('assets/images/cable_technicians.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.wifi_rounded, const Color(0xFF3B82F6)));
+    }
+    if (name.contains('mechanic') || name.contains('bike') || name.contains('car') || name.contains('puncture') || name.contains('vehicle')) {
+      return Image.asset('assets/images/mechanic_tools.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.build_rounded, const Color(0xFFEF4444)));
+    }
+    if (name.contains('delivery') || name.contains('courier') || name.contains('parcel') || name.contains('cargo')) {
+      return Image.asset('assets/images/instant_delivery.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.local_shipping_rounded, const Color(0xFF10B981)));
+    }
+    if (name.contains('rental') || name.contains('lease') || name.contains('house') || name.contains('property')) {
+      return Image.asset('assets/images/lease_rental.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.apartment_rounded, const Color(0xFFF97316)));
+    }
+    if (name.contains('job') || name.contains('vacancy') || name.contains('driver') || name.contains('retail') || name.contains('staff')) {
+      return Image.asset('assets/images/local_jobs.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.work_rounded, const Color(0xFFF59E0B)));
+    }
+    if (name.contains('education') || name.contains('college') || name.contains('school') || name.contains('institute')) {
+      return Image.asset('assets/images/education_cap.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.school_rounded, const Color(0xFF6366F1)));
+    }
+    if (name.contains('shop') || name.contains('kirana') || name.contains('grocery')) {
+      return Image.asset('assets/images/local_shop.png', width: 32, height: 32, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _fallbackVector(Icons.storefront_rounded, const Color(0xFF10B981)));
+    }
+    return _fallbackVector(Icons.layers_rounded, widget.category.color);
+  }
+
+  Widget _fallbackVector(IconData icon, Color color) {
+    return Icon(icon, color: color, size: 26);
   }
 
   Widget _buildChildServicesSection() {
