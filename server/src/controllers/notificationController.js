@@ -1,31 +1,8 @@
-const fs = require('fs');
-const path = require('path');
+const db = require('../data/db');
 
-const DB_FILE = path.join(__dirname, '../data/loki_db.json');
-
-function readDb() {
-  try {
-    const raw = fs.readFileSync(DB_FILE, 'utf8');
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error('[NotificationController] Error reading DB:', err);
-    return {};
-  }
-}
-
-function writeDb(db) {
-  try {
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
-    return true;
-  } catch (err) {
-    console.error('[NotificationController] Error writing DB:', err);
-    return false;
-  }
-}
-
-function ensureNotifications(db) {
-  if (!Array.isArray(db.notifications)) {
-    db.notifications = [
+function ensureNotifications() {
+  if (!db.data.notifications || !Array.isArray(db.data.notifications)) {
+    db.data.notifications = [
       {
         id: 'notif_welcome',
         type: 'promo',
@@ -37,16 +14,15 @@ function ensureNotifications(db) {
         createdAt: new Date().toISOString()
       }
     ];
-    writeDb(db);
+    db.save();
   }
-  return db.notifications;
+  return db.data.notifications;
 }
 
 // Internal helper for other controllers
 function createNotificationInternal(notifData, io) {
   try {
-    const db = readDb();
-    ensureNotifications(db);
+    ensureNotifications();
 
     const newNotif = {
       id: `notif_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`,
@@ -59,12 +35,12 @@ function createNotificationInternal(notifData, io) {
       createdAt: new Date().toISOString()
     };
 
-    db.notifications.unshift(newNotif);
+    db.data.notifications.unshift(newNotif);
     // Keep last 100 notifications
-    if (db.notifications.length > 100) {
-      db.notifications = db.notifications.slice(0, 100);
+    if (db.data.notifications.length > 100) {
+      db.data.notifications = db.data.notifications.slice(0, 100);
     }
-    writeDb(db);
+    db.save();
 
     if (io) {
       io.emit('customer_notification', newNotif);
@@ -83,8 +59,7 @@ exports.createNotificationInternal = createNotificationInternal;
 // GET /api/notifications/customer
 exports.getNotifications = (req, res) => {
   try {
-    const db = readDb();
-    const notifs = ensureNotifications(db);
+    const notifs = ensureNotifications();
 
     const since = req.query.since;
     let filtered = notifs;
@@ -134,4 +109,3 @@ exports.createNotification = (req, res) => {
     return res.status(500).json({ success: false, message: 'Server error creating notification' });
   }
 };
-

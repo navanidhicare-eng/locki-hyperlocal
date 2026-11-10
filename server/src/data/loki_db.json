@@ -1,14 +1,978 @@
 {
-  "notifications": [
+  "categories": [
     {
-      "id": "notif_welcome",
-      "type": "promo",
-      "title": "🎉 Welcome to Locki Hyperlocal!",
-      "message": "Book local home services, store rentals & daily kirana with 0% platform fee.",
-      "imageUrl": "",
-      "targetScreen": "explore",
-      "targetId": "",
-      "createdAt": "2026-11-10T09:39:45.700Z"
+      "id": "cat_plumbing",
+      "name": "Plumbing Services",
+      "icon": "wrench",
+      "color": "#2563EB",
+      "description": "Pipe leakages, tap repairs, motor installation & fittings",
+      "servicesCount": 8,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar",
+        "tools_photo"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_tap_repair",
+          "name": "Taps, Shower & Valves",
+          "description": "Fix leaks, new fittings, washbasin pipe fix",
+          "hasChildCategories": false,
+          "duration": "30 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 99,
+            "3_months": 299,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_tank_service",
+          "name": "Water Tank & Pump Motors",
+          "description": "Underground sump, overhead tank & motor servicing",
+          "hasChildCategories": true,
+          "childCategories": [
+            {
+              "id": "ch_tank_clean",
+              "name": "Overhead Tank 5-Stage Chemical Wash",
+              "duration": "90 mins",
+              "description": "High pressure mud suction & UV disinfection"
+            },
+            {
+              "id": "ch_motor_install",
+              "name": "Submersible Pump Installation",
+              "duration": "60 mins",
+              "description": "Starter box connection & pipeline wiring"
+            }
+          ],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/plumbing_tap.png",
+      "businessType": "service"
+    },
+    {
+      "id": "cat_electrical",
+      "name": "Electricians",
+      "icon": "zap",
+      "color": "#F59E0B",
+      "description": "Short circuits, wiring, switchboard, fan & inverter works",
+      "servicesCount": 10,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar",
+        "wireman_license"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_wiring",
+          "name": "Switchboard & Short Circuits",
+          "description": "MCB tripping, internal wall short circuits, new points",
+          "hasChildCategories": false,
+          "duration": "25 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_fan_inverter",
+          "name": "Fans & Inverter Setup",
+          "description": "Ceiling fans, exhaust fans & backup inverter wiring",
+          "hasChildCategories": true,
+          "childCategories": [
+            {
+              "id": "ch_ceiling_fan",
+              "name": "Ceiling Fan Installation / Rewind",
+              "duration": "30 mins",
+              "description": "Regulator & capacitor replacement"
+            },
+            {
+              "id": "ch_inverter",
+              "name": "Heavy Duty Inverter Setup",
+              "duration": "60 mins",
+              "description": "Dual battery rack wiring & load balance"
+            }
+          ],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/electrician_bolt.png",
+      "businessType": "service"
+    },
+    {
+      "id": "cat_delivery",
+      "name": "Instant Delivery",
+      "icon": "package",
+      "color": "#10B981",
+      "description": "Pickup & drop documents, packages, medicine & goods within 30 mins",
+      "servicesCount": 4,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar",
+        "driving_license",
+        "vehicle_rc"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_quick_courier",
+          "name": "30-Min Instant Courier",
+          "description": "Keys, documents, lunchbox & small parcels up to 5kg",
+          "hasChildCategories": false,
+          "duration": "30 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_heavy_parcel",
+          "name": "Large Box & Cargo Drop",
+          "description": "Medium boxes up to 15kg with backpack carrier",
+          "hasChildCategories": false,
+          "duration": "45 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/instant_delivery.png",
+      "businessType": "service"
+    },
+    {
+      "id": "cat_mechanic",
+      "name": "Mechanics (Bike & Car)",
+      "icon": "tool",
+      "color": "#EF4444",
+      "description": "Breakdown support, tyre puncture, battery jumpstart, servicing",
+      "servicesCount": 6,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar",
+        "mechanic_cert"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_bike_repair",
+          "name": "Two-Wheeler Breakdown & Service",
+          "description": "On-spot bike & scooter doorstep service",
+          "hasChildCategories": true,
+          "childCategories": [
+            {
+              "id": "ch_1609b260",
+              "name": "Electric Bike",
+              "duration": "30 mins",
+              "description": ""
+            }
+          ],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_car_repair",
+          "name": "Four-Wheeler Emergency",
+          "description": "Battery jumpstart & car breakdown diagnostic",
+          "hasChildCategories": false,
+          "duration": "30 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/mechanic_tools.png",
+      "businessType": "service"
+    },
+    {
+      "id": "cat_shops",
+      "name": "Local Shops & Kirana",
+      "icon": "shopping-bag",
+      "color": "#8B5CF6",
+      "description": "Groceries, fresh vegetables, daily essentials from nearby stores",
+      "servicesCount": 15,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar",
+        "shop_license_fssai"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_kirana",
+          "name": "Daily Essentials & Groceries",
+          "description": "Fresh milk, provisions, atta, dal & staples",
+          "hasChildCategories": false,
+          "duration": "20 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/local_shop.png",
+      "businessType": "shop"
+    },
+    {
+      "id": "cat_cleaning",
+      "name": "Deep Cleaning & Pest Control",
+      "icon": "sparkles",
+      "color": "#06B6D4",
+      "description": "Full home cleaning, sofa/carpet wash, kitchen & bathroom shine",
+      "servicesCount": 5,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_home_deep",
+          "name": "Home Deep Cleaning",
+          "description": "Intense chemical scrub, kitchen grease removal",
+          "hasChildCategories": true,
+          "childCategories": [
+            {
+              "id": "ch_1bhk",
+              "name": "1 BHK Complete Home Shine",
+              "duration": "3-4 hours",
+              "description": "Floor single-disc machine polish & bathroom descaling"
+            },
+            {
+              "id": "ch_bath",
+              "name": "Intense Bathroom Tile Scrub",
+              "duration": "60 mins",
+              "description": "Hard water stain removal & sanitization"
+            }
+          ],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_pest",
+          "name": "Cockroach & Bug Pest Control",
+          "description": "Odorless herbal gel & spray treatment",
+          "hasChildCategories": false,
+          "duration": "60 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/deep_cleaning.png",
+      "businessType": "service"
+    },
+    {
+      "id": "cat_appliances",
+      "name": "Appliance Repairs",
+      "icon": "tv",
+      "color": "#EC4899",
+      "description": "AC service & gas refill, refrigerator, washing machine, microwave",
+      "servicesCount": 7,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar",
+        "trade_certificate"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_ac",
+          "name": "Air Conditioner (AC)",
+          "description": "Split, Window, Cassette AC repairs and maintenance",
+          "hasChildCategories": true,
+          "childCategories": [
+            {
+              "id": "ch_split_ac",
+              "name": "Split AC Deep Foam Jet Service",
+              "duration": "45 mins",
+              "description": "2X cooling booster coil pressure wash"
+            },
+            {
+              "id": "ch_window_ac",
+              "name": "Window AC Full Servicing",
+              "duration": "30 mins",
+              "description": "Filter cleaning, chemical spray & coil wash"
+            },
+            {
+              "id": "ch_gas_refill",
+              "name": "AC Gas Refill & Leak Fix",
+              "duration": "60 mins",
+              "description": "R32/R410 refrigerant filling with pressure test"
+            }
+          ],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_fridge",
+          "name": "Refrigerator Repair",
+          "description": "Single door, double door & inverter fridge cooling issues",
+          "hasChildCategories": false,
+          "duration": "40 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_washing",
+          "name": "Washing Machine",
+          "description": "Top load, front load & semi-automatic machines",
+          "hasChildCategories": true,
+          "childCategories": [
+            {
+              "id": "ch_front_load",
+              "name": "Front Load Drum & Motor Wash",
+              "duration": "50 mins",
+              "description": "Deep spin vibration & drum cleaning"
+            },
+            {
+              "id": "ch_top_load",
+              "name": "Top Load Pulsator Repair",
+              "duration": "40 mins",
+              "description": "Drain valve & belt replacement"
+            }
+          ],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_f85515b9",
+          "name": "TV Repair",
+          "description": "",
+          "hasChildCategories": true,
+          "duration": null,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/appliance_repairs.png",
+      "businessType": "service"
+    },
+    {
+      "id": "cat_ab5c5cd1",
+      "name": "Lease & Rental",
+      "businessType": "rental",
+      "icon": "apartment",
+      "color": "#F97316",
+      "description": "Houses, apartments, shops & commercial spaces for lease and rent",
+      "requiredDocuments": [
+        "aadhaar"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_dcab1be7",
+          "name": "Property & Real Estate Rentals",
+          "description": "",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": [
+            {
+              "id": "ch_10c50ba4",
+              "name": "Residential",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_8ba42ac8",
+              "name": "Commercial",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_9ea97a33",
+              "name": "Function halls",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_422fa86a",
+          "name": "Vehicle Rentals",
+          "description": "",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": [
+            {
+              "id": "ch_f529ebf4",
+              "name": "Self-drive cars,/bikes",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_d73ce9e9",
+              "name": "Commercial / Goods",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_ef9deb5e",
+              "name": "Agriculture",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_7e99c1f8",
+          "name": "Event & Party Supplies",
+          "description": "",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": [
+            {
+              "id": "ch_ef95861b",
+              "name": "Furniture & Tent",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_7046f475",
+              "name": "Audio & Visual",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_eef6e095",
+              "name": "Catering Items",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_295a5d80",
+          "name": "Construction & Tools Equipment",
+          "description": "",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": [
+            {
+              "id": "ch_ba538b5a",
+              "name": "Building Material:",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_a0309a5c",
+              "name": "Power Tools",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_8aa3aff8",
+              "name": "Heavy Machinery",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_c6d2f7f5",
+          "name": "Electronics & Cameras",
+          "description": "",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": [
+            {
+              "id": "ch_48adff95",
+              "name": "Photography: DSLR cameras",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_c33eed72",
+              "name": "Home Appliances",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_ea67a114",
+              "name": "Office/ Laptops/, printers,",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_359cf77b",
+          "name": "Clothing & Jewelry",
+          "description": "",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": [
+            {
+              "id": "ch_3e281563",
+              "name": "Bridal & Groom",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_954ba312",
+              "name": "Jewelry",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            },
+            {
+              "id": "ch_2b1ece4a",
+              "name": "Kids: Fancy dress",
+              "basePrice": 299,
+              "duration": "30 mins",
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "servicesCount": 2,
+      "active": true,
+      "iconUrl": "http://localhost:5000/uploads/categories/lease_rental.png"
+    },
+    {
+      "id": "cat_bd22116b",
+      "name": "Cable Technicians",
+      "icon": "wifi",
+      "color": "#3B82F6",
+      "description": "WiFi router setup, cable TV, optical fiber & broadband repairs",
+      "requiredDocuments": [
+        "aadhaar"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_1a3bdbe3",
+          "name": "dth SERVICES",
+          "description": "",
+          "hasChildCategories": true,
+          "duration": null,
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 219,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "servicesCount": 0,
+      "active": true,
+      "iconUrl": "http://localhost:5000/uploads/categories/icons8-wi-fi-router-94_1793887970416.png",
+      "businessType": "service"
+    },
+    {
+      "id": "cat_buy_sell",
+      "name": "Buy & Sell (Resale)",
+      "icon": "shopping-bag",
+      "color": "#059669",
+      "description": "Used bikes, mobiles, furniture, cattle & household items (OLX style)",
+      "servicesCount": 18,
+      "active": true,
+      "businessType": "buy_sell",
+      "subCategories": [
+        {
+          "id": "sub_resale_bikes",
+          "name": "Second-Hand Bikes & Vehicles",
+          "description": "Used motorcycles, scooties, commercial autos & tractors",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_resale_electronics",
+          "name": "Used Mobiles & Electronics",
+          "description": "Smartphones, LED TVs, laptops, tabs & cameras",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_resale_furniture",
+          "name": "Furniture & Home Decor",
+          "description": "Teak cots, sofa sets, almirahs, dining tables & chairs",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_resale_appliances",
+          "name": "Home Appliances & Gadgets",
+          "description": "Refrigerators, washing machines, coolers, ACs & inverters",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_resale_cattle",
+          "name": "Cattle & Farm Livestock",
+          "description": "Milking cows, Murrah buffaloes, calves & goats",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_resale_general",
+          "name": "General & Commercial Items",
+          "description": "Bicycles, gym items, shop counters & workshop tools",
+          "hasChildCategories": false,
+          "childCategories": []
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/icons8-buying-94_1794295836616.png"
+    },
+    {
+      "id": "cat_education",
+      "name": "Colleges & Schools",
+      "icon": "graduation-cap",
+      "color": "#2563EB",
+      "description": "Schools, Junior & Degree Colleges, Polytechnic, ITI & Coaching Centers",
+      "servicesCount": 24,
+      "active": true,
+      "businessType": "education",
+      "subCategories": [
+        {
+          "id": "sub_edu_colleges",
+          "name": "Junior & Degree Colleges",
+          "description": "Intermediate MPC/BiPC, B.Sc, B.Com, Degree & PG Colleges",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_edu_schools",
+          "name": "Schools (State & CBSE)",
+          "description": "Play Schools, Primary & High Schools (Nursery to 10th Class)",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_edu_technical",
+          "name": "Technical & Professional",
+          "description": "Engineering (B.Tech), Polytechnic Diploma, ITI & Nursing",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_edu_coaching",
+          "name": "Coaching & Computer Institutes",
+          "description": "School Tuitions, Spoken English, DTP/Tally & Competitive Exams",
+          "hasChildCategories": false,
+          "childCategories": []
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/education_cap.png"
+    },
+    {
+      "id": "cat_jobs",
+      "name": "Local Jobs & Vacancies",
+      "teluguName": "స్థానిక ఉద్యోగాలు & పనివాళ్ళు",
+      "icon": "briefcase",
+      "color": "#0D9488",
+      "description": "Shop helpers, drivers, delivery boys, computer operators & technicians",
+      "servicesCount": 16,
+      "active": true,
+      "businessType": "jobs",
+      "subCategories": [
+        {
+          "id": "sub_jobs_retail",
+          "name": "Shop & Retail Sales",
+          "description": "Kirana helpers, medical stores, cloth shops & sales boys/girls",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_jobs_drivers",
+          "name": "Drivers & Delivery Staff",
+          "description": "Bike delivery boys, car/auto drivers, tractor & van drivers",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_jobs_office",
+          "name": "Office, DTP & Accounts",
+          "description": "Computer operators, Tally accountants, receptionist & data entry",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_jobs_technicians",
+          "name": "Technicians & Workshop Helpers",
+          "description": "Electricians, mechanics, AC repair assistants & welding workers",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_jobs_hotel",
+          "name": "Hotel, Tea & Restaurant Staff",
+          "description": "Cooks, kitchen helpers, waiters & tea masters",
+          "hasChildCategories": false,
+          "childCategories": []
+        },
+        {
+          "id": "sub_jobs_general",
+          "name": "General Helpers & Labour",
+          "description": "Loading workers, warehouse helpers, farm & domestic helpers",
+          "hasChildCategories": false,
+          "childCategories": []
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/local_jobs.png"
+    },
+    {
+      "id": "cat_photography",
+      "name": "Photography & Videography",
+      "nameTe": "ఫోటోగ్రఫీ & వీడియో స్టూడియో",
+      "icon": "camera",
+      "color": "#8B5CF6",
+      "description": "Wedding shoots, photo studio, passport size, drone videography & albums",
+      "servicesCount": 12,
+      "active": true,
+      "requiredDocuments": [
+        "aadhaar",
+        "studio_license_or_portfolio"
+      ],
+      "subCategories": [
+        {
+          "id": "sub_photo_wedding",
+          "name": "Weddings & Traditional Events",
+          "description": "Full marriage coverage, engagement, reception, saree ceremony & traditional rituals",
+          "hasChildCategories": true,
+          "duration": "Full Day",
+          "childCategories": [
+            {
+              "id": "ch_wedding_full",
+              "name": "Traditional + Candid Wedding Shoot Package",
+              "duration": "1 Full Day",
+              "description": "2 Photographers, 1 Videographer, 40-Sheet Karizma Album & 4K Teaser"
+            },
+            {
+              "id": "ch_prewedding",
+              "name": "Pre-Wedding & Outdoor Couple Shoot",
+              "duration": "4 Hours",
+              "description": "Scenic outdoor photoshoot with edited 50 high-res portraits & 1 min cinematic reel"
+            }
+          ],
+          "subscriptionPlans": {
+            "1_month": 299,
+            "3_months": 799,
+            "6_months": 1499,
+            "1_year": 2499
+          }
+        },
+        {
+          "id": "sub_photo_drone",
+          "name": "Drone Shoots & 4K Videography",
+          "description": "Aerial drone coverage for functions, real estate & cinematic video reels",
+          "hasChildCategories": false,
+          "duration": "2 Hours",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 299,
+            "3_months": 799,
+            "6_months": 1499,
+            "1_year": 2499
+          }
+        },
+        {
+          "id": "sub_photo_studio",
+          "name": "Studio Portrait & Passport Photos",
+          "description": "Urgent passport photos (8 copies in 10 mins), family portraits & laminated photo frames",
+          "hasChildCategories": false,
+          "duration": "15 mins",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        },
+        {
+          "id": "sub_photo_birthday",
+          "name": "Birthday & Baby Photoshoots",
+          "description": "1st birthday event coverage, cute baby theme portraits & cake smash shoot",
+          "hasChildCategories": false,
+          "duration": "2 Hours",
+          "childCategories": [],
+          "subscriptionPlans": {
+            "1_month": 199,
+            "3_months": 499,
+            "6_months": 899,
+            "1_year": 1499
+          }
+        }
+      ],
+      "iconUrl": "http://localhost:5000/uploads/categories/photo_studio.png",
+      "businessType": "service"
+    }
+  ],
+  "services": [
+    {
+      "id": "srv_1",
+      "categoryId": "cat_plumbing",
+      "name": "Tap & Shower Repair / Replacement",
+      "basePrice": 199,
+      "duration": "30-45 mins",
+      "description": "Fix leaking taps, new bib cock installation, shower head fixing",
+      "rating": 4.8,
+      "totalBookings": 245
+    },
+    {
+      "id": "srv_2",
+      "categoryId": "cat_plumbing",
+      "name": "Water Tank Cleaning & Motor Fitting",
+      "basePrice": 699,
+      "duration": "1-2 hours",
+      "description": "Comprehensive 5-stage mechanical cleaning and motor connection check",
+      "rating": 4.9,
+      "totalBookings": 180
+    },
+    {
+      "id": "srv_3",
+      "categoryId": "cat_electrical",
+      "name": "Fan Installation / Repair",
+      "basePrice": 149,
+      "duration": "20-30 mins",
+      "description": "Ceiling fan hanging, regulator change, capacitor replacement",
+      "rating": 4.9,
+      "totalBookings": 512
+    },
+    {
+      "id": "srv_4",
+      "categoryId": "cat_electrical",
+      "name": "Complete Home Inspection / Short Circuit Fix",
+      "basePrice": 349,
+      "duration": "45-60 mins",
+      "description": "MCB tripping, burning smell check, phase balancing",
+      "rating": 4.7,
+      "totalBookings": 310
+    },
+    {
+      "id": "srv_5",
+      "categoryId": "cat_delivery",
+      "name": "Hyperlocal Express Parcel Drop",
+      "basePrice": 49,
+      "duration": "15-30 mins",
+      "description": "Pickup from any address and deliver instantly within 10 km",
+      "rating": 4.9,
+      "totalBookings": 1420
+    },
+    {
+      "id": "srv_6",
+      "categoryId": "cat_mechanic",
+      "name": "On-Spot Bike Breakdown & Puncture Repair",
+      "basePrice": 199,
+      "duration": "20-40 mins",
+      "description": "Emergency mechanic reaches your spot for puncture, chain slip or plug issue",
+      "rating": 4.8,
+      "totalBookings": 430
+    },
+    {
+      "id": "srv_7",
+      "categoryId": "cat_mechanic",
+      "name": "Car Battery Jumpstart & Diagnostic",
+      "basePrice": 399,
+      "duration": "30 mins",
+      "description": "Heavy duty jump cables, battery health test, alternator check",
+      "rating": 4.9,
+      "totalBookings": 289
+    },
+    {
+      "id": "srv_8",
+      "categoryId": "cat_appliances",
+      "name": "AC Deep Foam Jet Service",
+      "basePrice": 499,
+      "duration": "45 mins",
+      "description": "2X cooling booster, indoor & outdoor unit coil pressure washing",
+      "rating": 4.9,
+      "totalBookings": 890
+    },
+    {
+      "id": "srv_lease_1",
+      "categoryId": "cat_ab5c5cd1",
+      "name": "House & Flat Rental Agreement / Search",
+      "basePrice": 499,
+      "duration": "1-2 days",
+      "description": "Verified residential listings, tenant background verification & rental agreement drafting",
+      "rating": 4.8,
+      "totalBookings": 120
+    },
+    {
+      "id": "srv_lease_2",
+      "categoryId": "cat_ab5c5cd1",
+      "name": "Commercial Space & Shop Lease Assistance",
+      "basePrice": 999,
+      "duration": "2-3 days",
+      "description": "Commercial space inspection, owner direct deal & registered lease deed assistance",
+      "rating": 4.9,
+      "totalBookings": 75
     }
   ],
   "users": [
@@ -17,290 +981,483 @@
       "name": "Super Admin",
       "email": "admin@loki.com",
       "phone": "+91 98765 00001",
-      "passwordHash": "$2a$10$cGZPHONN8QxKz/BqcwRXHuqXwuRv29e1U0q1ihxx9D/o0bXgnjrZO",
+      "passwordHash": "$2a$10$MptCrf9UyRLHl86cI6voz.TWDD8A.0/r5AeA8w4Hzf0s7emKuhtT6",
       "role": "admin",
-      "createdAt": "2026-11-10T09:44:52.293Z"
+      "createdAt": "2026-11-02T05:37:25.343Z"
+    },
+    {
+      "id": "cust_prasad_01",
+      "name": "gandepalli prasad",
+      "email": "customer@loki.com",
+      "phone": "9010737882",
+      "passwordHash": "$2a$10$jFwsbLvh.7uitW75fEYTBekVlKzk0C.Z4sFgEVf49NwcwbqhOPtpi",
+      "role": "customer",
+      "address": "Station Road, Chodavaram Town",
+      "createdAt": "2026-11-05T15:30:35.962Z"
+    },
+    {
+      "id": "usr_0cefeed6",
+      "name": "prasad",
+      "email": "9951194299@customer.loki",
+      "phone": "9951194299",
+      "passwordHash": "$2a$10$kh92ps.tCRdVYEmAE1vln.dyDvjFrqyAiFSCahRg5K0sOvqGwXYXq",
+      "role": "customer",
+      "address": "Rcm",
+      "coordinates": {
+        "lat": 17.4435,
+        "lng": 78.3772
+      },
+      "walletBalance": 200,
+      "createdAt": "2026-11-09T09:11:09.916Z"
     }
   ],
-  "providers": [],
-  "orders": [],
-  "institutes": [],
-  "institute_inquiries": [],
-  "jobs": [],
-  "promotions": [
+  "providers": [
     {
-      "id": "promo_hero_1",
-      "type": "hero",
-      "tag": "100% SATISFACTION GUARANTEE",
-      "title": "Certified & Background Verified",
-      "subtitle": "Government Aadhaar & Police verified skilled technicians",
-      "cta": "Explore Fixes",
-      "badge": "VERIFIED",
-      "imageUrl": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=900&auto=format&fit=crop&q=80",
-      "colors": [
-        "#064e3b",
-        "#047857",
-        "#10b981"
+      "id": "prv_76fcc359",
+      "name": "gandepalli prasad",
+      "email": "psdgandepalli@gmail.com",
+      "phone": "9010737882",
+      "passwordHash": "$2a$10$jFwsbLvh.7uitW75fEYTBekVlKzk0C.Z4sFgEVf49NwcwbqhOPtpi",
+      "role": "provider",
+      "category": "cat_bd22116b",
+      "serviceName": "Service Specialist",
+      "rating": 4.9,
+      "jobsCompleted": 20,
+      "isOnline": true,
+      "kycStatus": "approved",
+      "isProfileComplete": true,
+      "aadhaarNumber": "576972607113",
+      "vehicleNumber": "N/A",
+      "currentLocation": {
+        "lat": 17.4435,
+        "lng": 78.3772
+      },
+      "walletBalance": 0,
+      "createdAt": "2026-11-05T11:13:46.468Z",
+      "experience": "3 - 5 Years",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Chodavaram Town",
+      "pincode": "531036",
+      "address": "beside Rcm hcrach, Chodavaram Town, Chodavaram, Anakapalli - 531036, Chodavaram Town, Chodavaram, Anakapalli",
+      "fatherName": "satyanarayana murthy",
+      "motherName": "surya narayanamma",
+      "dob": "04/08/1986",
+      "age": "40",
+      "currentAddress": "beside Rcm hcrach, Chodavaram Town, Chodavaram, Anakapalli - 531036, Chodavaram Town, Chodavaram, Anakapalli - 531036",
+      "emergencyContact": "9848006463",
+      "aadhaarFrontUrl": "verified_aadhaar_front.jpg",
+      "aadhaarBackUrl": "verified_aadhaar_back.jpg",
+      "panNumber": "AYIPG5926B",
+      "panCardUrl": "verified_pan_card.jpg",
+      "drivingLicenseNumber": "AP31UB22566",
+      "drivingLicenseUrl": "verified_driving_license.jpg",
+      "skillCertificates": "1235625421",
+      "livePhotoVerificationStatus": "Verified",
+      "guarantorName": "JAYA PRAKASH",
+      "guarantorRelation": "SON",
+      "guarantorPhone": "9848006463",
+      "workingHours": "Full-Time",
+      "serviceRadius": "50 KM",
+      "hasPhysicalShop": true,
+      "shopName": "sony dth services",
+      "shopAddress": "Bisde rcm charch, Chodavaram Town, Chodavaram, Anakapalli, Chodavaram Town, Chodavaram, Anakapalli",
+      "shopFrontPhotoUrl": "shop_front_photo.jpg",
+      "shopInsidePhotoUrl": "shop_inside_photo.jpg",
+      "shopGstNumber": "",
+      "landmark": "Chodavaram Town",
+      "shopDistrict": "Anakapalli",
+      "shopMandal": "Chodavaram",
+      "shopVillage": "Chodavaram Town",
+      "shopLandmark": "Chodavaram Town",
+      "profileUpdatedAt": "2026-11-05T12:42:41.095Z",
+      "partnerCode": "LP-1001",
+      "categoryName": "Cable Technicians",
+      "subCategoryId": "sub_1a3bdbe3",
+      "subCategoryName": "dth SERVICES",
+      "selectedChildServices": [],
+      "subscriptionStatus": "active",
+      "leadsReceived": 316,
+      "businesses": [
+        {
+          "id": "biz_prv_76fcc359_primary",
+          "businessType": "service",
+          "name": "sony dth services",
+          "tradeCategory": "cat_bd22116b",
+          "tradeCategoryName": "Cable Technicians",
+          "subCategoryId": "sub_1a3bdbe3",
+          "subCategoryName": "dth SERVICES",
+          "shopAddress": "Bisde rcm charch, Chodavaram Town, Chodavaram, Anakapalli, Chodavaram Town, Chodavaram, Anakapalli",
+          "phone": "9010737882",
+          "status": "approved",
+          "isDefault": true,
+          "isActive": false,
+          "dutyStatus": "ON DUTY",
+          "storeStatus": "OPEN",
+          "createdAt": "2026-11-05T11:13:46.468Z"
+        },
+        {
+          "id": "biz_1794041167366",
+          "businessType": "rental",
+          "name": "Sri Lakshmi Tent House & Event Rentals",
+          "tradeCategory": "rental_events",
+          "tradeCategoryName": "Tent House & Event Rentals",
+          "subCategoryId": "",
+          "subCategoryName": "",
+          "shopAddress": "Station Road, Chodavaram Town",
+          "phone": "9010737882",
+          "shopPhotoUrl": "",
+          "licenseDocUrl": "",
+          "status": "approved",
+          "isActive": false,
+          "dutyStatus": "OFF DUTY",
+          "storeStatus": "OPEN",
+          "createdAt": "2026-11-07T08:46:07.366Z",
+          "updatedAt": "2026-11-07T08:47:30.619Z"
+        },
+        {
+          "id": "biz_1794063393518",
+          "businessType": "shop",
+          "name": "Lakshmi Kirana & General Store",
+          "businessName": "Lakshmi Kirana & General Store",
+          "tradeCategory": "cat_shops",
+          "tradeCategoryName": "Local Shops & Kirana",
+          "subCategoryId": "sub_shops_kirana",
+          "subCategoryName": "Daily Essentials & Groceries",
+          "childCategoryId": "",
+          "childCategoryName": "",
+          "district": "Anakapalli",
+          "mandal": "Chodavaram",
+          "village": "Chodavaram Town",
+          "landmark": "",
+          "shopAddress": "Near RTC Complex, Chodavaram",
+          "phone": "9010737882",
+          "shopTimings": {
+            "open": "07:00 AM",
+            "close": "09:30 PM",
+            "workingDays": "All Days"
+          },
+          "shopPhotoUrl": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=800&auto=format&fit=crop&q=80",
+          "licenseDocUrl": "",
+          "status": "approved",
+          "isActive": false,
+          "dutyStatus": "OFF DUTY",
+          "storeStatus": "OPEN",
+          "createdAt": "2026-11-07T14:56:33.518Z",
+          "updatedAt": "2026-11-07T14:56:49.409Z"
+        },
+        {
+          "id": "biz_1794107467108",
+          "businessType": "rental",
+          "name": "self driving cars",
+          "businessName": "self driving cars",
+          "tradeCategory": "cat_ab5c5cd1",
+          "tradeCategoryName": "Lease & Rental",
+          "subCategoryId": "sub_422fa86a",
+          "subCategoryName": "Vehicle Rentals",
+          "childCategoryId": "ch_f529ebf4",
+          "childCategoryName": "Self-drive cars,/bikes",
+          "district": "Anakapalli",
+          "mandal": "Chodavaram",
+          "village": "Chodavaram Town",
+          "landmark": "RCM",
+          "shopAddress": "RCM, Chodavaram Town, Chodavaram, Anakapalli",
+          "phone": "9010737882",
+          "shopTimings": "9:00 AM - 9:00 PM",
+          "shopPhotoUrl": "",
+          "licenseDocUrl": "",
+          "status": "approved",
+          "isActive": true,
+          "dutyStatus": "OFF DUTY",
+          "storeStatus": "OPEN",
+          "createdAt": "2026-11-08T03:11:07.108Z",
+          "updatedAt": "2026-11-08T03:24:36.768Z"
+        }
       ],
-      "icon": "shield-check",
-      "active": true,
-      "impressions": 1420,
-      "clicks": 312,
-      "priority": 1,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "activeBusinessId": "biz_1794107467108"
     },
     {
-      "id": "promo_hero_2",
-      "type": "hero",
-      "tag": "30-MIN DOORSTEP ARRIVAL",
-      "title": "Emergency Plumbing & Wiring",
-      "subtitle": "Flat 20% OFF on all repair bookings today",
-      "cta": "Book Instant",
-      "badge": "FLAT 20% OFF",
-      "imageUrl": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=900&auto=format&fit=crop&q=80",
-      "colors": [
-        "#7c2d12",
-        "#c2410c",
-        "#f97316"
-      ],
-      "icon": "zap",
-      "active": true,
-      "impressions": 980,
-      "clicks": 194,
-      "priority": 2,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "prv_plumber_01",
+      "name": "K. Ramesh",
+      "phone": "9848022334",
+      "category": "cat_plumbing",
+      "categoryName": "Plumbing Services",
+      "subCategoryId": "sub_tap_repair",
+      "subCategoryName": "Taps, Shower & Valves",
+      "selectedChildServices": [],
+      "experience": "5+ Years",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Chodavaram Town",
+      "serviceRadius": "25 KM",
+      "rating": 4.9,
+      "jobsCompleted": 38,
+      "isOnline": true,
+      "kycStatus": "approved",
+      "subscriptionStatus": "active",
+      "shopName": "Ramesh Plumbing & Sanitary Works",
+      "createdAt": "2026-11-05T14:59:10.196Z",
+      "isProfileComplete": true
     },
     {
-      "id": "promo_hero_3",
-      "type": "hero",
-      "tag": "HYPERLOCAL EXPRESS",
-      "title": "Medicines & Daily Kirana Drop",
-      "subtitle": "Delivered to your doorstep in 15 mins",
-      "cta": "Send Package",
-      "badge": "15 MINS",
-      "imageUrl": "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=900&auto=format&fit=crop&q=80",
-      "colors": [
-        "#1e1b4b",
-        "#4338ca",
-        "#6366f1"
-      ],
-      "icon": "package",
-      "active": true,
-      "impressions": 870,
-      "clicks": 215,
-      "priority": 3,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "prv_electrician_01",
+      "name": "S. Venkatesh",
+      "phone": "9848055667",
+      "category": "cat_electrical",
+      "categoryName": "Electricians",
+      "subCategoryId": "sub_wiring",
+      "subCategoryName": "Switchboard & Short Circuits",
+      "selectedChildServices": [],
+      "experience": "4 Years",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Chodavaram Town",
+      "serviceRadius": "15 KM",
+      "rating": 4.8,
+      "jobsCompleted": 29,
+      "isOnline": true,
+      "kycStatus": "approved",
+      "subscriptionStatus": "active",
+      "shopName": "Sri Venkateswara Electricals",
+      "createdAt": "2026-11-05T14:59:10.197Z",
+      "isProfileComplete": true
     },
     {
-      "id": "promo_spotlight_1",
-      "type": "spotlight",
-      "tag": "🌟 GRAND SHOWROOM OPENING",
-      "title": "Sri Krishna Jewellers",
-      "offer": "Flat 25% OFF on Making Charges + Free Gold Coin!",
-      "description": "Exclusive 916 Hallmark Gold & Diamond Collection. Grand opening celebration live today!",
-      "location": "Main Road, Madhapur (Opp. Metro Pillar 14)",
-      "imageUrl": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=900&auto=format&fit=crop&q=80",
-      "badge": "GOLD SHOP OPENING",
-      "colors": [
-        "#381A00",
-        "#B45309",
-        "#D97706"
-      ],
-      "cta": "Explore Gold Offers",
-      "icon": "diamond",
-      "active": true,
-      "impressions": 2850,
-      "clicks": 640,
-      "priority": 1,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "prv_balaji_store",
+      "name": "Sri Balaji Supermarket & Kirana",
+      "phone": "9848022338",
+      "category": "cat_shops",
+      "categoryName": "Local Shops & Kirana",
+      "subCategoryId": "sub_shops_kirana",
+      "subCategoryName": "Daily Essentials & Groceries",
+      "shopName": "Sri Balaji Supermarket & Kirana",
+      "shopAddress": "Main Road, Near Gandhi Statue, Chodavaram",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Chodavaram Town",
+      "rating": 4.8,
+      "jobsCompleted": 35,
+      "isOnline": true,
+      "kycStatus": "approved",
+      "subscriptionStatus": "active",
+      "shopTimings": {
+        "open": "06:30 AM",
+        "close": "10:00 PM",
+        "workingDays": "All Days"
+      },
+      "shopPhotoUrl": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&auto=format&fit=crop&q=80",
+      "businessType": "shop",
+      "isProfileComplete": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-800548",
+      "customerId": "cust_1793954785974",
+      "customerName": "Gandepalli Prasad",
+      "customerPhone": "9010737882",
+      "customerAddress": "Station Road, Chodavaram Town",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_electrical",
+      "categoryName": "Electricians",
+      "subCategoryId": "sub_wiring",
+      "subCategoryName": "Switchboard & Short Circuits",
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "",
+      "serviceName": "Switchboard & Short Circuits",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / Direct UPI",
+      "paymentStatus": "PENDING",
+      "orderStatus": "PENDING",
+      "providerId": null,
+      "providerName": "Broadcasting to nearby specialists...",
+      "providerPhone": null,
+      "otp": "4538",
+      "createdAt": "2026-11-06T08:46:25.974Z"
     },
     {
-      "id": "promo_spotlight_2",
-      "type": "spotlight",
-      "tag": "🛍️ MEGA RETAIL LAUNCH",
-      "title": "South India Silk & Fashion Mall",
-      "offer": "Buy 1 Get 1 Free on Designer Silk Sarees",
-      "description": "Celebrity ribbon-cutting & inaugural mega discounts on all wedding collections & ethnic wear.",
-      "location": "Jubilee Hills Checkpost, Road No. 36",
-      "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&auto=format&fit=crop&q=80",
-      "badge": "MALL OPENING",
-      "colors": [
-        "#1E1B4B",
-        "#4338CA",
-        "#6366F1"
-      ],
-      "cta": "View Collections",
-      "icon": "shopping-bag",
-      "active": true,
-      "impressions": 2100,
-      "clicks": 480,
-      "priority": 2,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "ORD-273914",
+      "customerId": "cust_1793954672113",
+      "customerName": "Gandepalli Prasad",
+      "customerPhone": "9010737882",
+      "customerAddress": "Station Road, Chodavaram Town",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_bd22116b",
+      "categoryName": "Cable Technicians",
+      "subCategoryId": "sub_1a3bdbe3",
+      "subCategoryName": "dth SERVICES",
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "",
+      "serviceName": "dth SERVICES",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / Direct UPI",
+      "paymentStatus": "PENDING",
+      "orderStatus": "CANCELLED",
+      "providerId": null,
+      "providerName": "Broadcasting to nearby specialists...",
+      "providerPhone": null,
+      "otp": "1360",
+      "createdAt": "2026-11-06T08:44:32.113Z"
     },
     {
-      "id": "promo_spotlight_3",
-      "type": "spotlight",
-      "tag": "🍽️ FOOD MEGA INAUGURATION",
-      "title": "Paradise Royal Dum Biryani",
-      "offer": "Complimentary Dessert & Buy 2 Get 1 Free",
-      "description": "Authentic Nizami flavors, family dining & royal ambience. Inaugural festive feast for all foodies!",
-      "location": "Hitec City, Cyber Towers Road",
-      "imageUrl": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=900&auto=format&fit=crop&q=80",
-      "badge": "NEW BRANCH OPEN",
-      "colors": [
-        "#310B0B",
-        "#991B1B",
-        "#DC2626"
-      ],
-      "cta": "Reserve Table / Order",
-      "icon": "utensils",
-      "active": true,
-      "impressions": 1950,
-      "clicks": 390,
-      "priority": 3,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "ORD-857115",
+      "customerId": "cust_1793951073544",
+      "customerName": "Gandepalli Prasad",
+      "customerPhone": "9010737882",
+      "customerAddress": "Station Road, Chodavaram Town",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_bd22116b",
+      "categoryName": "Cable Technicians",
+      "subCategoryId": "sub_1a3bdbe3",
+      "subCategoryName": "dth SERVICES",
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "ma tv raladu rababu",
+      "serviceName": "dth SERVICES",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / Direct UPI",
+      "paymentStatus": "PAID",
+      "orderStatus": "COMPLETED",
+      "providerId": "prv_76fcc359",
+      "providerName": "gandepalli prasad",
+      "providerPhone": null,
+      "otp": "3147",
+      "createdAt": "2026-11-06T07:44:33.544Z"
     },
     {
-      "id": "promo_spotlight_4",
-      "type": "spotlight",
-      "tag": "⚡ SMART TECH SHOWROOM",
-      "title": "Croma Mega Electronics",
-      "offer": "Up to 50% OFF on 4K Smart TVs & Smartphones",
-      "description": "Exclusive inaugural zero-cost EMI + free soundbar with select appliances. Grand opening week!",
-      "location": "Inorbit Mall Road, Mindspace Circle",
-      "imageUrl": "https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=900&auto=format&fit=crop&q=80",
-      "badge": "TECH LAUNCH",
-      "colors": [
-        "#0F172A",
-        "#0284C7",
-        "#0EA5E9"
-      ],
-      "cta": "Grab Electronics Deals",
-      "icon": "tv",
-      "active": true,
-      "impressions": 1620,
-      "clicks": 310,
-      "priority": 4,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "ORD-732074",
+      "customerId": "cust_1793944187939",
+      "customerName": "Gandepalli Prasad",
+      "customerPhone": "9010737882",
+      "customerAddress": "Station Road, Chodavaram Town",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_bd22116b",
+      "categoryName": "Cable Technicians",
+      "subCategoryId": "sub_1a3bdbe3",
+      "subCategoryName": "dth SERVICES",
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "matv ravatam ladu dish signel raladu",
+      "serviceName": "dth SERVICES",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / Direct UPI",
+      "paymentStatus": "PENDING",
+      "orderStatus": "CANCELLED",
+      "providerId": null,
+      "providerName": "Broadcasting to nearby specialists...",
+      "providerPhone": null,
+      "otp": "3445",
+      "createdAt": "2026-11-06T05:49:47.940Z"
     },
     {
-      "id": "promo_deal_1",
-      "type": "deal",
-      "tag": "APPLIANCE CARE",
-      "badge": "LIMITED SLOTS",
-      "title": "AC Gas Refill & Jet Foam Service",
-      "subtitle": "Pre-summer discount starts at just ₹399",
-      "offer": "Starts at ₹399",
-      "cta": "Grab Deal",
-      "imageUrl": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&auto=format&fit=crop&q=80",
-      "colors": [
-        "#2A1706",
-        "#9A4A0A",
-        "#D97706"
-      ],
-      "icon": "snowflake",
-      "active": true,
-      "impressions": 1350,
-      "clicks": 290,
-      "priority": 1,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "ORD-361954",
+      "customerId": "cust_prasad_01",
+      "customerName": "gandepalli prasad",
+      "customerPhone": "9010737882",
+      "customerAddress": "Station Road, Chodavaram Town",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_bd22116b",
+      "categoryName": "Cable Technicians",
+      "subCategoryId": "sub_1a3bdbe3",
+      "subCategoryName": "dth SERVICES",
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "",
+      "serviceName": "dth SERVICES",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / Direct UPI",
+      "paymentStatus": "PENDING",
+      "orderStatus": "CANCELLED",
+      "providerId": null,
+      "providerName": "Broadcasting to nearby specialists...",
+      "providerPhone": null,
+      "otp": "7499",
+      "createdAt": "2026-11-05T15:17:05.292Z"
     },
     {
-      "id": "promo_deal_2",
-      "type": "deal",
-      "tag": "EMERGENCY FIX",
-      "badge": "FLAT ₹100 OFF",
-      "title": "Bike & Car Breakdown Assistance",
-      "subtitle": "Mechanic reaches in 15 mins with battery jumpstart",
-      "offer": "Flat ₹100 OFF",
-      "cta": "Get Help",
-      "imageUrl": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80",
-      "colors": [
-        "#2B1B2A",
-        "#831843",
-        "#BE185D"
-      ],
-      "icon": "car",
-      "active": true,
-      "impressions": 1780,
-      "clicks": 410,
-      "priority": 2,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "ORD-485026",
+      "customerId": "cust_1793891296650",
+      "customerName": "Anitha",
+      "customerPhone": "9848998877",
+      "customerAddress": "Gandhi Chowk, Chodavaram",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_plumbing",
+      "categoryName": "Plumbing Services",
+      "subCategoryId": null,
+      "subCategoryName": null,
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "Kitchen sink pipe blockage",
+      "serviceName": "Plumbing Services",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / UPI",
+      "paymentStatus": "PENDING",
+      "orderStatus": "PENDING_DIRECT",
+      "providerId": "prv_plumber_01",
+      "providerName": "K. Ramesh",
+      "providerPhone": "9848022334",
+      "otp": "6579",
+      "createdAt": "2026-11-05T15:08:16.651Z"
     },
     {
-      "id": "promo_deal_3",
-      "type": "deal",
-      "tag": "INSTANT COURIER",
-      "badge": "FASTEST PICKUP",
-      "title": "Pick & Drop Any Item Across City",
-      "subtitle": "Medicines, keys, food, documents within 20 mins",
-      "offer": "Flat ₹40 OFF",
-      "cta": "Order Drop",
-      "imageUrl": "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&auto=format&fit=crop&q=80",
-      "colors": [
-        "#062822",
-        "#065F46",
-        "#059669"
-      ],
-      "icon": "bike",
-      "active": true,
-      "impressions": 940,
-      "clicks": 180,
-      "priority": 3,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "ORD-625481",
+      "customerId": "cust_1793891296636",
+      "customerName": "Suresh Kumar",
+      "customerPhone": "9848112233",
+      "customerAddress": "Main Bazar, Chodavaram",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_bd22116b",
+      "categoryName": "Cable Technicians",
+      "subCategoryId": null,
+      "subCategoryName": null,
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "DTH antenna dish needs re-alignment",
+      "serviceName": "Cable Technicians",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / UPI",
+      "paymentStatus": "PENDING",
+      "orderStatus": "CANCELLED",
+      "providerId": null,
+      "providerName": "Broadcasting to nearby specialists...",
+      "providerPhone": null,
+      "otp": "2645",
+      "createdAt": "2026-11-05T15:08:16.636Z"
     },
     {
-      "id": "promo_deal_4",
-      "type": "deal",
-      "tag": "HOME MAKEOVER",
-      "badge": "FLAT ₹300 OFF",
-      "title": "Deep Home Cleaning & Pest Shield",
-      "subtitle": "Full bathroom, kitchen & sofa sanitization",
-      "offer": "Flat ₹300 OFF",
-      "cta": "Book Pro",
-      "imageUrl": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&auto=format&fit=crop&q=80",
-      "colors": [
-        "#1E1B4B",
-        "#3730A3",
-        "#4F46E5"
-      ],
-      "icon": "sparkles",
-      "active": true,
-      "impressions": 1120,
-      "clicks": 230,
-      "priority": 4,
-      "createdAt": "2026-11-10T09:44:52.303Z"
-    },
-    {
-      "id": "promo_popup_1",
-      "type": "popup",
-      "storeName": "Kalanikethan Silks & Fashion Mall",
-      "tag": "GRAND SHOWROOM OPENING",
-      "badge": "EXCLUSIVE FESTIVAL SALE",
-      "title": "Kalanikethan Silks & Fashion Mall",
-      "offer": "FLAT 50% OFF",
-      "offerDetails": "On All Designer Sarees, Ethnic & Western Collections",
-      "promoCode": "LOKIFASHION50",
-      "voucherValue": "₹500",
-      "location": "Main Road, Madhapur (Opp. Metro Pillar 118)",
-      "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&auto=format&fit=crop&q=80",
-      "perks": [
-        "Pure Silk Sarees",
-        "Menswear & Suits",
-        "Kids Festive Wear"
-      ],
-      "giftNote": "🎁 First 100 Walk-in Customers get a Free 22K Gold Coin + ₹500 Voucher!",
-      "cta": "Claim ₹500 Voucher & Visit Store",
-      "colors": [
-        "#831843",
-        "#BE185D",
-        "#FB7185"
-      ],
-      "active": true,
-      "impressions": 3400,
-      "clicks": 980,
-      "priority": 1,
-      "createdAt": "2026-11-10T09:44:52.303Z"
+      "id": "ORD-499560",
+      "customerId": "cust_1793890787666",
+      "customerName": "Test Customer",
+      "customerPhone": "9848123456",
+      "customerAddress": "Station Road, Chodavaram",
+      "customerMandal": "Chodavaram",
+      "customerDistrict": "Anakapalli",
+      "categoryId": "cat_bd22116b",
+      "categoryName": "Cable Technicians",
+      "subCategoryId": "sub_b3924192",
+      "subCategoryName": null,
+      "childTaskId": null,
+      "childTaskName": null,
+      "problemDescription": "DTH signal not receiving, need alignment",
+      "serviceName": "Cable Technicians",
+      "amount": 299,
+      "paymentMethod": "Cash on Service / UPI",
+      "paymentStatus": "PENDING",
+      "orderStatus": "PENDING",
+      "providerId": null,
+      "providerName": "Broadcasting to nearby specialists...",
+      "providerPhone": null,
+      "otp": "5792",
+      "createdAt": "2026-11-05T14:59:47.666Z"
     }
   ],
   "locations": [
@@ -4401,7 +5558,362 @@
       ]
     }
   ],
+  "promotions": [
+    {
+      "id": "promo_spotlight_1793975615292",
+      "type": "spotlight",
+      "title": "Ad Banner",
+      "tag": "BANNER",
+      "badge": "ACTIVE",
+      "offer": "",
+      "subtitle": "",
+      "description": "",
+      "location": "Hyderabad (All Localities)",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJNCyzCX_P_8k0Wsgbok3BvpjbeuPwpd8nAIUMWW4lGchVq8j-jds-_zA&s=10",
+      "cta": "View",
+      "colors": [
+        "#1E293B",
+        "#334155",
+        "#475569"
+      ],
+      "icon": "sparkles",
+      "promoCode": "",
+      "voucherValue": "",
+      "giftNote": "",
+      "perks": [],
+      "expiryDate": null,
+      "active": true,
+      "priority": 1,
+      "impressions": 0,
+      "clicks": 0,
+      "createdAt": "2026-11-06T14:33:35.292Z"
+    },
+    {
+      "id": "promo_deal_1793975565307",
+      "type": "deal",
+      "title": "Ad Banner",
+      "tag": "BANNER",
+      "badge": "ACTIVE",
+      "offer": "",
+      "subtitle": "",
+      "description": "",
+      "location": "Hyderabad (All Localities)",
+      "imageUrl": "https://mnt.com.pk/cdn/shop/articles/biryani-calories-how-many-calories-are-in-1-plate-biryani-chicken-mutton-beef-weight-loss-guide-3718871.webp?v=1786013232",
+      "cta": "View",
+      "colors": [
+        "#1E293B",
+        "#334155",
+        "#475569"
+      ],
+      "icon": "sparkles",
+      "promoCode": "",
+      "voucherValue": "",
+      "giftNote": "",
+      "perks": [],
+      "expiryDate": null,
+      "active": true,
+      "priority": 1,
+      "impressions": 0,
+      "clicks": 0,
+      "createdAt": "2026-11-06T14:32:45.307Z"
+    },
+    {
+      "id": "promo_deal_1793975495868",
+      "type": "deal",
+      "title": "Ad Banner",
+      "tag": "BANNER",
+      "badge": "ACTIVE",
+      "offer": "",
+      "subtitle": "",
+      "description": "",
+      "location": "Hyderabad (All Localities)",
+      "imageUrl": "https://img.staticmb.com/mbcontent/images/crop/uploads/ver2/XIwvQlc61t8ZIpanz4mAnTU30HNM6VMlnOtTPCthv6Hiyg/feature-mop-home_600_900.jpg",
+      "cta": "View",
+      "colors": [
+        "#1E293B",
+        "#334155",
+        "#475569"
+      ],
+      "icon": "sparkles",
+      "promoCode": "",
+      "voucherValue": "",
+      "giftNote": "",
+      "perks": [],
+      "expiryDate": null,
+      "active": true,
+      "priority": 1,
+      "impressions": 0,
+      "clicks": 0,
+      "createdAt": "2026-11-06T14:31:35.868Z"
+    },
+    {
+      "id": "promo_spotlight_1793975388307",
+      "type": "spotlight",
+      "title": "Ad Banner",
+      "tag": "BANNER",
+      "badge": "ACTIVE",
+      "offer": "",
+      "subtitle": "",
+      "description": "",
+      "location": "Hyderabad (All Localities)",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAXCIyZY8lNQt7uOrXJSSE13brzLn3SjnB7G0IqbY-sv97GskuXSIhBtY&s=10",
+      "cta": "View",
+      "colors": [
+        "#1E293B",
+        "#334155",
+        "#475569"
+      ],
+      "icon": "sparkles",
+      "promoCode": "",
+      "voucherValue": "",
+      "giftNote": "",
+      "perks": [],
+      "expiryDate": null,
+      "active": true,
+      "priority": 1,
+      "impressions": 0,
+      "clicks": 0,
+      "createdAt": "2026-11-06T14:29:48.307Z"
+    },
+    {
+      "id": "promo_spotlight_1793975157687",
+      "type": "hero",
+      "title": "Optical fiber cable work",
+      "tag": "BANNER",
+      "badge": "ACTIVE",
+      "offer": "",
+      "subtitle": "",
+      "description": "",
+      "location": "",
+      "imageUrl": "https://www.enet.ie/wp-content/uploads/2025/08/Who-we-are-1200x500.jpeg",
+      "cta": "View",
+      "colors": [
+        "#1E293B",
+        "#334155",
+        "#475569"
+      ],
+      "icon": "sparkles",
+      "promoCode": "",
+      "voucherValue": "",
+      "giftNote": "",
+      "perks": [],
+      "expiryDate": null,
+      "active": true,
+      "priority": 2,
+      "impressions": 0,
+      "clicks": 0,
+      "createdAt": "2026-11-06T14:25:57.687Z",
+      "storeName": "Optical fiber cable work",
+      "updatedAt": "2026-11-06T14:26:39.394Z"
+    },
+    {
+      "id": "promo_hero_1793973374629",
+      "type": "hero",
+      "title": "AI",
+      "tag": "BANNER",
+      "badge": "ACTIVE",
+      "offer": "",
+      "subtitle": "",
+      "description": "",
+      "location": "Hyderabad (All Localities)",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOcglybt0OOJzONULT77celS49uxagPKWohsXMTeFKKj2GAZ3quNESD1Y&s=10",
+      "cta": "View",
+      "colors": [
+        "#1E293B",
+        "#334155",
+        "#475569"
+      ],
+      "icon": "sparkles",
+      "promoCode": "",
+      "voucherValue": "",
+      "giftNote": "",
+      "perks": [],
+      "expiryDate": null,
+      "active": true,
+      "priority": 1,
+      "impressions": 0,
+      "clicks": 0,
+      "createdAt": "2026-11-06T13:56:14.629Z"
+    },
+    {
+      "id": "promo_popup_1",
+      "type": "popup",
+      "storeName": "Kalanikethan Silks & Fashion Mall",
+      "tag": "GRAND SHOWROOM OPENING",
+      "badge": "EXCLUSIVE FESTIVAL SALE",
+      "title": "Kalanikethan Silks & Fashion Mall",
+      "offer": "FLAT 50% OFF",
+      "offerDetails": "On All Designer Sarees, Ethnic & Western Collections",
+      "promoCode": "LOKIFASHION50",
+      "voucherValue": "₹500",
+      "location": "Main Road, Madhapur (Opp. Metro Pillar 118)",
+      "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&auto=format&fit=crop&q=80",
+      "perks": [
+        "Pure Silk Sarees",
+        "Menswear & Suits",
+        "Kids Festive Wear"
+      ],
+      "giftNote": "🎁 First 100 Walk-in Customers get a Free 22K Gold Coin + ₹500 Voucher!",
+      "cta": "Claim ₹500 Voucher & Visit Store",
+      "colors": [
+        "#831843",
+        "#BE185D",
+        "#FB7185"
+      ],
+      "active": true,
+      "impressions": 3400,
+      "clicks": 980,
+      "priority": 1,
+      "createdAt": "2026-11-05T06:33:06.306Z"
+    }
+  ],
   "rentals": [
+    {
+      "id": "rent_1794207410485",
+      "postedBy": "partner",
+      "userId": null,
+      "providerId": "prv_76fcc359",
+      "businessId": "biz_1794107467108",
+      "businessName": "self driving cars",
+      "userName": "gandepalli prasad",
+      "phone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "listingType": "store",
+      "category": "Vehicle Rentals",
+      "categoryName": "Lease & Rental",
+      "subCategory": "Vehicle Rentals",
+      "childCategory": "Commercial / Goods",
+      "title": "tractra",
+      "description": "adksfasl;f;lasf;as;lfl;s;lk;sk;lfskl;sl;fkl;sfl;sl;fklskfl;skfks",
+      "rentPrice": 1000,
+      "rentPeriod": "Day",
+      "deposit": 0,
+      "stockCount": 1,
+      "images": [
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&auto=format&fit=crop"
+      ],
+      "location": "Chodavaram, Anakapalli",
+      "district": "Anakapalli",
+      "mandal": "",
+      "village": "",
+      "landmark": "",
+      "latitude": null,
+      "longitude": null,
+      "specifications": {},
+      "status": "available",
+      "viewsCount": 0,
+      "isApproved": true,
+      "createdAt": "2026-11-09T06:56:50.485Z"
+    },
+    {
+      "id": "rent_1794049453794",
+      "postedBy": "customer",
+      "userId": null,
+      "providerId": null,
+      "businessId": null,
+      "businessName": "",
+      "userName": "Verified User",
+      "phone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "listingType": "owner",
+      "category": "properties",
+      "categoryName": "Properties & Real Estate",
+      "subCategory": "Houses & Flats (1BHK, 2BHK)",
+      "childCategory": "",
+      "title": "Spacious 2BHK House for Rent near Main Road",
+      "description": "chodavram",
+      "rentPrice": 5000,
+      "rentPeriod": "month",
+      "deposit": 10000,
+      "stockCount": 1,
+      "images": [
+        "data:image/jpeg;base64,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",
+        "data:image/jpeg;base64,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"
+      ],
+      "location": "Near RCM charch, Chodavaram Town, Chodavaram",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Chodavaram Town",
+      "landmark": "Near RCM charch",
+      "latitude": 17.829363,
+      "longitude": 82.928413,
+      "specifications": {
+        "bhk": "2 BHK",
+        "furnishing": "Semi-Furnished",
+        "facing": "East",
+        "preferredTenant": "Family Only",
+        "amenities": [
+          "24x7 Water",
+          "Car Parking"
+        ]
+      },
+      "status": "available",
+      "viewsCount": 0,
+      "isApproved": true,
+      "createdAt": "2026-11-07T11:04:13.794Z"
+    },
+    {
+      "id": "rent_1794046042368",
+      "postedBy": "customer",
+      "userId": null,
+      "providerId": null,
+      "businessId": null,
+      "businessName": "",
+      "userName": "Verified User",
+      "phone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "listingType": "owner",
+      "category": "properties",
+      "categoryName": "Properties & Real Estate",
+      "subCategory": "Plots & Open Lands",
+      "childCategory": "",
+      "title": "Prime 250 Sq. Yards Commercial/Residential Plot",
+      "description": "Corner plot with 40ft road, boundary wall and clear title. Ideal for godown, parking or house construction.",
+      "rentPrice": 5000,
+      "rentPeriod": "month",
+      "deposit": 10000,
+      "stockCount": 1,
+      "images": [
+        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&auto=format&fit=crop&q=80"
+      ],
+      "location": "Near Bypass Road, RTC Colony, Chodavaram Town, Chodavaram",
+      "district": "Anakapalli",
+      "status": "rented",
+      "viewsCount": 0,
+      "isApproved": true,
+      "createdAt": "2026-11-07T10:07:22.368Z"
+    },
+    {
+      "id": "rent_1794044544795",
+      "postedBy": "customer",
+      "userId": null,
+      "providerId": null,
+      "businessId": null,
+      "businessName": "",
+      "userName": "Verified User",
+      "phone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "listingType": "owner",
+      "category": "properties",
+      "categoryName": "Properties & Real Estate",
+      "subCategory": "Houses & Flats (1BHK, 2BHK)",
+      "childCategory": "",
+      "title": "Independent 2BHK Portion near Chodavaram Market",
+      "description": "Ground floor, 24hrs bore water, car parking, east facing, ideal for family.",
+      "rentPrice": 7500,
+      "rentPeriod": "month",
+      "deposit": 15000,
+      "stockCount": 1,
+      "images": [
+        "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&auto=format&fit=crop&q=80"
+      ],
+      "location": "Near Rythu Bazaar, Chodavaram",
+      "district": "Anakapalli",
+      "status": "available",
+      "viewsCount": 0,
+      "isApproved": true,
+      "createdAt": "2026-11-07T09:42:24.795Z"
+    },
     {
       "id": "rent_sample_1",
       "postedBy": "customer",
@@ -4429,13 +5941,13 @@
       "status": "available",
       "viewsCount": 24,
       "isApproved": true,
-      "createdAt": "2026-11-10T09:45:08.203Z"
+      "createdAt": "2026-11-07T08:45:52.354Z"
     },
     {
       "id": "rent_sample_2",
       "postedBy": "partner",
       "providerId": "prv_76fcc359",
-      "businessId": "biz_tenthouse_1001",
+      "businessId": "biz_1794041167366",
       "businessName": "Sri Lakshmi Tent House & Event Rentals",
       "userName": "Gandepalli Prasad",
       "phone": "9010737882",
@@ -4443,8 +5955,8 @@
       "listingType": "store",
       "category": "events",
       "categoryName": "Events & Functions",
-      "subCategory": "Shamiaana, Tents & Chairs",
-      "childCategory": "VIP Banquet Chairs",
+      "subCategory": "Event & Party Supplies",
+      "childCategory": "Furniture & Tent",
       "title": "VIP Plastic Chairs & Event Shamiana Setup",
       "description": "500+ Heavy-duty VIP plastic chairs, wedding Shamiana sets, stage lighting, and sound systems for all functions and gatherings.",
       "rentPrice": 10,
@@ -4460,22 +5972,22 @@
       "status": "available",
       "viewsCount": 58,
       "isApproved": true,
-      "createdAt": "2026-11-10T09:45:08.203Z"
+      "createdAt": "2026-11-07T08:45:52.354Z"
     },
     {
       "id": "rent_sample_3",
       "postedBy": "partner",
-      "providerId": "prv_sample_car",
-      "businessId": "biz_car_rental",
-      "businessName": "Anakapalli Self-Drive & Taxi Rentals",
-      "userName": "S. Venkatesh",
-      "phone": "9848055667",
-      "whatsappPhone": "9848055667",
+      "providerId": "prv_76fcc359",
+      "businessId": "biz_1794107467108",
+      "businessName": "self driving cars",
+      "userName": "gandepalli prasad",
+      "phone": "9010737882",
+      "whatsappPhone": "9010737882",
       "listingType": "store",
       "category": "vehicles",
       "categoryName": "Vehicles & Transport",
-      "subCategory": "Cars & Self-Drive",
-      "childCategory": "7-Seater Ertiga / Innova",
+      "subCategory": "Vehicle Rentals",
+      "childCategory": "Self-drive cars,/bikes",
       "title": "Maruti Ertiga 7-Seater (Self Drive / With Driver)",
       "description": "Clean, sanitized 2023 model Ertiga. Available for outstation trips, family functions, and local travel. Fastag enabled.",
       "rentPrice": 2200,
@@ -4490,7 +6002,7 @@
       "status": "available",
       "viewsCount": 42,
       "isApproved": true,
-      "createdAt": "2026-11-10T09:45:08.203Z"
+      "createdAt": "2026-11-07T08:45:52.354Z"
     },
     {
       "id": "rent_sample_4",
@@ -4518,7 +6030,7 @@
       "status": "available",
       "viewsCount": 19,
       "isApproved": true,
-      "createdAt": "2026-11-10T09:45:08.203Z"
+      "createdAt": "2026-11-07T08:45:52.354Z"
     },
     {
       "id": "rent_sample_5",
@@ -4546,7 +6058,724 @@
       "status": "available",
       "viewsCount": 31,
       "isApproved": true,
-      "createdAt": "2026-11-10T09:45:08.203Z"
+      "createdAt": "2026-11-07T08:45:52.354Z"
+    },
+    {
+      "id": "rent_sample_6",
+      "postedBy": "partner",
+      "providerId": "prv_cam_1",
+      "businessId": "biz_cam_1",
+      "businessName": "Focus Digital Camera Rentals",
+      "userName": "M. Kiran",
+      "phone": "9848099887",
+      "whatsappPhone": "9848099887",
+      "listingType": "store",
+      "category": "electronics",
+      "categoryName": "Lease & Rental",
+      "subCategory": "Electronics & Cameras",
+      "childCategory": "Photography: DSLR cameras",
+      "title": "Sony Alpha 7 IV 4K Mirrorless Camera + 24-70mm G Master",
+      "description": "33MP full-frame 4K 60p camera with 24-70mm f/2.8 lens, 2 original batteries, dual 128GB high speed cards and bag. ID proof required.",
+      "rentPrice": 1800,
+      "rentPeriod": "day",
+      "deposit": 5000,
+      "stockCount": 2,
+      "images": [
+        "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&auto=format&fit=crop&q=80"
+      ],
+      "location": "Near Gandhi Statue, Chodavaram",
+      "district": "Anakapalli",
+      "status": "available",
+      "viewsCount": 31,
+      "isApproved": true,
+      "createdAt": "2026-11-08T02:48:24.061Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_1794063499983",
+      "providerId": "prv_76fcc359",
+      "businessId": "biz_1794063393518",
+      "businessName": "Lakshmi Kirana & General Store",
+      "phone": "9010737882",
+      "name": "Sunfeast Dark Fantasy (Pack of 6)",
+      "price": 120,
+      "unit": "1 Pack",
+      "category": "Biscuits & Snacks",
+      "categoryName": "Local Shops & Kirana",
+      "subCategory": "Biscuits & Snacks",
+      "description": "Choco filled cookies",
+      "inStock": true,
+      "images": [
+        "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80"
+      ],
+      "createdAt": "2026-11-07T14:58:19.983Z"
+    },
+    {
+      "id": "prod_1794063428272",
+      "providerId": "prv_76fcc359",
+      "businessId": "biz_1794063393518",
+      "businessName": "Lakshmi Kirana & General Store",
+      "phone": "9010737882",
+      "name": "BPT Premium Rice (25kg Bag)",
+      "price": 1350,
+      "unit": "25 kg",
+      "category": "Rice & Grains",
+      "categoryName": "Local Shops & Kirana",
+      "subCategory": "Rice & Grains",
+      "description": "A-grade polished BPT boiled rice directly from mill",
+      "inStock": true,
+      "images": [
+        "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80"
+      ],
+      "createdAt": "2026-11-07T14:57:08.272Z"
+    },
+    {
+      "id": "prod_sample_1",
+      "providerId": "prv_76fcc359",
+      "businessId": "biz_1794063393518",
+      "businessName": "Lakshmi Kirana & General Store",
+      "phone": "9010737882",
+      "name": "Sona Masoori Premium Rice (25kg Bag)",
+      "price": 1350,
+      "unit": "25kg Bag",
+      "category": "Rice & Grains",
+      "categoryName": "Local Shops & Kirana",
+      "subCategory": "Rice & Grains",
+      "description": "1 year aged fine quality Sona Masoori raw rice. Free delivery in town.",
+      "inStock": true,
+      "images": [
+        "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80"
+      ],
+      "createdAt": "2026-11-07T14:48:33.631Z"
+    },
+    {
+      "id": "prod_sample_2",
+      "providerId": "prv_76fcc359",
+      "businessId": "biz_1794063393518",
+      "businessName": "Lakshmi Kirana & General Store",
+      "phone": "9010737882",
+      "name": "Freedom Refined Sunflower Oil (1 Litre Pouch)",
+      "price": 135,
+      "unit": "1 Litre Pouch",
+      "category": "Cooking Oils & Ghee",
+      "categoryName": "Local Shops & Kirana",
+      "subCategory": "Cooking Oils & Ghee",
+      "description": "Pure refined sunflower oil with vitamins A & D.",
+      "inStock": true,
+      "images": [
+        "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80"
+      ],
+      "createdAt": "2026-11-07T14:48:33.631Z"
+    },
+    {
+      "id": "prod_sample_3",
+      "providerId": "prv_76fcc359",
+      "businessId": "biz_1794063393518",
+      "businessName": "Lakshmi Kirana & General Store",
+      "phone": "9010737882",
+      "name": "Aashirvaad Superior MP Sharbati Atta (10kg)",
+      "price": 490,
+      "unit": "10kg Bag",
+      "category": "Atta & Flours",
+      "categoryName": "Local Shops & Kirana",
+      "subCategory": "Atta & Flours",
+      "description": "100% pure whole wheat grain chakki fresh atta.",
+      "inStock": true,
+      "images": [
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80"
+      ],
+      "createdAt": "2026-11-07T14:48:33.631Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif_mw9eh0d3_rq05",
+      "type": "new_service",
+      "title": "? Test Service Alert!",
+      "message": "AC Repair & Electrician booking is now live in Chodavaram!",
+      "imageUrl": "",
+      "targetScreen": "services",
+      "targetId": "",
+      "createdAt": "2026-11-09T15:12:28.695Z"
+    },
+    {
+      "id": "notif_welcome",
+      "type": "promo",
+      "title": "🎉 Welcome to Locki Hyperlocal!",
+      "message": "Book local home services, store rentals & daily kirana with 0% platform fee.",
+      "imageUrl": "",
+      "targetScreen": "explore",
+      "targetId": "",
+      "createdAt": "2026-11-09T14:59:21.543Z"
+    }
+  ],
+  "resaleItems": [
+    {
+      "id": "resale_seed_1",
+      "title": "Hero Splendor Plus 2021 (Self Start - 1st Owner)",
+      "category": "cat_buy_sell",
+      "categoryName": "Buy & Sell (Resale)",
+      "subCategory": "Second-Hand Bikes & Vehicles",
+      "price": 52000,
+      "isNegotiable": true,
+      "condition": "Good Condition",
+      "description": "Single hand driven in Chodavaram. 38,000 KM running, clear RC and valid insurance till 2027. New tyres fitted last month.",
+      "images": [
+        "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop&q=80"
+      ],
+      "sellerName": "Ramesh Varma",
+      "sellerPhone": "9010737882",
+      "sellerWhatsapp": "9010737882",
+      "location": "Near RTC Complex, Chodavaram",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Chodavaram Town",
+      "status": "available",
+      "postedBy": "customer",
+      "viewsCount": 42,
+      "isApproved": true,
+      "createdAt": "2026-11-09T07:16:15.958Z"
+    },
+    {
+      "id": "resale_seed_2",
+      "title": "Samsung 43 inch 4K Ultra HD Smart LED TV",
+      "category": "cat_buy_sell",
+      "categoryName": "Buy & Sell (Resale)",
+      "subCategory": "Used Mobiles & Electronics",
+      "price": 18500,
+      "isNegotiable": true,
+      "condition": "Like New",
+      "description": "Used for only 1 year. Box, remote and bill available. Selling due to upgrading to 55 inch. Perfect display without single scratch.",
+      "images": [
+        "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=800&auto=format&fit=crop&q=80"
+      ],
+      "sellerName": "Kalyan Kumar",
+      "sellerPhone": "9010737882",
+      "sellerWhatsapp": "9010737882",
+      "location": "RCM Church Road, Chodavaram",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Chodavaram Town",
+      "status": "available",
+      "postedBy": "customer",
+      "viewsCount": 28,
+      "isApproved": true,
+      "createdAt": "2026-11-09T19:16:15.958Z"
+    },
+    {
+      "id": "resale_seed_3",
+      "title": "Pure Teak Wood 3+1+1 Sofa Set with Center Table",
+      "category": "cat_buy_sell",
+      "categoryName": "Buy & Sell (Resale)",
+      "subCategory": "Furniture & Home Decor",
+      "price": 24000,
+      "isNegotiable": true,
+      "condition": "Good Condition",
+      "description": "Made with solid country teak wood (తేగ కర్ర). Very strong build with high density washable cushion covers. Moving to Vizag, urgent sale.",
+      "images": [
+        "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&auto=format&fit=crop&q=80"
+      ],
+      "sellerName": "Suresh Babu",
+      "sellerPhone": "9010737882",
+      "sellerWhatsapp": "9010737882",
+      "location": "Station Road, Anakapalli",
+      "district": "Anakapalli",
+      "mandal": "Anakapalli",
+      "village": "Anakapalli Town",
+      "status": "available",
+      "postedBy": "customer",
+      "viewsCount": 35,
+      "isApproved": true,
+      "createdAt": "2026-11-10T01:16:15.958Z"
+    },
+    {
+      "id": "resale_seed_4",
+      "title": "Murrah Breed Dairy Buffalo with 2-Month Calf (ఆవు / గేదె)",
+      "category": "cat_buy_sell",
+      "categoryName": "Buy & Sell (Resale)",
+      "subCategory": "Cattle & Farm Livestock",
+      "price": 68000,
+      "isNegotiable": true,
+      "condition": "Healthy / High Yield",
+      "description": "Daily 12 Litres milk yield. Very calm nature, healthy female calf. Veterinary certified healthy.",
+      "images": [
+        "https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=800&auto=format&fit=crop&q=80"
+      ],
+      "sellerName": "Appala Naidu",
+      "sellerPhone": "9010737882",
+      "sellerWhatsapp": "9010737882",
+      "location": "Govada Village, Chodavaram Mandal",
+      "district": "Anakapalli",
+      "mandal": "Chodavaram",
+      "village": "Govada",
+      "status": "available",
+      "postedBy": "customer",
+      "viewsCount": 65,
+      "isApproved": true,
+      "createdAt": "2026-11-10T03:16:15.958Z"
+    }
+  ],
+  "institutes": [
+    {
+      "id": "inst_chaitanya_chodavaram",
+      "name": "Sri Chaitanya Junior College",
+      "teluguName": "శ్రీ చైతన్య జూనియర్ కళాశాల",
+      "category": "cat_education",
+      "subCategory": "Junior & Degree Colleges",
+      "type": "college",
+      "badge": "TOP RANKER",
+      "affiliation": "Board of Intermediate Education, AP (BIEAP)",
+      "medium": "English Medium",
+      "establishedYear": "2012",
+      "address": "Station Road, Near RTC Complex, Chodavaram, AP 531036",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.8286,
+        "longitude": 82.9377
+      },
+      "contactPhone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "email": "admissions.chodavaram@srichaitanya.net",
+      "principalName": "P. V. Ramana Rao, M.Sc, M.Ed",
+      "rating": 4.8,
+      "reviewCount": 94,
+      "verified": true,
+      "partnerId": "prov_demo_partner",
+      "images": [
+        "https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Sri Chaitanya Junior College Chodavaram provides premier coaching for IIT-JEE, NEET, and EAMCET along with standard intermediate education. With dedicated study hours, experienced faculty, and high state ranks.",
+      "courses": [
+        "Intermediate MPC (IIT-JEE & EAMCET Focus)",
+        "Intermediate BiPC (NEET & Medical Orientation)",
+        "Intermediate MEC (Economics & Commerce)",
+        "Intermediate CEC (Civil Services Foundation)"
+      ],
+      "facilities": [
+        "🚌 College Bus Transport to all Mandals",
+        "🏢 AC Digital Classrooms & Projectors",
+        "🔬 Physics, Chemistry & Biology Labs",
+        "📚 Extensive Library & Study Material",
+        "🛡️ 24/7 CCTV & Campus Security"
+      ],
+      "busRoutes": [
+        "Chodavaram Town & Station Road",
+        "Govada & Sugar Factory",
+        "Vaddadi & Gowripatnam",
+        "Rolugunta & Madugula",
+        "Anakapalli Bypass",
+        "Ravikamatham"
+      ],
+      "createdAt": "2026-11-08T07:51:55.389Z"
+    },
+    {
+      "id": "inst_gdc_chodavaram",
+      "name": "Government Degree College, Chodavaram",
+      "teluguName": "ప్రభుత్వ డిగ్రీ కళాశాల, చోడవరం",
+      "category": "cat_education",
+      "subCategory": "Junior & Degree Colleges",
+      "type": "college",
+      "badge": "GOVT NAAC B",
+      "affiliation": "Affiliated to Andhra University, Visakhapatnam",
+      "medium": "English & Telugu Medium",
+      "establishedYear": "1981",
+      "address": "College Road, Near Government Hospital, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.8315,
+        "longitude": 82.9342
+      },
+      "contactPhone": "9848012345",
+      "whatsappPhone": "9848012345",
+      "email": "gdcchodavaram@gmail.com",
+      "principalName": "Dr. K. Srinivasa Rao, Ph.D",
+      "rating": 4.5,
+      "reviewCount": 68,
+      "verified": true,
+      "partnerId": "",
+      "images": [
+        "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Government Degree College Chodavaram is an accredited institution providing affordable higher education to rural and town students with full scholarship support, NSS, sports and career guidance.",
+      "courses": [
+        "B.Sc (Maths, Physics, Computer Science)",
+        "B.Sc (Chemistry, Botany, Zoology - CBZ)",
+        "B.Com (Computer Applications & E-Commerce)",
+        "B.A (History, Economics, Politics - HEP)",
+        "BBA (Bachelor of Business Administration)"
+      ],
+      "facilities": [
+        "🎓 Full Jagananna Vidya Deevena & Scholarships",
+        "🏢 5-Acre Spacious Lush Green Campus",
+        "💻 APSSDC Skill Hub & Computer Centre",
+        "⚽ Cricket & Volleyball Sports Ground",
+        "📖 District Central Branch Library Access"
+      ],
+      "busRoutes": [
+        "Connected by all RTC Town and Palle Velugu Buses"
+      ],
+      "createdAt": "2026-11-07T07:51:55.389Z"
+    },
+    {
+      "id": "inst_bhashyam_chodavaram",
+      "name": "Bhashyam Blooms High School",
+      "teluguName": "భాష్యం బ్లూమ్స్ హైస్కూల్",
+      "category": "cat_education",
+      "subCategory": "Schools (State & CBSE)",
+      "type": "school",
+      "badge": "100% RESULTS",
+      "affiliation": "Recognized by Govt. of Andhra Pradesh (SSC / State Board)",
+      "medium": "English Medium",
+      "establishedYear": "2015",
+      "address": "Bypass Road, Opp. Reliance Petrol Pump, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.8241,
+        "longitude": 82.9311
+      },
+      "contactPhone": "9010737882",
+      "whatsappPhone": "9010737882",
+      "email": "chodavaram@bhashyam.in",
+      "principalName": "M. S. Sarma, M.A, B.Ed",
+      "rating": 4.7,
+      "reviewCount": 112,
+      "verified": true,
+      "partnerId": "prov_demo_partner",
+      "images": [
+        "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Bhashyam Blooms Chodavaram offers quality foundational education with innovative STEM learning, smart class animations, Olympiad coaching, and safe transportation for every student.",
+      "courses": [
+        "Pre-Primary: Nursery, LKG, UKG (Activity-based)",
+        "Primary: 1st to 5th Class (Concept Foundation)",
+        "Middle & High School: 6th to 10th Class (SSC IIT Foundation)"
+      ],
+      "facilities": [
+        "🚌 GPS-tracked School Buses with Female Attendant",
+        "🖥️ Smart Class Digiboards in every classroom",
+        "🔬 Child-friendly Science & Robotics Lab",
+        "🥋 Karate, Yoga, Dance & Music Activities",
+        "💧 RO Mineral Water & Clean Hygienic Washrooms"
+      ],
+      "busRoutes": [
+        "Chodavaram Town Door-to-Door",
+        "Vaddadi, Gowripatnam, Govada",
+        "Ravikamatham & K.J. Puram Villages",
+        "Dandigopala Puram & Buchayyeta"
+      ],
+      "createdAt": "2026-11-06T07:51:55.389Z"
+    },
+    {
+      "id": "inst_sanketika_poly",
+      "name": "Sanketika Polytechnic & ITI Institute",
+      "teluguName": "సాంకేతిక పాలిటెక్నిక్ & ఐటీఐ కాలేజ్",
+      "category": "cat_education",
+      "subCategory": "Technical & Professional",
+      "type": "technical",
+      "badge": "100% PLACEMENTS",
+      "affiliation": "SBTET Andhra Pradesh & AICTE Approved",
+      "medium": "English Medium",
+      "establishedYear": "2008",
+      "address": "Anakapalli - Chodavaram Highway, Near Toll Plaza",
+      "mandal": "Anakapalli",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.7012,
+        "longitude": 82.9984
+      },
+      "contactPhone": "9885544332",
+      "whatsappPhone": "9885544332",
+      "email": "admissions@sanketikapoly.edu.in",
+      "principalName": "Er. N. Murali Krishna, M.Tech",
+      "rating": 4.6,
+      "reviewCount": 82,
+      "verified": true,
+      "partnerId": "",
+      "images": [
+        "https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Premier technical diploma institute with state-of-the-art machinery, mechanical workshops, CAD/CAM computer labs, and guaranteed placements in steel, manufacturing and IT industries.",
+      "courses": [
+        "Diploma in Mechanical Engineering (DME - 3 Years)",
+        "Diploma in Electrical & Electronics (DEEE - 3 Years)",
+        "Diploma in Computer Engineering (DCME - 3 Years)",
+        "Diploma in Civil Engineering (DCE - 3 Years)",
+        "ITI Electrician & Fitter Trades (2 Years)"
+      ],
+      "facilities": [
+        "🏭 Full Industrial Lathe & Welding Workshops",
+        "🤝 Campus Placements in Visakhapatnam Pharma & Steel",
+        "🚌 Dedicated Buses from Chodavaram & Anakapalli",
+        "🏢 Boys & Girls On-Campus Hostels",
+        "📜 SBTET Exam Center"
+      ],
+      "busRoutes": [
+        "Anakapalli Town & Railway Station",
+        "Chodavaram, Govada, Vaddadi",
+        "Munagapaka & Kasimkota",
+        "Yellamanchili & Parawada SEZ"
+      ],
+      "createdAt": "2026-11-05T07:51:55.389Z"
+    },
+    {
+      "id": "inst_srimedha_coaching",
+      "name": "Sri Medha Tuitions & Computer Academy",
+      "teluguName": "శ్రీ మేధ ట్యూషన్స్ & కంప్యూటర్ అకాడమీ",
+      "category": "cat_education",
+      "subCategory": "Coaching & Computer Institutes",
+      "type": "coaching",
+      "badge": "POPULAR",
+      "affiliation": "Govt. Registered Skill Centre",
+      "medium": "English & Telugu",
+      "establishedYear": "2018",
+      "address": "Opp. State Bank of India, Main Road, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "location": {
+        "latitude": 17.829,
+        "longitude": 82.9365
+      },
+      "contactPhone": "9440123456",
+      "whatsappPhone": "9440123456",
+      "email": "srimedha.chodavaram@gmail.com",
+      "principalName": "B. Jagadeesh Kumar, M.Sc (Maths)",
+      "rating": 4.9,
+      "reviewCount": 140,
+      "verified": true,
+      "partnerId": "prov_demo_partner",
+      "images": [
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=80"
+      ],
+      "about": "Sri Medha is the leading tuition and skill coaching center in Chodavaram. Special batches for 10th class Maths & Science, Intermediate MPC tuitions, plus certified DTP, Tally and Spoken English courses.",
+      "courses": [
+        "10th Class All Subjects Daily Tuitions & Test Series",
+        "Intermediate 1st & 2nd Year Maths 1A/1B & Physics",
+        "DTP, PGDCA & MS Office Certified Computer Course",
+        "Tally Prime with GST for Commerce Students",
+        "Spoken English & Personality Development Batches"
+      ],
+      "facilities": [
+        "❄️ Air-Cooled Modern Classrooms",
+        "💻 1-to-1 Practical Computer Workstations",
+        "📝 Comprehensive Printed Study Materials",
+        "📈 Weekly Grand Tests & SMS Reports to Parents",
+        "⏰ Morning 6 AM to Evening 8:30 PM Flexible Batches"
+      ],
+      "busRoutes": [
+        "Centrally Located in Chodavaram (Walkable from RTC Bus Stand)"
+      ],
+      "createdAt": "2026-11-04T07:51:55.389Z"
+    }
+  ],
+  "institute_inquiries": [
+    {
+      "id": "inq_1794297936821_tee7",
+      "instituteId": "inst_chaitanya_chodavaram",
+      "instituteName": "Sri Chaitanya Junior College",
+      "partnerId": "prov_demo_partner",
+      "studentName": "Naveen Varma",
+      "parentName": "Appala Raju",
+      "phone": "9848998877",
+      "desiredCourse": "Intermediate BiPC (NEET)",
+      "currentClass": "10th Passed",
+      "village": "Chodavaram",
+      "message": "Requesting hostel fee details for BiPC girl student.",
+      "status": "contacted",
+      "createdAt": "2026-11-10T08:05:36.821Z",
+      "updatedAt": "2026-11-10T08:05:51.985Z"
+    },
+    {
+      "id": "inq_101",
+      "instituteId": "inst_chaitanya_chodavaram",
+      "instituteName": "Sri Chaitanya Junior College",
+      "partnerId": "prov_demo_partner",
+      "studentName": "K. Sai Tarun",
+      "parentName": "K. Satyanarayana",
+      "phone": "9848123456",
+      "desiredCourse": "Intermediate MPC (IIT-JEE)",
+      "currentClass": "10th Class Completed",
+      "village": "Vaddadi",
+      "message": "Looking for college bus facility and fee structure for Day Scholar.",
+      "status": "new",
+      "createdAt": "2026-11-10T05:51:55.391Z"
+    },
+    {
+      "id": "inq_102",
+      "instituteId": "inst_bhashyam_chodavaram",
+      "instituteName": "Bhashyam Blooms High School",
+      "partnerId": "prov_demo_partner",
+      "studentName": "P. Ananya",
+      "parentName": "P. Prasad",
+      "phone": "9010737882",
+      "desiredCourse": "6th Class Admission",
+      "currentClass": "5th Class",
+      "village": "Chodavaram Town",
+      "message": "Need info regarding admission test date and books syllabus.",
+      "status": "contacted",
+      "createdAt": "2026-11-09T07:51:55.391Z"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job_seed_1",
+      "title": "Kirana & Supermarket Sales Boy / Helper",
+      "teluguTitle": "కిరాణా షాపు సేల్స్‌బాయ్ / హెల్పర్ కావలెను",
+      "category": "cat_jobs",
+      "subCategory": "Shop & Retail Sales",
+      "employerName": "Sri Venkateswara Super Store",
+      "employerType": "shop",
+      "jobType": "Full-Time",
+      "salaryType": "monthly",
+      "salaryMin": 9000,
+      "salaryMax": 12000,
+      "salaryDisplay": "₹9,000 - ₹12,000 / month",
+      "location": "Station Road, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "qualification": "10th Pass or Fail (Basic reading required)",
+      "experience": "Freshers or Experienced",
+      "workTimings": "8:30 AM - 8:30 PM (Lunch break included)",
+      "openingsCount": 2,
+      "genderPreference": "Male",
+      "contactPhone": "9010737882",
+      "contactWhatsapp": "9010737882",
+      "description": "Urgent requirement for sales boy in grocery supermarket. Duties include arranging products, assisting customers and packing. Free tea and lunch provided.",
+      "postedBy": "customer",
+      "userId": "cust_seed_1",
+      "status": "active",
+      "viewsCount": 48,
+      "createdAt": "2026-11-09T21:10:24.109Z"
+    },
+    {
+      "id": "job_seed_2",
+      "title": "Car Driver (Commercial / Travel Agency)",
+      "teluguTitle": "ట్రావెల్స్‌కి అనుభవజ్ఞుడైన కార్ డ్రైవర్ కావలెను",
+      "category": "cat_jobs",
+      "subCategory": "Drivers & Delivery Staff",
+      "employerName": "Loki Cabs & Car Travels",
+      "employerType": "business",
+      "jobType": "Full-Time",
+      "salaryType": "monthly",
+      "salaryMin": 14000,
+      "salaryMax": 18000,
+      "salaryDisplay": "₹14,000 - ₹18,000 / month + Bata",
+      "location": "RTC Complex Road, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "qualification": "Valid 4-Wheeler Driving License (Badge preferred)",
+      "experience": "2+ Years driving experience",
+      "workTimings": "Flexible Shifts",
+      "openingsCount": 1,
+      "genderPreference": "Male",
+      "contactPhone": "9848012345",
+      "contactWhatsapp": "9848012345",
+      "description": "Looking for a reliable driver for local and outstation trips in Swift Dzire and Innova. Clean driving record and punctuality required. Daily batta provided on long trips.",
+      "postedBy": "customer",
+      "userId": "cust_seed_2",
+      "status": "active",
+      "viewsCount": 65,
+      "createdAt": "2026-11-09T09:10:24.109Z"
+    },
+    {
+      "id": "job_seed_3",
+      "title": "Computer DTP & Tally Operator",
+      "teluguTitle": "కంప్యూటర్ DTP & Tally అకౌంటెంట్ కావలెను",
+      "category": "cat_jobs",
+      "subCategory": "Office, DTP & Accounts",
+      "employerName": "Sree Sai Graphics & Accounting Services",
+      "employerType": "office",
+      "jobType": "Full-Time",
+      "salaryType": "monthly",
+      "salaryMin": 10000,
+      "salaryMax": 15000,
+      "salaryDisplay": "₹10,000 - ₹15,000 / month",
+      "location": "Opp. State Bank of India, Main Road, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "qualification": "Inter / Degree with MS Office & Telugu Typing knowledge",
+      "experience": "Freshers or 1 Year Experience",
+      "workTimings": "9:30 AM - 7:00 PM",
+      "openingsCount": 1,
+      "genderPreference": "Male / Female",
+      "contactPhone": "9440123456",
+      "contactWhatsapp": "9440123456",
+      "description": "Need computer operator for Telugu/English typing, wedding card designing and basic billing. Pleasant working environment.",
+      "postedBy": "customer",
+      "userId": "cust_seed_3",
+      "status": "active",
+      "viewsCount": 82,
+      "createdAt": "2026-11-08T09:10:24.109Z"
+    },
+    {
+      "id": "job_seed_4",
+      "title": "Bike Mechanic Assistant / Electrician Helper",
+      "teluguTitle": "టూ-వీలర్ మెకానిక్ హెల్పర్ / అసిస్టెంట్ కావలెను",
+      "category": "cat_jobs",
+      "subCategory": "Technicians & Workshop Helpers",
+      "employerName": "Auto Care Multi-brand Workshop",
+      "employerType": "workshop",
+      "jobType": "Full-Time",
+      "salaryType": "monthly",
+      "salaryMin": 8000,
+      "salaryMax": 11000,
+      "salaryDisplay": "₹8,000 - ₹11,000 / month",
+      "location": "Bypass Road, Chodavaram",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "qualification": "No formal qualification required (Willingness to learn)",
+      "experience": "Freshers welcome (Free training provided)",
+      "workTimings": "9:00 AM - 8:00 PM",
+      "openingsCount": 2,
+      "genderPreference": "Male",
+      "contactPhone": "9885544332",
+      "contactWhatsapp": "9885544332",
+      "description": "Great opportunity for young energetic boys who want to learn motorcycle repair, oil change, tyre service and electrical troubleshooting under master mechanics.",
+      "postedBy": "customer",
+      "userId": "cust_seed_4",
+      "status": "active",
+      "viewsCount": 39,
+      "createdAt": "2026-11-07T09:10:24.109Z"
+    },
+    {
+      "id": "job_seed_5",
+      "title": "Tiffin Center Master & Assistant Cook",
+      "teluguTitle": "టిఫిన్ సెంటర్ దోశ మాస్టర్ & హెల్పర్ కావలెను",
+      "category": "cat_jobs",
+      "subCategory": "Hotel, Tea & Restaurant Staff",
+      "employerName": "Sri Balaji Tiffin & Tea Point",
+      "employerType": "hotel",
+      "jobType": "Daily Wage",
+      "salaryType": "daily",
+      "salaryMin": 500,
+      "salaryMax": 700,
+      "salaryDisplay": "₹500 - ₹700 / day (Daily Payment)",
+      "location": "Gowripatnam Road, Vaddadi",
+      "mandal": "Chodavaram",
+      "district": "Anakapalli",
+      "qualification": "Experience in making Dosas, Idli and Chutneys",
+      "experience": "1+ Year experience in tiffin making",
+      "workTimings": "5:30 AM - 12:30 PM (Morning Half-Day)",
+      "openingsCount": 1,
+      "genderPreference": "Any",
+      "contactPhone": "9010737882",
+      "contactWhatsapp": "9010737882",
+      "description": "Morning tiffin master needed for fast-paced road-side tiffin center. Daily cash payment, morning food and tea provided.",
+      "postedBy": "customer",
+      "userId": "cust_seed_5",
+      "status": "active",
+      "viewsCount": 51,
+      "createdAt": "2026-11-06T09:10:24.109Z"
     }
   ]
 }
