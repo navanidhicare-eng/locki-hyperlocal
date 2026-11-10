@@ -359,6 +359,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     final childCount = childList.length;
 
     return InkWell(
+      hoverColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      splashColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
       onTap: () {
         setState(() {
           if (_selectedSubCategory != null && _selectedSubCategory!['id'] == sub['id']) {
@@ -368,18 +373,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
           }
         });
       },
-      borderRadius: BorderRadius.circular(16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Elevated Square Icon Box
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 56,
-            height: 56,
+          // 54x54 Elevated Rounded Icon Box matching Home Screen exactly
+          Container(
+            width: 54,
+            height: 54,
             decoration: BoxDecoration(
-              color: isSelected ? AppConstants.primary.withOpacity(0.12) : Colors.white,
+              color: isSelected ? AppConstants.primary.withOpacity(0.08) : Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isSelected ? AppConstants.primary : const Color(0xFFE2E8F0),
@@ -387,28 +390,32 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: isSelected ? AppConstants.primary.withOpacity(0.2) : Colors.black.withOpacity(0.04),
+                  color: isSelected ? AppConstants.primary.withOpacity(0.18) : Colors.black.withOpacity(0.04),
                   blurRadius: 6,
-                  offset: const Offset(0, 3),
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
+            padding: const EdgeInsets.all(7),
             alignment: Alignment.center,
             child: _getSubCategoryIcon(sub, isSelected),
           ),
           const SizedBox(height: 6),
 
           // Subcategory Title
-          Text(
-            subName,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              color: isSelected ? AppConstants.primary : AppConstants.secondary,
-              height: 1.15,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              subName,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: isSelected ? AppConstants.primary : AppConstants.secondary,
+                height: 1.15,
+              ),
             ),
           ),
 

@@ -564,6 +564,17 @@
             "6_months": 899,
             "1_year": 1499
           }
+        },
+        {
+          "id": "sub_0da89169",
+          "name": "Tv services",
+          "description": "",
+          "icon": "",
+          "iconUrl": "http://localhost:5000/uploads/subcategories/icons8-tv-off-94_1794324199657.png",
+          "hasChildCategories": true,
+          "basePrice": null,
+          "duration": null,
+          "childCategories": []
         }
       ]
     },
