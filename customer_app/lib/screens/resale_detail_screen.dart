@@ -200,7 +200,7 @@ class _ResaleDetailScreenState extends State<ResaleDetailScreen> {
                           border: Border.all(color: isNegotiable ? const Color(0xFFA7F3D0) : const Color(0xFFCBD5E1)),
                         ),
                         child: Text(
-                          isNegotiable ? '🤝 Price Negotiable (బేరం ఆడవచ్చు)' : '🔒 Fixed Price',
+                          isNegotiable ? '🤝 Price Negotiable' : '🔒 Fixed Price',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,

@@ -36,9 +36,9 @@ class _PostResaleScreenState extends State<PostResaleScreen> {
   ];
 
   final List<Map<String, String>> _conditions = [
-    {'value': 'Like New', 'label': 'Like New (కొత్తది వలే)'},
-    {'value': 'Good Condition', 'label': 'Good Condition (మంచి స్థితి)'},
-    {'value': 'Fair Condition', 'label': 'Fair Condition (వాడుకలో ఉన్నది)'},
+    {'value': 'Like New', 'label': 'Like New'},
+    {'value': 'Good Condition', 'label': 'Good Condition'},
+    {'value': 'Fair Condition', 'label': 'Fair Condition'},
   ];
 
   @override
@@ -136,7 +136,7 @@ class _PostResaleScreenState extends State<PostResaleScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text('Sell an Item / పాత వస్తువు అమ్మండి', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: const Text('Sell an Item', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         backgroundColor: Colors.white,
         foregroundColor: AppConstants.secondary,
         elevation: 0.5,

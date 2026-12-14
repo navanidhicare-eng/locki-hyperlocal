@@ -320,7 +320,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Direct Employer Contact (ఎలాంటి కమీషన్ లేదు)',
+                          'Direct Employer Contact (Zero Commission)',
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F766E)),
                         ),
                         const SizedBox(height: 2),

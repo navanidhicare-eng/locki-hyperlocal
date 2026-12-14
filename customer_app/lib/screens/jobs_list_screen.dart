@@ -22,7 +22,7 @@ class _JobsListScreenState extends State<JobsListScreen> {
   String _selectedSubCategory = 'All';
 
   final List<Map<String, String>> _subCategories = [
-    {'id': 'All', 'label': 'All (అన్నీ)', 'icon': '💼'},
+    {'id': 'All', 'label': 'All', 'icon': '💼'},
     {'id': 'Shop & Retail Sales', 'label': 'Shop & Retail', 'icon': '🏪'},
     {'id': 'Drivers & Delivery Staff', 'label': 'Drivers & Delivery', 'icon': '🚚'},
     {'id': 'Office, DTP & Accounts', 'label': 'Office & Computer', 'icon': '💻'},
@@ -111,7 +111,7 @@ class _JobsListScreenState extends State<JobsListScreen> {
                 const Icon(Icons.location_on, size: 12, color: Color(0xFF0D9488)),
                 const SizedBox(width: 4),
                 Text(
-                  '${ApiService.selectedLocationTitle} • స్థానిక ఉద్యోగాలు',
+                  '${ApiService.selectedLocationTitle} • Local Jobs',
                   style: const TextStyle(color: Color(0xFF64748B), fontSize: 11, fontWeight: FontWeight.w500),
                 ),
               ],
@@ -278,7 +278,7 @@ class _JobsListScreenState extends State<JobsListScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'ఈ విభాగంలో ప్రస్తుతం ఉద్యోగాలు లేవు. మీ షాపు లేదా వ్యాపారానికి పనివాళ్ళు కావాలంటే వెంటనే జాబ్ పోస్ట్ చేయండి.',
+              'No jobs found in this category. Post a job vacancy for free if you need staff for your shop or business.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
             ),

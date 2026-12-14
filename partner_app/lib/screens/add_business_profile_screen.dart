@@ -1,3 +1,5 @@
+import 'dart:convert';
+import '../utils/js_interop.dart' as js_helper;
 import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../core/anakapalli_locations.dart';
@@ -20,8 +22,13 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
   final TextEditingController _landmarkController = TextEditingController();
   final TextEditingController _customVillageController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _timingsController = TextEditingController(text: '9:00 AM - 9:00 PM');
 
-  String _selectedBusinessModel = 'retail'; // 'retail' | 'service' | 'rental'
+  // Up to 4 photos for the business/service
+  final List<String> _photos = ['', '', '', ''];
+  int _uploadingPhotoIndex = -1;
+
   bool _loadingInitialData = true;
   bool _submitting = false;
 
@@ -53,7 +60,34 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
     _landmarkController.dispose();
     _customVillageController.dispose();
     _phoneController.dispose();
+    _descriptionController.dispose();
+    _timingsController.dispose();
     super.dispose();
+  }
+
+  void _pickPhoto(int index) {
+    setState(() => _uploadingPhotoIndex = index);
+    try {
+      js_helper.pickAndCompressImage('gallery', (resultStr) {
+        try {
+          final res = jsonDecode(resultStr.toString());
+          if (res['success'] == true && res['dataUrl'] != null) {
+            if (mounted) {
+              setState(() {
+                _photos[index] = res['dataUrl'].toString();
+                _uploadingPhotoIndex = -1;
+              });
+            }
+          } else {
+            if (mounted) setState(() => _uploadingPhotoIndex = -1);
+          }
+        } catch (_) {
+          if (mounted) setState(() => _uploadingPhotoIndex = -1);
+        }
+      });
+    } catch (_) {
+      if (mounted) setState(() => _uploadingPhotoIndex = -1);
+    }
   }
 
   Future<void> _loadInitialData() async {
@@ -65,16 +99,6 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
       if (cats.isNotEmpty) {
         _categories = cats;
         _selectedCategory = Map<String, dynamic>.from(_categories.first);
-        final bType = _selectedCategory?['businessType']?.toString() ?? 'service';
-        final catId = _selectedCategory?['id']?.toString() ?? '';
-        final catName = _selectedCategory?['name']?.toString().toLowerCase() ?? '';
-        if (bType == 'rental' || catId == 'cat_ab5c5cd1' || catName.contains('rental') || catName.contains('lease')) {
-          _selectedBusinessModel = 'rental';
-        } else if (bType == 'shop' || catId == 'cat_shops' || catName.contains('shop') || catName.contains('kirana')) {
-          _selectedBusinessModel = 'retail';
-        } else {
-          _selectedBusinessModel = 'service';
-        }
         final subs = (_selectedCategory!['subCategories'] as List?)?.map((e) => Map<String, dynamic>.from(e)).toList() ?? [];
         if (subs.isNotEmpty) {
           _selectedSubCategory = subs.first;
@@ -142,16 +166,6 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
       final children = (_selectedSubCategory?['childCategories'] as List?)?.map((e) => Map<String, dynamic>.from(e)).toList() ?? [];
       _selectedChildCategory = children.isNotEmpty ? children.first : null;
 
-      final bType = _selectedCategory?['businessType']?.toString() ?? 'service';
-      final currentCatId = _selectedCategory?['id']?.toString() ?? '';
-      final catName = _selectedCategory?['name']?.toString().toLowerCase() ?? '';
-      if (bType == 'rental' || currentCatId == 'cat_ab5c5cd1' || catName.contains('rental') || catName.contains('lease')) {
-        _selectedBusinessModel = 'rental';
-      } else if (bType == 'shop' || currentCatId == 'cat_shops' || catName.contains('shop') || catName.contains('kirana')) {
-        _selectedBusinessModel = 'retail';
-      } else {
-        _selectedBusinessModel = 'service';
-      }
     });
   }
 
@@ -220,12 +234,14 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
         ? _selectedChildCategory!['id'].toString()
         : '';
 
-    final isRental = _selectedBusinessModel == 'rental' ||
-        catId == 'cat_ab5c5cd1' ||
+    final isRental = catId == 'cat_ab5c5cd1' ||
         catName.toLowerCase().contains('rental') ||
         catName.toLowerCase().contains('lease') ||
         subCatName.toLowerCase().contains('rental');
-    final bType = isRental ? 'rental' : (_selectedBusinessModel == 'retail' ? 'shop' : 'service');
+    final isShop = catId == 'cat_shops' ||
+        catName.toLowerCase().contains('shop') ||
+        catName.toLowerCase().contains('kirana');
+    final bType = isRental ? 'rental' : (isShop ? 'shop' : 'service');
 
     final payload = {
       'businessName': _nameController.text.trim(),
@@ -246,6 +262,12 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
       'address': fullAddress,
       'shopAddress': fullAddress,
       'phone': _phoneController.text.trim(),
+      'description': _descriptionController.text.trim(),
+      'about': _descriptionController.text.trim(),
+      'timings': _timingsController.text.trim(),
+      'shopTimings': _timingsController.text.trim(),
+      'images': _photos.where((p) => p.isNotEmpty).toList(),
+      'shopPhotoUrl': _photos.firstWhere((p) => p.isNotEmpty, orElse: () => ''),
     };
 
     final ok = await _api.requestNewBusiness(payload);
@@ -254,10 +276,10 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
       setState(() => _submitting = false);
       if (ok) {
         widget.onBusinessCreated?.call();
-        Navigator.pop(context);
+        Navigator.pop(context, true);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('🎉 Business profile submitted! Pending Admin Approval.'),
+            content: Text('🎉 Business profile submitted!'),
             backgroundColor: Color(0xFF059669),
             duration: Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
@@ -377,43 +399,30 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
                             TextFormField(
                               controller: _nameController,
                               decoration: _inputDeco(
-                                label: 'Business / Store / Workshop Name *',
-                                hint: 'e.g. Sri Lakshmi Tent House & Event Rentals',
+                                label: 'Business / Service / Organization Name *',
+                                hint: 'e.g. Sony TV Care / Sri Lakshmi Tent House',
                                 prefixIcon: Icons.store_rounded,
                               ),
-                              validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your business or store name' : null,
+                              validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your business or service name' : null,
                             ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'Select Business Model *',
-                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _descriptionController,
+                              maxLines: 3,
+                              decoration: _inputDeco(
+                                label: 'About / Description (సేవలు & వివరాలు)',
+                                hint: 'Explain services offered, experience, specialities...',
+                                prefixIcon: Icons.description_rounded,
+                              ),
                             ),
-                            const SizedBox(height: 8),
-
-                            // 3 Business Models in a responsive Row
-                            Row(
-                              children: [
-                                _buildModelCard(
-                                  title: '1. Retail & Shops',
-                                  value: 'retail',
-                                  icon: Icons.storefront_rounded,
-                                  desc: 'Stores, outlets & showrooms',
-                                ),
-                                const SizedBox(width: 8),
-                                _buildModelCard(
-                                  title: '2. Services',
-                                  value: 'service',
-                                  icon: Icons.home_repair_service_rounded,
-                                  desc: 'Technicians & repairs',
-                                ),
-                                const SizedBox(width: 8),
-                                _buildModelCard(
-                                  title: '3. Rentals & Leasing',
-                                  value: 'rental',
-                                  icon: Icons.car_rental_rounded,
-                                  desc: 'Vehicles, tents & tool rentals',
-                                ),
-                              ],
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _timingsController,
+                              decoration: _inputDeco(
+                                label: 'Working Hours / Timings *',
+                                hint: 'e.g. 9:00 AM - 9:00 PM',
+                                prefixIcon: Icons.access_time_rounded,
+                              ),
                             ),
                           ],
                         ),
@@ -503,14 +512,14 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Section 3: Location Details (Admin Location Hierarchy)
+                        // Section 3: Business Location (Admin Location Hierarchy)
                         _buildSectionCard(
-                          title: '3. Location & Coverage',
+                          title: '3. Business Location',
                           icon: Icons.location_on_rounded,
                           iconColor: const Color(0xFFEA580C),
                           children: [
                             const Text(
-                              'Service coverage based on Admin Location Management:',
+                              'Select your business or shop location:',
                               style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
                             ),
                             const SizedBox(height: 10),
@@ -591,6 +600,104 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
                                 prefixIcon: Icons.phone_rounded,
                               ),
                               validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter contact phone number' : null,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Section 5: Upload Photos (Up to 4 Photos)
+                        _buildSectionCard(
+                          title: '5. Upload Photos (Up to 4 Photos)',
+                          icon: Icons.add_photo_alternate_rounded,
+                          iconColor: const Color(0xFF7C3AED),
+                          children: [
+                            const Text(
+                              'Add shop, campus, workplace, or service photos to display on the Customer App:',
+                              style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                            ),
+                            const SizedBox(height: 14),
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 1.3,
+                              ),
+                              itemCount: 4,
+                              itemBuilder: (context, idx) {
+                                final photo = _photos[idx];
+                                final isUploading = _uploadingPhotoIndex == idx;
+
+                                if (photo.isNotEmpty) {
+                                  return Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: photo.startsWith('data:image')
+                                            ? Image.memory(
+                                                base64Decode(photo.contains(',') ? photo.split(',').last : photo),
+                                                fit: BoxFit.cover,
+                                              )
+                                            : Image.network(photo, fit: BoxFit.cover),
+                                      ),
+                                      Positioned(
+                                        top: 6,
+                                        right: 6,
+                                        child: InkWell(
+                                          onTap: () => setState(() => _photos[idx] = ''),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.black54,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(Icons.close_rounded, size: 16, color: Colors.white),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        bottom: 6,
+                                        left: 6,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black54,
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: Text('Photo ${idx + 1}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
+
+                                return InkWell(
+                                  onTap: isUploading ? null : () => _pickPhoto(idx),
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: const Color(0xFFCBD5E1), style: BorderStyle.solid),
+                                    ),
+                                    child: Center(
+                                      child: isUploading
+                                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: PartnerConstants.primary))
+                                          : Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                const Icon(Icons.add_a_photo_rounded, size: 26, color: Color(0xFF94A3B8)),
+                                                const SizedBox(height: 6),
+                                                Text('+ Photo ${idx + 1}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                                              ],
+                                            ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -684,69 +791,6 @@ class _AddBusinessProfileScreenState extends State<AddBusinessProfileScreen> {
           const SizedBox(height: 14),
           ...children,
         ],
-      ),
-    );
-  }
-
-  Widget _buildModelCard({
-    required String title,
-    required String value,
-    required IconData icon,
-    required String desc,
-  }) {
-    final selected = _selectedBusinessModel == value;
-
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _selectedBusinessModel = value),
-        borderRadius: BorderRadius.circular(12),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? PartnerConstants.primary.withOpacity(0.08) : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? PartnerConstants.primary : const Color(0xFFCBD5E1),
-              width: selected ? 1.8 : 1,
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 22,
-                color: selected ? PartnerConstants.primary : const Color(0xFF64748B),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.w600,
-                  color: selected ? PartnerConstants.primary : const Color(0xFF334155),
-                  height: 1.15,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                desc,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 9,
-                  color: selected ? PartnerConstants.primaryDark : const Color(0xFF94A3B8),
-                  height: 1.1,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

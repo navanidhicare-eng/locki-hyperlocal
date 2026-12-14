@@ -6,6 +6,7 @@ import '../services/api_service.dart';
 import 'coming_soon_screen.dart';
 import 'quick_request_screen.dart';
 import 'technician_detail_screen.dart';
+import 'universal_business_detail_screen.dart';
 import 'rental_marketplace_screen.dart';
 
 class CategoryDetailScreen extends StatefulWidget {
@@ -161,14 +162,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       );
     }
 
-    // Special redirect for Lease & Rental marketplace
-    final isLeaseRental = widget.category.id == 'cat_ab5c5cd1' ||
-        widget.category.name.toLowerCase().contains('lease') ||
-        widget.category.name.toLowerCase().contains('rent');
-    if (isLeaseRental) {
-      return const RentalMarketplaceScreen();
-    }
-
     // Only redirect to Coming Soon if BOTH providers and subcategories are empty
     if (_providers.isEmpty && widget.category.subCategories.isEmpty) {
       return ComingSoonScreen(category: widget.category);
@@ -178,12 +171,29 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         ? _providers
         : _providers.where((p) {
             final subId = p['subCategoryId']?.toString();
-            final subName = p['subCategoryName']?.toString().toLowerCase();
+            final subName = (p['subCategoryName']?.toString() ?? '').toLowerCase();
             final targetId = _selectedSubCategory!['id']?.toString();
-            final targetName = _selectedSubCategory!['name']?.toString().toLowerCase();
+            final targetName = (_selectedSubCategory!['name']?.toString() ?? '').toLowerCase();
 
-            if (subId != null && targetId != null && subId == targetId) return true;
-            if (subName != null && targetName != null && (subName.contains(targetName) || targetName.contains(subName))) return true;
+            if (subId != null && targetId != null && subId.isNotEmpty && targetId.isNotEmpty && subId == targetId) return true;
+            if (subName.isNotEmpty && targetName.isNotEmpty && (subName.contains(targetName) || targetName.contains(subName))) return true;
+
+            // Also check keywords
+            final catName = (p['categoryName']?.toString() ?? '').toLowerCase();
+            final shopName = (p['shopName']?.toString() ?? '').toLowerCase();
+            final name = (p['name']?.toString() ?? '').toLowerCase();
+            if (targetName.contains('tv') && (subName.contains('tv') || catName.contains('tv') || shopName.contains('tv') || name.contains('tv'))) return true;
+            if (targetName.contains('plumb') && (subName.contains('plumb') || catName.contains('plumb') || shopName.contains('plumb') || name.contains('plumb'))) return true;
+            if (targetName.contains('deliv') && (subName.contains('deliv') || catName.contains('deliv') || shopName.contains('deliv') || name.contains('deliv'))) return true;
+            if (targetName.contains('hospital') && (subName.contains('hospital') || catName.contains('hospital') || shopName.contains('hospital') || name.contains('hospital'))) return true;
+            if (targetName.contains('college') && (subName.contains('college') || catName.contains('college') || shopName.contains('college') || name.contains('college'))) return true;
+            if (targetName.contains('school') && (subName.contains('school') || catName.contains('school') || shopName.contains('school') || name.contains('school'))) return true;
+
+            final words = targetName.split(' ').where((w) => w.length > 3);
+            for (final w in words) {
+              if (subName.contains(w) || name.contains(w) || shopName.contains(w)) return true;
+            }
+
             return false;
           }).toList();
 
@@ -228,53 +238,97 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               const SizedBox(height: 20),
             ],
 
-            // 3. Child Services / Packages List if a Sub-Category is selected
-            if (_selectedSubCategory != null &&
-                _selectedSubCategory!['childCategories'] != null &&
-                (_selectedSubCategory!['childCategories'] as List).isNotEmpty) ...[
-              _buildChildServicesSection(),
-              const SizedBox(height: 20),
-            ],
-
-            // 4. Verified Specialists Section (Only shown when specialists are registered)
-            if (filteredProviders.isNotEmpty) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Verified Specialists (${filteredProviders.length})',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppConstants.secondary,
+            // 3. Verified Specialists Section (Directly shown below sub-categories)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Verified Specialists (${filteredProviders.length})',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppConstants.secondary,
+                      ),
+                    ),
+                    if (_selectedSubCategory != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppConstants.primary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _selectedSubCategory!['name'] ?? '',
+                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppConstants.primary),
                         ),
                       ),
-                      if (_selectedSubCategory != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppConstants.primary.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            _selectedSubCategory!['name'] ?? '',
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppConstants.primary),
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
+                ),
+                if (filteredProviders.isNotEmpty)
                   const Text(
                     'Tap to view/call',
                     style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            if (filteredProviders.isNotEmpty) ...[
               ...filteredProviders.map((p) => _buildCleanSpecialistCard(p)),
+            ] else ...[
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(Icons.engineering_rounded, size: 44, color: Color(0xFF94A3B8)),
+                    const SizedBox(height: 10),
+                    Text(
+                      _selectedSubCategory != null
+                          ? 'No specialists found for ${_selectedSubCategory!['name']}'
+                          : 'No verified specialists found in this category',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF334155)),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Click Post Request to broadcast your requirement to all nearby verified technicians',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    ),
+                    const SizedBox(height: 14),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => QuickRequestScreen(
+                              preselectedCategory: widget.category,
+                              preselectedSubCategory: _selectedSubCategory,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.flash_on_rounded, size: 16),
+                      label: const Text('Post Service Request', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppConstants.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
 
             const SizedBox(height: 30),
@@ -418,25 +472,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               ),
             ),
           ),
-
-          if (childCount > 0) ...[
-            const SizedBox(height: 3),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(
-                color: isSelected ? AppConstants.primary : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                '$childCount',
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : const Color(0xFF64748B),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -570,96 +605,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     return Icon(icon, color: color, size: 26);
   }
 
-  Widget _buildChildServicesSection() {
-    final sub = _selectedSubCategory!;
-    final childList = (sub['childCategories'] as List?) ?? [];
-    final subName = sub['name'] ?? 'Services';
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFDE68A)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.stars_rounded, color: Color(0xFFD97706), size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Packages & Options in $subName',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF92400E)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...childList.map((child) {
-            final cMap = child is Map<String, dynamic> ? child : <String, dynamic>{'name': child.toString()};
-            final title = cMap['name']?.toString() ?? 'Service Option';
-            final desc = cMap['description']?.toString() ?? '';
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFDE68A)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
-                        ),
-                        if (desc.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Text(desc, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => QuickRequestScreen(
-                            preselectedCategory: widget.category,
-                            preselectedSubCategory: _selectedSubCategory,
-                            preselectedChildTask: cMap,
-                          ),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppConstants.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      elevation: 0,
-                    ),
-                    child: const Text('Book Now', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
   Widget _buildQuickRequestBanner() {
     final title = _selectedSubCategory != null
         ? 'Need ${_selectedSubCategory!['name']}?'
@@ -730,12 +675,24 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     );
   }
 
+  Widget _fallbackAvatar(String name) {
+    return Center(
+      child: Text(
+        name.isNotEmpty ? name[0].toUpperCase() : 'S',
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22, color: AppConstants.primary),
+      ),
+    );
+  }
+
   Widget _buildCleanSpecialistCard(Map<String, dynamic> provider) {
     final name = provider['name']?.toString() ?? 'Specialist';
     final subName = provider['subCategoryName']?.toString() ?? provider['categoryName']?.toString() ?? widget.category.name;
     final shop = provider['shopName']?.toString();
     final isOnline = provider['isOnline'] == true;
     final rating = (provider['rating'] as num?)?.toDouble() ?? 4.9;
+    final rawImgs = provider['images'];
+    final List<String> images = (rawImgs is List) ? rawImgs.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList() : [];
+    final photo = images.isNotEmpty ? images.first : (provider['shopPhotoUrl'] ?? provider['avatarUrl'] ?? '').toString().trim();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -757,13 +714,12 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () {
-            // Open clean Full Details Page
+            // Open Universal Details Screen
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => TechnicianDetailScreen(
-                  provider: provider,
-                  category: widget.category,
+                builder: (_) => UniversalBusinessDetailScreen(
+                  business: provider,
                 ),
               ),
             );
@@ -773,30 +729,59 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 1. Avatar with Live Status Dot
+                // 1. Photo Thumbnail or Avatar with Live Status Dot
                 Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 27,
-                      backgroundColor: AppConstants.primary.withOpacity(0.12),
-                      child: Text(
-                        name.isNotEmpty ? name[0].toUpperCase() : 'S',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: AppConstants.primary),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        width: 58,
+                        height: 58,
+                        color: AppConstants.primary.withOpacity(0.08),
+                        child: (photo.isNotEmpty)
+                            ? (photo.startsWith('data:image')
+                                ? Image.memory(
+                                    base64Decode(photo.contains(',') ? photo.split(',').last : photo),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => _fallbackAvatar(name),
+                                  )
+                                : Image.network(
+                                    photo,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => _fallbackAvatar(name),
+                                  ))
+                            : _fallbackAvatar(name),
                       ),
                     ),
                     Positioned(
-                      bottom: 1,
-                      right: 1,
+                      bottom: 2,
+                      right: 2,
                       child: Container(
-                        width: 13,
-                        height: 13,
+                        width: 12,
+                        height: 12,
                         decoration: BoxDecoration(
                           color: isOnline ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2.2),
+                          border: Border.all(color: Colors.white, width: 2),
                         ),
                       ),
                     ),
+                    if (images.length > 1)
+                      Positioned(
+                        top: 2,
+                        left: 2,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.65),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            '${images.length}',
+                            style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
 
@@ -835,7 +820,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
-                      if (shop != null && shop.isNotEmpty)
+                      if (shop != null && shop.isNotEmpty && shop != name)
                         Text(
                           '🏪 $shop',
                           style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
@@ -851,9 +836,29 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                               style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
                             ),
                             const SizedBox(width: 4),
-                            const Text('• Verified Specialist', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                            const Text('• Verified Profile', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                           ],
                         ),
+                      Builder(
+                        builder: (_) {
+                          final v = (provider['village'] ?? '').toString();
+                          final t = (provider['timings'] ?? provider['shopTimings'] ?? '').toString();
+                          final loc = v.isNotEmpty ? v : (provider['shopAddress'] ?? '').toString();
+                          if (loc.isEmpty && t.isEmpty) return const SizedBox.shrink();
+                          final parts = <String>[];
+                          if (loc.isNotEmpty) parts.add('📍 $loc');
+                          if (t.isNotEmpty) parts.add('🕒 $t');
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(
+                              parts.join(' • '),
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),

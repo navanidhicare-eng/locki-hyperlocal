@@ -912,7 +912,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Select Delivery Location', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppConstants.secondary)),
-                        Text('సర్వీస్ లేదా డెలివరీ ప్రాంతాన్ని ఎంచుకోండి', style: TextStyle(fontSize: 11, color: AppConstants.textMuted)),
+                        Text('Select your service or delivery area', style: TextStyle(fontSize: 11, color: AppConstants.textMuted)),
                       ],
                     ),
                   ),
@@ -1847,30 +1847,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   cat.name.toLowerCase().contains('shop') ||
                                   cat.name.toLowerCase().contains('kirana');
 
-                              if (isJobs) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const JobsListScreen()),
-                                );
-                              } else if (isEducation) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const InstitutesListScreen()),
-                                );
-                              } else if (isBuySell) {
+                              if (isBuySell) {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(builder: (_) => const BuySellScreen()),
-                                );
-                              } else if (isLeaseRental) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const RentalMarketplaceScreen()),
-                                );
-                              } else if (isShop) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => ShopMarketplaceScreen(category: cat)),
                                 );
                               } else {
                                 Navigator.push(

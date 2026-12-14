@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
@@ -234,7 +235,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                                       ],
                                     ),
                                     content: const Text(
-                                      'మీ అడ్మిషన్ విచారణ విజయవంతంగా కళాశాల/పాఠశాలకు పంపబడింది. సంబంధిత అధికారులు త్వరలోనే మిమ్మల్ని సంప్రదిస్తారు.',
+                                      'Your admission inquiry has been sent successfully. The institution will contact you shortly.',
                                       style: TextStyle(fontSize: 13, height: 1.4),
                                     ),
                                     actions: [
@@ -347,14 +348,27 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                   PageView.builder(
                     itemCount: images.length,
                     onPageChanged: (i) => setState(() => _currentImageIndex = i),
-                    itemBuilder: (_, index) => Image.network(
-                      images[index],
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: const Color(0xFF334155),
-                        child: const Center(child: Icon(Icons.school, size: 60, color: Colors.white54)),
-                      ),
-                    ),
+                    itemBuilder: (_, index) {
+                      final img = images[index].toString();
+                      if (img.startsWith('data:image')) {
+                        return Image.memory(
+                          base64Decode(img.contains(',') ? img.split(',').last : img),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: const Color(0xFF334155),
+                            child: const Center(child: Icon(Icons.school, size: 60, color: Colors.white54)),
+                          ),
+                        );
+                      }
+                      return Image.network(
+                        img,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: const Color(0xFF334155),
+                          child: const Center(child: Icon(Icons.school, size: 60, color: Colors.white54)),
+                        ),
+                      );
+                    },
                   ),
                   // Dark gradient overlay
                   Container(
@@ -407,13 +421,6 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                               name,
                               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                             ),
-                            if (teluguName.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                teluguName,
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
-                              ),
-                            ],
                           ],
                         ),
                       ),

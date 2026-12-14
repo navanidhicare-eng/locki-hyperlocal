@@ -202,7 +202,7 @@ class _BuySellScreenState extends State<BuySellScreen> {
         backgroundColor: const Color(0xFF059669),
         icon: const Icon(Icons.add_a_photo_outlined, color: Colors.white, size: 20),
         label: const Text(
-          'Sell an Item / అమ్మండి',
+          'Sell an Item',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
         ),
       ),

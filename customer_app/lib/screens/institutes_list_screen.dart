@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
@@ -21,9 +22,9 @@ class _InstitutesListScreenState extends State<InstitutesListScreen> {
   String _selectedSubCategory = 'All';
 
   final List<Map<String, String>> _subCategories = [
-    {'id': 'All', 'label': 'All (అన్నీ)', 'icon': '🏫'},
-    {'id': 'Junior & Degree Colleges', 'label': 'Colleges (కాలేజీలు)', 'icon': '🎓'},
-    {'id': 'Schools (State & CBSE)', 'label': 'Schools (పాఠశాలలు)', 'icon': '🎒'},
+    {'id': 'All', 'label': 'All', 'icon': '🏫'},
+    {'id': 'Junior & Degree Colleges', 'label': 'Colleges', 'icon': '🎓'},
+    {'id': 'Schools (State & CBSE)', 'label': 'Schools', 'icon': '🎒'},
     {'id': 'Technical & Professional', 'label': 'Polytechnic & ITI', 'icon': '⚙️'},
     {'id': 'Coaching & Computer Institutes', 'label': 'Tuitions & Coaching', 'icon': '📚'},
   ];
@@ -251,7 +252,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'ఈ కేటగిరీలో ప్రస్తుతం విద్యా సంస్థలు లేవు. వేరే ఫిల్టర్ సెలెక్ట్ చేసి చూడండి.',
+              'No educational institutions found in this category. Try selecting another filter.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
             ),
@@ -326,19 +327,33 @@ class _InstitutesListScreenState extends State<InstitutesListScreen> {
               children: [
                 ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-                  child: Image.network(
-                    imgUrl,
-                    height: 150,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      height: 150,
-                      color: const Color(0xFFE2E8F0),
-                      child: const Center(
-                        child: Icon(Icons.school, size: 48, color: Color(0xFF94A3B8)),
-                      ),
-                    ),
-                  ),
+                  child: imgUrl.startsWith('data:image')
+                      ? Image.memory(
+                          base64Decode(imgUrl.contains(',') ? imgUrl.split(',').last : imgUrl),
+                          height: 150,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            height: 150,
+                            color: const Color(0xFFE2E8F0),
+                            child: const Center(
+                              child: Icon(Icons.school, size: 48, color: Color(0xFF94A3B8)),
+                            ),
+                          ),
+                        )
+                      : Image.network(
+                          imgUrl,
+                          height: 150,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            height: 150,
+                            color: const Color(0xFFE2E8F0),
+                            child: const Center(
+                              child: Icon(Icons.school, size: 48, color: Color(0xFF94A3B8)),
+                            ),
+                          ),
+                        ),
                 ),
                 // Badge overlay
                 Positioned(
@@ -396,7 +411,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title & Telugu Name
+                  // Title
                   Text(
                     name,
                     style: const TextStyle(
@@ -405,13 +420,6 @@ class _InstitutesListScreenState extends State<InstitutesListScreen> {
                       color: Color(0xFF0F172A),
                     ),
                   ),
-                  if (teluguName.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      teluguName,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
-                    ),
-                  ],
                   const SizedBox(height: 6),
 
                   // Affiliation / Board

@@ -618,3 +618,184 @@ exports.getAllInquiries = (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to retrieve all inquiries' });
   }
 };
+
+// 10. Upsert institute by business profile
+exports.upsertInstituteByBusiness = (req, res) => {
+  try {
+    ensureInstituteCollection();
+    const {
+      businessId,
+      partnerId,
+      name,
+      subCategory,
+      affiliation,
+      medium,
+      address,
+      mandal,
+      district,
+      contactPhone,
+      whatsappPhone,
+      email,
+      about,
+      courses,
+      facilities,
+      busRoutes,
+      images
+    } = req.body;
+
+    if (!businessId && !partnerId) {
+      return res.status(400).json({ success: false, message: 'businessId or partnerId required' });
+    }
+
+    let existingIdx = (db.data.institutes || []).findIndex(i =>
+      (businessId && (i.businessId === businessId || i.id === businessId || i.id === `inst_${businessId}`)) ||
+      (partnerId && i.partnerId === partnerId && (!i.businessId || i.businessId === businessId)) ||
+      (name && i.name.toLowerCase() === name.toLowerCase())
+    );
+
+    if (existingIdx !== -1) {
+      // Update existing institute
+      const current = db.data.institutes[existingIdx];
+      db.data.institutes[existingIdx] = {
+        ...current,
+        businessId: businessId || current.businessId,
+        partnerId: partnerId || current.partnerId,
+        name: name || current.name,
+        subCategory: subCategory || current.subCategory || 'Junior & Degree Colleges',
+        affiliation: affiliation !== undefined ? affiliation : (current.affiliation || 'Board of Intermediate Education / University'),
+        medium: medium !== undefined ? medium : (current.medium || 'English Medium'),
+        address: address !== undefined ? address : (current.address || 'Chodavaram, Anakapalli'),
+        mandal: mandal || current.mandal || 'Chodavaram',
+        district: district || current.district || 'Anakapalli',
+        contactPhone: contactPhone || current.contactPhone || '9010737882',
+        whatsappPhone: whatsappPhone || current.whatsappPhone || contactPhone || '9010737882',
+        email: email !== undefined ? email : current.email,
+        about: about !== undefined ? about : current.about,
+        courses: Array.isArray(courses) ? courses : current.courses,
+        facilities: Array.isArray(facilities) ? facilities : current.facilities,
+        busRoutes: Array.isArray(busRoutes) ? busRoutes : current.busRoutes,
+        images: Array.isArray(images) && images.length > 0 ? images : current.images,
+        updatedAt: new Date().toISOString()
+      };
+
+      // Also ensure business status in provider is approved
+      (db.data.providers || []).forEach(p => {
+        if (Array.isArray(p.businesses)) {
+          p.businesses.forEach(b => {
+            if (b.id === businessId) {
+              b.status = 'approved';
+              if (name) b.name = name;
+              if (name) b.businessName = name;
+              if (images && images.length > 0) b.shopPhotoUrl = images[0];
+            }
+          });
+        }
+      });
+
+      db.save();
+      return res.json({ success: true, message: 'Institute updated successfully', data: db.data.institutes[existingIdx] });
+    }
+
+    // Create brand new institute
+    const newInst = {
+      id: `inst_${businessId || Date.now()}`,
+      businessId: businessId || '',
+      partnerId: partnerId || '',
+      name: name || 'New Institute',
+      category: 'cat_education',
+      subCategory: subCategory || 'Junior & Degree Colleges',
+      type: 'college',
+      badge: 'TOP ACCREDITED',
+      affiliation: affiliation || 'Board of Intermediate Education, AP',
+      medium: medium || 'English Medium',
+      establishedYear: new Date().getFullYear().toString(),
+      address: address || 'Chodavaram, Anakapalli',
+      mandal: mandal || 'Chodavaram',
+      district: district || 'Anakapalli',
+      location: { latitude: 17.8286, longitude: 82.9377 },
+      contactPhone: contactPhone || '9010737882',
+      whatsappPhone: whatsappPhone || contactPhone || '9010737882',
+      email: email || '',
+      rating: 4.9,
+      reviewCount: 30,
+      verified: true,
+      images: Array.isArray(images) && images.length > 0 ? images : [
+        'https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80'
+      ],
+      about: about || 'Premier educational institution providing standard quality education, experienced faculty, and complete student care.',
+      courses: Array.isArray(courses) && courses.length > 0 ? courses : [
+        'Intermediate MPC (IIT-JEE & EAMCET)',
+        'Intermediate BiPC (NEET Orientation)',
+        'Degree B.Sc & B.Com'
+      ],
+      facilities: Array.isArray(facilities) && facilities.length > 0 ? facilities : [
+        '🚌 College Bus Transport to all Mandals',
+        '🏢 AC Digital Classrooms',
+        '🔬 Physics, Chemistry & Biology Labs',
+        '📚 Extensive Library & Study Hall'
+      ],
+      busRoutes: Array.isArray(busRoutes) && busRoutes.length > 0 ? busRoutes : [
+        'Chodavaram Town & Station Road',
+        'Vaddadi, Gowripatnam',
+        'Govada, Sugar Factory'
+      ],
+      createdAt: new Date().toISOString()
+    };
+
+    db.data.institutes.unshift(newInst);
+
+    // Auto-approve this business in provider's profile
+    (db.data.providers || []).forEach(p => {
+      if (Array.isArray(p.businesses)) {
+        p.businesses.forEach(b => {
+          if (b.id === businessId) {
+            b.status = 'approved';
+            if (name) b.name = name;
+            if (name) b.businessName = name;
+            if (images && images.length > 0) b.shopPhotoUrl = images[0];
+          }
+        });
+      }
+    });
+
+    db.save();
+    return res.status(201).json({ success: true, message: 'Institute registered and published to Customer App', data: newInst });
+  } catch (err) {
+    console.error('[upsertInstituteByBusiness Error]', err);
+    res.status(500).json({ success: false, message: 'Failed to save institute' });
+  }
+};
+
+// 11. Get institute for active business
+exports.getInstituteByBusiness = (req, res) => {
+  try {
+    ensureInstituteCollection();
+    const { businessId } = req.params;
+    let inst = (db.data.institutes || []).find(i =>
+      i.businessId === businessId ||
+      i.id === businessId ||
+      i.id === `inst_${businessId}` ||
+      (i.partnerId && i.partnerId === businessId)
+    );
+
+    if (!inst) {
+      // Check if business has a matching name in providers
+      let bizName = '';
+      (db.data.providers || []).forEach(p => {
+        if (Array.isArray(p.businesses)) {
+          p.businesses.forEach(b => {
+            if (b.id === businessId) bizName = (b.businessName || b.name || '').toLowerCase();
+          });
+        }
+      });
+      if (bizName) {
+        inst = (db.data.institutes || []).find(i => (i.name || '').toLowerCase().includes(bizName) || bizName.includes((i.name || '').toLowerCase()));
+      }
+    }
+
+    res.json({ success: true, data: inst || null });
+  } catch (err) {
+    console.error('[getInstituteByBusiness Error]', err);
+    res.status(500).json({ success: false, message: 'Failed to retrieve institute' });
+  }
+};

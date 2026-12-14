@@ -11,7 +11,8 @@ router.get('/my-orders', verifyToken, requireRole('provider'), providerControlle
 router.get('/profile', verifyToken, requireRole('provider'), providerController.getProfile);
 router.put('/profile', verifyToken, requireRole('provider'), providerController.updateProfile);
 
-// Multi-Business Switching routes
+// Multi-Business Switching & Loki Pro Verification routes
+router.post('/pro/verify', providerController.verifyProMembership);
 router.get('/businesses', verifyToken, requireRole('provider'), providerController.getBusinesses);
 router.post('/businesses/request', verifyToken, requireRole('provider'), providerController.requestNewBusiness);
 router.post('/businesses/switch', verifyToken, requireRole('provider'), providerController.switchActiveBusiness);

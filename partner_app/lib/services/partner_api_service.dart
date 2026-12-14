@@ -308,11 +308,13 @@ class PartnerApiService {
         'providerId': pId,
         ...bizData,
       };
+      print('DEBUG requestNewBusiness sending payload to /providers/businesses/public/request: ${jsonEncode(payload)}');
       final res = await http.post(
         Uri.parse('${PartnerConstants.baseUrl}/providers/businesses/public/request'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(payload),
       );
+      print('DEBUG requestNewBusiness response: code=${res.statusCode}, body=${res.body}');
       if (res.statusCode == 200 || res.statusCode == 201) {
         final data = jsonDecode(res.body);
         return data['success'] == true;
@@ -627,5 +629,43 @@ class PartnerApiService {
       print('Update institute profile error: $e');
       return false;
     }
+  }
+
+  // 5. Upsert institute profile for active business
+  Future<Map<String, dynamic>?> upsertInstituteByBusiness(Map<String, dynamic> data) async {
+    try {
+      final res = await http.post(
+        Uri.parse('${PartnerConstants.baseUrl}/institutes/upsert-by-business'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(data),
+      );
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        final body = jsonDecode(res.body);
+        if (body['success'] == true && body['data'] is Map) {
+          return Map<String, dynamic>.from(body['data']);
+        }
+      }
+    } catch (e) {
+      print('Upsert institute by business error: $e');
+    }
+    return null;
+  }
+
+  // 6. Fetch institute associated with business profile
+  Future<Map<String, dynamic>?> fetchInstituteByBusiness(String businessId) async {
+    try {
+      final res = await http.get(
+        Uri.parse('${PartnerConstants.baseUrl}/institutes/by-business/$businessId'),
+      );
+      if (res.statusCode == 200) {
+        final body = jsonDecode(res.body);
+        if (body['success'] == true && body['data'] is Map) {
+          return Map<String, dynamic>.from(body['data']);
+        }
+      }
+    } catch (e) {
+      print('Fetch institute by business error: $e');
+    }
+    return null;
   }
 }

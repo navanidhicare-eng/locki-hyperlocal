@@ -152,7 +152,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
             ],
           ),
           content: const Text(
-            'మీ ఉద్యోగ ప్రకటన విజయవంతంగా పోస్ట్ చేయబడింది! స్థానిక అభ్యర్థులు నేరుగా మీ మొబైల్‌కు కాల్ లేదా వాట్సాప్ చేయగలరు.',
+            'Your job vacancy has been posted successfully! Local applicants can now call or WhatsApp you directly.',
             style: TextStyle(fontSize: 13, height: 1.4),
           ),
           actions: [
@@ -210,7 +210,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'Post a Job Vacancy (పనివాళ్ళు కావలెను)',
+          'Post a Job Vacancy',
           style: TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
@@ -235,7 +235,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'మీ షాపు, దుకాణం లేదా వ్యాపారానికి పనివాళ్ళు కావాలంటే ఇక్కడ ఫ్రీగా పోస్ట్ చేయండి. స్థానిక యువత నేరుగా కాల్ చేస్తారు.',
+                        'Post job vacancies for your shop or business for free. Local applicants can call you directly.',
                         style: TextStyle(fontSize: 11.5, color: Color(0xFF0F766E), height: 1.3),
                       ),
                     ),
@@ -245,7 +245,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
               const SizedBox(height: 18),
 
               // 1. Job Role Category
-              _buildSectionTitle('1. Job Category / విభాగం *'),
+              _buildSectionTitle('1. Job Category *'),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
@@ -272,16 +272,11 @@ class _PostJobScreenState extends State<PostJobScreen> {
               const SizedBox(height: 16),
 
               // 2. Job Title
-              _buildSectionTitle('2. Job Title / ఉద్యోగ పేరు *'),
+              _buildSectionTitle('2. Job Title *'),
               TextFormField(
                 controller: _titleController,
                 decoration: _inputDeco('e.g. Kirana Shop Helper / Delivery Boy Wanted'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter job title' : null,
-              ),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _teluguTitleController,
-                decoration: _inputDeco('e.g. కిరాణా షాపు సేల్స్‌బాయ్ కావలెను (తెలుగులో)'),
               ),
               const SizedBox(height: 16),
 
@@ -355,7 +350,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
               const SizedBox(height: 16),
 
               // 5. Salary Details
-              _buildSectionTitle('5. Salary / Wage Details (జీతం) *'),
+              _buildSectionTitle('5. Salary / Wage Details *'),
               Row(
                 children: [
                   Expanded(
@@ -385,7 +380,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                     activeColor: const Color(0xFF0D9488),
                     onChanged: (v) => setState(() => _selectedSalaryType = v!),
                   ),
-                  const Text('Monthly (నెలకి)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text('Monthly', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(width: 16),
                   Radio<String>(
                     value: 'daily',
@@ -393,7 +388,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                     activeColor: const Color(0xFF0D9488),
                     onChanged: (v) => setState(() => _selectedSalaryType = v!),
                   ),
-                  const Text('Daily Wage (రోజుకి)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text('Daily Wage', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -498,7 +493,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
                       : const Text(
-                          'Publish Job Vacancy (ప్రకటన వేయండి)',
+                          'Publish Job Vacancy',
                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                 ),

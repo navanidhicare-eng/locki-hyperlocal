@@ -86,6 +86,17 @@ const LocationSchema = new mongoose.Schema({
   mandals: Array
 }, { strict: false, timestamps: true });
 
+const ReferralProfileSchema = new mongoose.Schema({
+  permanentId: { type: String, required: true, unique: true },
+  referralCode: { type: String, required: true, unique: true },
+  fullName: String,
+  phone: String,
+  normalizedPhone: String,
+  email: String,
+  status: String,
+  activatedAt: Date
+}, { strict: false, timestamps: true, collection: 'referral_profiles' });
+
 const CategoryModel = mongoose.models.Category || mongoose.model('Category', CategorySchema);
 const ServiceModel = mongoose.models.Service || mongoose.model('Service', ServiceSchema);
 const ProviderModel = mongoose.models.Provider || mongoose.model('Provider', ProviderSchema);
@@ -93,6 +104,8 @@ const UserModel = mongoose.models.User || mongoose.model('User', UserSchema);
 const OrderModel = mongoose.models.Order || mongoose.model('Order', OrderSchema);
 const PromotionModel = mongoose.models.Promotion || mongoose.model('Promotion', PromotionSchema);
 const LocationModel = mongoose.models.Location || mongoose.model('Location', LocationSchema);
+const ReferralProfileModel =
+  mongoose.models.ReferralProfile || mongoose.model('ReferralProfile', ReferralProfileSchema);
 
 async function syncJsonToMongo(jsonData) {
   try {
@@ -173,6 +186,7 @@ module.exports = {
   OrderModel,
   PromotionModel,
   LocationModel,
+  ReferralProfileModel,
   syncJsonToMongo,
   saveDocumentToMongo
 };

@@ -7,6 +7,10 @@ router.get('/inquiries/all', instituteController.getAllInquiries);
 router.get('/inquiries/partner/:partnerId', instituteController.getInquiriesByPartner);
 router.put('/inquiries/:inquiryId/status', instituteController.updateInquiryStatus);
 
+// Business-Institute Integration
+router.post('/upsert-by-business', instituteController.upsertInstituteByBusiness);
+router.get('/by-business/:businessId', instituteController.getInstituteByBusiness);
+
 // Institutes CRUD
 router.get('/', instituteController.getInstitutes);
 router.get('/:id', instituteController.getInstituteById);
