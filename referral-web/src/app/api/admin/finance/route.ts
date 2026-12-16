@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
 
     const [
       usedCodesAgg,
+      allTimeBootstrapUsedAgg,
       allCodesAgg,
       txByTypeAgg,
       instantByLevelAgg,
@@ -56,6 +57,18 @@ export async function GET(req: NextRequest) {
         {
           $group: {
             _id: '$isBootstrap',
+            count: { $sum: 1 },
+            amount: { $sum: '$amount' },
+          },
+        },
+      ]),
+
+      // 1b. All-time issued bootstrap codes (UNUSED + USED — Cash/UPI collected when issued)
+      ActivationCodeModel.aggregate([
+        { $match: { isBootstrap: true, status: { $in: ['UNUSED', 'USED'] } } },
+        {
+          $group: {
+            _id: null,
             count: { $sum: 1 },
             amount: { $sum: '$amount' },
           },
@@ -220,10 +233,16 @@ export async function GET(req: NextRequest) {
 
     const instantCommissions = getTx('INSTANT_REF', 'CREDIT');
     const monthlyBonusesPaid = getTx('MONTHLY_BONUS', 'CREDIT');
+    const codeSaleCredits = getTx('CODE_SALE', 'CREDIT');
+    const commissionOutDebits = getTx('COMMISSION_OUT', 'DEBIT');
+    const bonusOutDebits = getTx('BONUS_OUT', 'DEBIT');
     const codeGenDebits = getTx('CODE_GEN', 'DEBIT');
     const adminBootstrapCredits = getTx('ADMIN_BOOTSTRAP', 'CREDIT');
     const transferOut = getTx('TRANSFER_OUT', 'DEBIT');
     const transferIn = getTx('TRANSFER_IN', 'CREDIT');
+
+    const allTimeBootstrapCashIn = allTimeBootstrapUsedAgg[0]?.amount || 0;
+    const allTimeBootstrapCashCount = allTimeBootstrapUsedAgg[0]?.count || 0;
 
     const totalCommissionsPaid = instantCommissions.amount + monthlyBonusesPaid.amount;
     const netOperatingProfit = grossActivationRevenue - totalCommissionsPaid;
@@ -265,7 +284,7 @@ export async function GET(req: NextRequest) {
     let totalAccounts = 0;
     for (const row of walletLiabilityAgg) {
       totalAccounts += row.count;
-      if (row._id === 'SUPER_ADMIN') {
+      if (row._id === 'super_admin' || row._id === 'SUPER_ADMIN') {
         adminWalletBalance += row.totalBalance;
       } else {
         partnerWalletLiability += row.totalBalance;
@@ -335,6 +354,15 @@ export async function GET(req: NextRequest) {
       profit: {
         netOperatingProfit,
         grossMarginPercent,
+        codeSaleCreditsCount: codeSaleCredits.count,
+        codeSaleCreditsAmount: codeSaleCredits.amount,
+        commissionOutDebitsCount: commissionOutDebits.count,
+        commissionOutDebitsAmount: commissionOutDebits.amount,
+        bonusOutDebitsCount: bonusOutDebits.count,
+        bonusOutDebitsAmount: bonusOutDebits.amount,
+        allTimeBootstrapCashCount,
+        allTimeBootstrapCashIn,
+        netBankCash: allTimeBootstrapCashIn - withdrawalsAllTime.approvedAmount,
         adminBootstrapCreditsCount: adminBootstrapCredits.count,
         adminBootstrapCreditsAmount: adminBootstrapCredits.amount,
         codeGenDebitsCount: codeGenDebits.count,

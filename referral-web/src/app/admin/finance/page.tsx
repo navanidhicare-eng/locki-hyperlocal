@@ -43,6 +43,15 @@ interface FinancePayload {
   profit: {
     netOperatingProfit: number;
     grossMarginPercent: number;
+    codeSaleCreditsCount: number;
+    codeSaleCreditsAmount: number;
+    commissionOutDebitsCount: number;
+    commissionOutDebitsAmount: number;
+    bonusOutDebitsCount: number;
+    bonusOutDebitsAmount: number;
+    allTimeBootstrapCashCount: number;
+    allTimeBootstrapCashIn: number;
+    netBankCash: number;
     adminBootstrapCreditsCount: number;
     adminBootstrapCreditsAmount: number;
     codeGenDebitsCount: number;
@@ -207,71 +216,61 @@ export default function AdminFinancePage() {
             </span>
           </div>
 
-          {/* 4 Core KPI Cards */}
-          <div className="grid grid-4" style={{ gap: 'var(--sp-200)' }}>
+          {/* 3 Simple Top KPI Cards: Total Bank Cash − Partner Wallets = Net Profit */}
+          <div className="grid grid-3" style={{ gap: 'var(--sp-200)' }}>
             <div className="card grid" style={{ gap: 'var(--sp-75)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CurrencyInr size={18} weight="duotone" color="#34d399" aria-hidden="true" />
+                <Bank size={18} weight="duotone" color="#00e5ff" aria-hidden="true" />
                 <span className="caption-2" style={{ color: 'var(--text-secondary)' }}>
-                  Activated Revenue (Used Codes)
+                  Total Bank Cash
                 </span>
               </div>
-              <div className="heading-4 mono" style={{ color: 'var(--success)' }}>
-                {inr(finance.revenue.grossActivationRevenue)}
+              <div className="heading-4 mono" style={{ color: 'var(--accent)' }}>
+                {inr(finance.profit.netBankCash)}
               </div>
               <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                {finance.revenue.totalActivatedCount} activations × ₹1,000
+                Cash In {inr(finance.profit.allTimeBootstrapCashIn)} − Paid Out{' '}
+                {inr(finance.liabilities.approvedWithdrawalsAllTimeAmount)}
               </div>
             </div>
 
             <div className="card grid" style={{ gap: 'var(--sp-75)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Trophy size={18} weight="duotone" color="#fbbf24" aria-hidden="true" />
+                <Trophy size={18} weight="duotone" color="#ffb800" aria-hidden="true" />
                 <span className="caption-2" style={{ color: 'var(--text-secondary)' }}>
-                  Commissions Paid (L1–L5 + Monthly)
+                  Partner Wallets Cash
                 </span>
               </div>
               <div className="heading-4 mono" style={{ color: 'var(--warning)' }}>
-                {inr(finance.expenses.totalCommissionsPaid)}
+                {inr(finance.liabilities.totalImmediateObligations)}
               </div>
               <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                Avg instant payout: {inr(finance.expenses.avgCommissionPerActivation)} / activation
+                Wallets {inr(finance.liabilities.partnerWalletLiability)} + Pending{' '}
+                {inr(finance.liabilities.pendingWithdrawalsAmount)}
               </div>
             </div>
 
             <div className="card grid" style={{ gap: 'var(--sp-75)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ChartLineUp size={18} weight="duotone" color="#d95d32" aria-hidden="true" />
+                <ChartLineUp size={18} weight="duotone" color="#00ff9d" aria-hidden="true" />
                 <span className="caption-2" style={{ color: 'var(--text-secondary)' }}>
-                  Net Operating Surplus
+                  Net Profit (Bank − Partner Wallets)
                 </span>
               </div>
               <div
                 className="heading-4 mono"
                 style={{
                   color:
-                    finance.profit.netOperatingProfit >= 0 ? 'var(--text-primary)' : 'var(--danger)',
+                    finance.profit.netBankCash - finance.liabilities.totalImmediateObligations >= 0
+                      ? 'var(--success)'
+                      : 'var(--danger)',
                 }}
               >
-                {inr(finance.profit.netOperatingProfit)}
+                {inr(finance.profit.netBankCash - finance.liabilities.totalImmediateObligations)}
               </div>
               <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                Operating margin: {finance.profit.grossMarginPercent}%
-              </div>
-            </div>
-
-            <div className="card grid" style={{ gap: 'var(--sp-75)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Bank size={18} weight="duotone" color="#60a5fa" aria-hidden="true" />
-                <span className="caption-2" style={{ color: 'var(--text-secondary)' }}>
-                  Wallet + Pending Payout Liability
-                </span>
-              </div>
-              <div className="heading-4 mono">
+                {inr(finance.profit.netBankCash)} −{' '}
                 {inr(finance.liabilities.totalImmediateObligations)}
-              </div>
-              <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                All-time obligation owed to partners
               </div>
             </div>
           </div>
@@ -281,7 +280,7 @@ export default function AdminFinancePage() {
             {/* Statement of Revenue & Operating Profit */}
             <section className="card grid" style={{ gap: 'var(--sp-200)', alignContent: 'start' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Scales size={20} weight="duotone" color="#d95d32" aria-hidden="true" />
+                <Scales size={20} weight="duotone" color="#00e5ff" aria-hidden="true" />
                 <h2 className="heading-6">Clear-Cut Revenue &amp; Profit Statement</h2>
               </div>
 
@@ -384,6 +383,35 @@ export default function AdminFinancePage() {
                 </table>
               </div>
 
+              {/* Company Treasury & Real Bank Cash Flow */}
+              <div className="card-inner grid" style={{ gap: 'var(--sp-100)' }}>
+                <div className="title-4">Company Account Treasury Flow (Period)</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                  <span className="body-6" style={{ color: 'var(--text-secondary)' }}>
+                    Code Sales Credited to Treasury ({finance.profit.codeSaleCreditsCount})
+                  </span>
+                  <span className="mono body-6" style={{ color: 'var(--success)' }}>
+                    +{inr(finance.profit.codeSaleCreditsAmount)}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                  <span className="body-6" style={{ color: 'var(--text-secondary)' }}>
+                    Instant Commissions Paid from Treasury ({finance.profit.commissionOutDebitsCount})
+                  </span>
+                  <span className="mono body-6" style={{ color: 'var(--danger)' }}>
+                    −{inr(finance.profit.commissionOutDebitsAmount)}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                  <span className="body-6" style={{ color: 'var(--text-secondary)' }}>
+                    Monthly Bonuses Paid from Treasury ({finance.profit.bonusOutDebitsCount})
+                  </span>
+                  <span className="mono body-6" style={{ color: 'var(--danger)' }}>
+                    −{inr(finance.profit.bonusOutDebitsAmount)}
+                  </span>
+                </div>
+              </div>
+
               {/* Non-Revenue / Deferred Items (Explicitly Separated so not misleading) */}
               <div className="card-inner grid" style={{ gap: 'var(--sp-100)' }}>
                 <div className="title-4">Separate Non-Revenue &amp; Deferred Items</div>
@@ -456,6 +484,14 @@ export default function AdminFinancePage() {
                   <h2 className="heading-6">All-Time Liabilities &amp; Cash Paid Out</h2>
                 </div>
                 <div className="card-inner grid" style={{ gap: 'var(--sp-100)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                    <span className="body-6" style={{ color: 'var(--text-secondary)' }}>
+                      Company Account (Treasury) Balance
+                    </span>
+                    <span className="mono body-4" style={{ color: 'var(--success)' }}>
+                      {inr(finance.liabilities.adminWalletBalance)}
+                    </span>
+                  </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                     <span className="body-6" style={{ color: 'var(--text-secondary)' }}>
                       Partner Wallet Balances Held

@@ -1,22 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jsonError, requireAdminSession } from '@/lib/apiResponse';
-import { adminCreditWallet } from '@/services/referralService';
 
 export async function POST(req: NextRequest) {
   try {
-    const admin = await requireAdminSession(req);
-    const body = await req.json();
-    const updatedProfile = await adminCreditWallet({
-      adminProfileId: admin.id,
-      targetProfileId: body.targetUserId || body.targetProfileId || '',
-      amount: Number(body.amount),
-      note: body.note,
-    });
-    return NextResponse.json({
-      success: true,
-      message: `Credited ₹${body.amount} to ${updatedProfile.fullName}`,
-      walletBalance: updatedProfile.walletBalance,
-    });
+    await requireAdminSession(req);
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          'Manual arbitrary wallet credits are disabled to protect accounting integrity. Use Activation Codes or P2P transfers.',
+      },
+      { status: 403 }
+    );
   } catch (err) {
     return jsonError(err);
   }

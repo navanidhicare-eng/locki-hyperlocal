@@ -1,6 +1,11 @@
 import { connectMongo, runInTransaction } from '@/lib/mongodb';
 import { MonthlyBonusPlanModel } from '@/lib/models/MonthlyBonusPlan';
-import { addDaysUtc, creditProfileInSession } from '@/services/referralService';
+import {
+  addDaysUtc,
+  creditProfileInSession,
+  debitProfileInSession,
+  getCompanyTreasuryIdInSession,
+} from '@/services/referralService';
 
 export interface MilestoneProcessSummary {
   processedPlans: number;
@@ -116,6 +121,22 @@ export async function processDueMilestoneInstallments(
           note: `Level ${claimedPlan.levelReached} monthly bonus (${nextMonthNum}/${claimedPlan.monthsTotal})`,
           session,
         });
+
+        const companyId = await getCompanyTreasuryIdInSession(session);
+        if (companyId && companyId.toString() !== claimedPlan.profileId.toString()) {
+          await debitProfileInSession({
+            profileId: companyId,
+            amount: claimedPlan.monthlyAmount,
+            type: 'BONUS_OUT',
+            relatedProfileId: claimedPlan.profileId,
+            levelDepth: claimedPlan.levelReached,
+            referenceId: claimedPlan._id.toString(),
+            idempotencyKey: `bonusout:${claimedPlan._id.toString()}:month:${nextMonthNum}`,
+            note: `Level ${claimedPlan.levelReached} monthly bonus payout (${nextMonthNum}/${claimedPlan.monthsTotal})`,
+            allowNegative: true,
+            session,
+          });
+        }
 
         return {
           planId: claimedPlan._id.toString(),

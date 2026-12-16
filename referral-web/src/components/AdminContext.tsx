@@ -34,6 +34,7 @@ export interface AdminCodeRow {
   code: string;
   status: string;
   isBootstrap?: boolean;
+  paymentNote?: string;
   amount: number;
   generatedByName?: string;
   redeemedByUserId?: string | null;

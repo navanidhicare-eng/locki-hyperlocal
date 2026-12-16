@@ -6,6 +6,7 @@ export interface IActivationCode {
   generatedBy: Types.ObjectId;
   usedBy?: Types.ObjectId | null;
   isBootstrap: boolean;
+  paymentNote?: string;
   amount: number;
   status: 'UNUSED' | 'USED' | 'REVOKED';
   usedAt?: Date | null;
@@ -18,6 +19,7 @@ const ActivationCodeSchema = new Schema<IActivationCode>(
     generatedBy: { type: Schema.Types.ObjectId, ref: 'ReferralProfile', required: true, index: true },
     usedBy: { type: Schema.Types.ObjectId, ref: 'ReferralProfile', default: null },
     isBootstrap: { type: Boolean, default: false },
+    paymentNote: { type: String, default: '' },
     amount: { type: Number, default: 1000 },
     status: { type: String, enum: ['UNUSED', 'USED', 'REVOKED'], default: 'UNUSED', index: true },
     usedAt: { type: Date, default: null },

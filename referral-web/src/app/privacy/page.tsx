@@ -19,12 +19,12 @@ export default function PrivacyPage() {
           </Link>
           <h1 className="heading-3">Privacy policy</h1>
           <p className="body-3" style={{ color: 'var(--text-secondary)' }}>
-            Loki Partner Network collects your name, mobile number, optional email, sponsor lineage,
+            mclubs (Mana Clubs) collects your name, mobile number, optional email, sponsor lineage,
             and business listing details solely to authenticate your account, process wallet
-            transactions, and display active businesses inside the Loki mobile application.
+            transactions, and manage active Mana Clubs partner listings.
           </p>
           <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-            Wallet balances and immutable transaction records are stored in the shared Loki MongoDB
+            Wallet balances and immutable transaction records are stored in the shared Mana Clubs
             database. Passwords are stored using bcrypt hashes and authentication tokens are issued
             over HTTP only cookies.
           </p>

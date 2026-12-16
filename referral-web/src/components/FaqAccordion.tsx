@@ -22,7 +22,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
             style={{
               padding: 0,
               overflow: 'hidden',
-              borderColor: isOpen ? 'rgba(217, 93, 50, 0.45)' : 'var(--border-primary)',
+              borderColor: isOpen ? 'rgba(0, 229, 255, 0.45)' : 'var(--border-primary)',
               transition: 'border-color 180ms ease',
             }}
           >

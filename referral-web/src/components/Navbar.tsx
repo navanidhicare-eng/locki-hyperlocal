@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { SignOut, Wallet } from '@phosphor-icons/react';
+import { BrandLogo } from '@/components/BrandLogo';
 
 interface NavActionProps {
   isAuthenticated?: boolean;
@@ -52,21 +53,14 @@ export function Navbar({
         { href: '/profile', label: 'Profile' },
         ...(isAdmin ? [{ href: '/admin', label: 'Super Admin' }] : []),
       ]
-    : [
-        { href: '/', label: 'Overview' },
-        { href: '/#payouts', label: 'Payouts' },
-        { href: '/#faq', label: 'Questions' },
-      ];
+    : [{ href: '/', label: 'Overview' }];
 
   return (
     <>
       <header className="nav-wrap">
         <nav className="nav-bar" aria-label="Primary navigation">
           <Link href="/" className="nav-brand">
-            <span className="brand-mark" aria-hidden="true">
-              L
-            </span>
-            <span className="title-4">Loki Partner</span>
+            <BrandLogo size="sm" />
           </Link>
 
           <div className="nav-links-desktop">

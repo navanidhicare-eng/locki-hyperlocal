@@ -4,25 +4,26 @@ import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Loki Partner Network | Local Business Listing & Five Level Rewards',
+  title: 'mclubs — Mana Clubs | Partner Network & Five-Level Rewards',
   description:
-    'Activate your shop, service, skilled trade, auto, or taxi listing in the Loki app and earn five level instant payouts and twelve month milestone income.',
+    'Join Mana Clubs (mclubs). Activate with a ₹1,000 code to unlock instant five-level wallet payouts and twelve-month milestone income.',
   manifest: '/manifest.json',
   icons: {
     icon: '/icon.svg',
   },
   openGraph: {
-    title: 'Loki Partner Network',
+    title: 'mclubs — Mana Clubs',
     description:
-      'One time ₹1,000 activation publishes your business to the Loki Customer App and unlocks five level rewards.',
+      'One-time ₹1,000 activation unlocks instant five-level payouts and twelve-month milestone rewards on Mana Clubs.',
     type: 'website',
+    images: ['/logos/mclubs-logo.jpg'],
   },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#000000',
+  themeColor: '#06070d',
 };
 
 export default function RootLayout({

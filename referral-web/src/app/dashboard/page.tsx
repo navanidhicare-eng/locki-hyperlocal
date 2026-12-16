@@ -29,6 +29,7 @@ import {
 } from '@phosphor-icons/react';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
+import { copyToClipboard } from '@/lib/clipboard';
 import { DashboardSkeleton } from '@/components/Skeleton';
 
 interface DashboardUser {
@@ -426,17 +427,21 @@ export default function DashboardPage() {
     }
   }
 
-  function copyText(text: string, label: string) {
-    navigator.clipboard.writeText(text);
-    setBanner({ type: 'success', text: `${label} copied.` });
+  async function copyText(text: string, label: string) {
+    const ok = await copyToClipboard(text);
+    setBanner(
+      ok
+        ? { type: 'success', text: `${label} copied.` }
+        : { type: 'error', text: 'Could not copy automatically. Please copy manually.' }
+    );
   }
 
   async function shareInviteLink(link: string, memberCode: string) {
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'Join me on Loki',
-          text: `Use my Loki ID ${memberCode} to join:`,
+          title: 'Join me on mclubs',
+          text: `Use my Mana Clubs referral code ${memberCode} to join:`,
           url: link,
         });
         return;
@@ -654,7 +659,7 @@ export default function DashboardPage() {
             <section className="card grid" style={{ gap: 'var(--sp-200)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-100)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-100)' }}>
-                  <Trophy size={22} weight="duotone" color="#d95d32" aria-hidden="true" />
+                  <Trophy size={22} weight="duotone" color="#00e5ff" aria-hidden="true" />
                   <h2 className="heading-6">Five Level Progress</h2>
                 </div>
                 <span className="caption-3" style={{ color: 'var(--text-muted)' }}>
@@ -781,6 +786,85 @@ export default function DashboardPage() {
                   </table>
                 </div>
               )}
+            </section>
+
+            {/* Level Completion Earnings & 5-Level Grand Total */}
+            <section className="card grid" style={{ gap: 'var(--sp-200)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-100)' }}>
+                <Trophy size={22} weight="duotone" color="#00ff9d" aria-hidden="true" />
+                <h2 className="heading-6">Income on Level Completion</h2>
+              </div>
+
+              <div className="grid" style={{ gap: 'var(--sp-75)' }}>
+                {levelProgress.map((lvl) => {
+                  const instantTotal = lvl.targetActive * lvl.instantPayout;
+                  const bonusTotal = lvl.monthlyAmount * lvl.totalMonths;
+                  const levelTotal = instantTotal + bonusTotal;
+                  return (
+                    <div
+                      key={lvl.level}
+                      className="card-inner"
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 12,
+                        padding: '12px 14px',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span className="badge badge-neutral mono caption-3">L{lvl.level}</span>
+                        <div className="grid" style={{ gap: 2 }}>
+                          <span className="body-6">
+                            Level {lvl.level} Complete
+                          </span>
+                          <span className="caption-5" style={{ color: 'var(--text-muted)' }}>
+                            Instant ₹{instantTotal.toLocaleString('en-IN')} + 12-mo ₹
+                            {bonusTotal.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="mono body-4" style={{ color: 'var(--success)', fontWeight: 700 }}>
+                        ₹{levelTotal.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div
+                className="card-inner"
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '14px 16px',
+                  borderColor: 'rgba(0, 255, 157, 0.38)',
+                  background: 'rgba(0, 255, 157, 0.08)',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div className="grid" style={{ gap: 2 }}>
+                  <span className="title-4" style={{ color: 'var(--text-primary)' }}>
+                    Total 5-Level Potential Income
+                  </span>
+                  <span className="caption-5" style={{ color: 'var(--text-secondary)' }}>
+                    Combined instant + 12-month milestone earnings across L1–L5
+                  </span>
+                </div>
+                <span className="mono heading-5" style={{ color: 'var(--success)' }}>
+                  ₹
+                  {levelProgress
+                    .reduce(
+                      (sum, lvl) =>
+                        sum + lvl.targetActive * lvl.instantPayout + lvl.monthlyAmount * lvl.totalMonths,
+                      0
+                    )
+                    .toLocaleString('en-IN')}
+                </span>
+              </div>
             </section>
           </div>
         )}

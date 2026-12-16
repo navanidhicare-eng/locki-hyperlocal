@@ -6,8 +6,9 @@ export async function POST(req: NextRequest) {
   try {
     const admin = await requireAdminSession(req);
     const body = await req.json().catch(() => ({}));
-    const count = Number(body.count || 5);
-    const codes = await generateBootstrapCodes(admin.id, count);
+    const count = Number(body.count || 1);
+    const paymentNote = typeof body.paymentNote === 'string' ? body.paymentNote : '';
+    const codes = await generateBootstrapCodes(admin.id, count, paymentNote);
     return NextResponse.json(
       {
         success: true,

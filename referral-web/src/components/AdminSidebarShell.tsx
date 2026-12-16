@@ -19,6 +19,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 import { useAdminContext } from '@/components/AdminContext';
+import { BrandLogo } from '@/components/BrandLogo';
 import { DashboardSkeleton } from '@/components/Skeleton';
 
 interface NavDef {
@@ -59,7 +60,7 @@ export function AdminSidebarShell({ children }: { children: React.ReactNode }) {
       badgeCount: pendingWithdrawals,
     },
     { href: '/admin/milestones', label: 'Milestones and cron', Icon: Trophy },
-    { href: '/admin/listings', label: 'Loki app listings', Icon: Storefront },
+    { href: '/admin/listings', label: 'Mana Clubs listings', Icon: Storefront },
   ];
 
   const renderSidebarLinks = (onSelect?: () => void) => (
@@ -78,7 +79,7 @@ export function AdminSidebarShell({ children }: { children: React.ReactNode }) {
               <IconComp
                 size={18}
                 weight="regular"
-                color={active ? '#d95d32' : 'currentColor'}
+                color={active ? '#00e5ff' : 'currentColor'}
                 aria-hidden="true"
               />
               <span>{item.label}</span>
@@ -99,15 +100,10 @@ export function AdminSidebarShell({ children }: { children: React.ReactNode }) {
         <div className="grid" style={{ gap: 'var(--sp-300)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Link href="/admin" className="nav-brand" style={{ padding: 0 }}>
-              <span className="brand-mark" aria-hidden="true">
-                A
+              <BrandLogo size="sm" />
+              <span className="caption-5" style={{ color: 'var(--accent)' }}>
+                ADMIN
               </span>
-              <div>
-                <div className="title-4">Loki Admin</div>
-                <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                  Super Admin Workspace
-                </div>
-              </div>
             </Link>
           </div>
 
@@ -141,10 +137,10 @@ export function AdminSidebarShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Header + Full Height Drawer */}
       <div className="admin-mobile-header">
         <Link href="/admin" className="nav-brand" style={{ padding: 0 }}>
-          <span className="brand-mark" aria-hidden="true">
-            A
+          <BrandLogo size="sm" />
+          <span className="caption-5" style={{ color: 'var(--accent)' }}>
+            ADMIN
           </span>
-          <span className="title-4">Loki Admin</span>
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-75)' }}>

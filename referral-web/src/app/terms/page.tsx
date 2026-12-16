@@ -21,7 +21,7 @@ export default function TermsPage() {
           <p className="body-3" style={{ color: 'var(--text-secondary)' }}>
             Account activation requires redeeming a valid single use ₹1,000 activation code.
             Business listings remain pending until activation completes, after which they are
-            published automatically to the Loki mobile application.
+            published automatically to the Mana Clubs network.
           </p>
           <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
             Peer to peer wallet transfers are permitted between any valid, non suspended members

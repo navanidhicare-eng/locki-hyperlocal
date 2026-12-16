@@ -84,6 +84,7 @@ export async function GET(req: NextRequest) {
         code: c.code,
         status: c.status,
         isBootstrap: c.isBootstrap,
+        paymentNote: c.paymentNote || '',
         amount: c.amount,
         generatedByName: profileMap.get(c.generatedBy.toString())?.fullName || 'Partner',
         redeemedByName: c.usedBy ? profileMap.get(c.usedBy.toString())?.fullName || null : null,

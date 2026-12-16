@@ -3,12 +3,14 @@
 import { FormEvent, useState } from 'react';
 import { Copy, Key } from '@phosphor-icons/react';
 import { useAdminContext } from '@/components/AdminContext';
+import { copyToClipboard } from '@/lib/clipboard';
 
 type CodeFilter = 'ALL' | 'UNUSED' | 'USED';
 
 export default function AdminCodesPage() {
   const { data, busy, setBusy, setBanner, reload } = useAdminContext();
-  const [count, setCount] = useState(5);
+  const [count, setCount] = useState(1);
+  const [paymentNote, setPaymentNote] = useState('');
   const [statusFilter, setStatusFilter] = useState<CodeFilter>('ALL');
 
   if (!data) return null;
@@ -21,13 +23,14 @@ export default function AdminCodesPage() {
       const res = await fetch('/api/admin/bootstrap-codes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ count }),
+        body: JSON.stringify({ count, paymentNote }),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
         setBanner({ type: 'error', text: json.message || 'Failed to generate codes.' });
       } else {
         setBanner({ type: 'success', text: json.message });
+        setPaymentNote('');
         await reload();
       }
     } finally {
@@ -54,7 +57,8 @@ export default function AdminCodesPage() {
             Generate bootstrap codes
           </h2>
           <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-            Super Admin bootstrap codes require no wallet deduction and activate any INACTIVE user.
+            Enter a Cash or UPI payment receipt note before issuing bootstrap codes (₹1,000 per
+            code is credited to Company Account immediately).
           </p>
         </div>
 
@@ -67,10 +71,21 @@ export default function AdminCodesPage() {
             min={1}
             max={50}
             className="input mono"
-            style={{ maxWidth: 120 }}
+            style={{ maxWidth: 100 }}
             aria-label="Number of bootstrap codes"
             value={count}
             onChange={(e) => setCount(Number(e.target.value))}
+          />
+          <input
+            type="text"
+            className="input"
+            style={{ flex: '1 1 260px', minWidth: 220 }}
+            placeholder="Cash / UPI Payment Reference (e.g. UPI #12345 from Ravi)"
+            aria-label="Cash or UPI payment reference"
+            minLength={4}
+            required
+            value={paymentNote}
+            onChange={(e) => setPaymentNote(e.target.value)}
           />
           <button type="submit" className="btn btn-primary button-sm" disabled={busy}>
             <Key size={16} weight="regular" aria-hidden="true" />
@@ -126,9 +141,16 @@ export default function AdminCodesPage() {
                   <tr key={c.id}>
                     <td className="mono body-4">{c.code}</td>
                     <td>
-                      <span className="badge badge-neutral caption-5">
-                        {c.isBootstrap ? 'BOOTSTRAP' : 'WALLET'}
-                      </span>
+                      <div className="grid" style={{ gap: 2 }}>
+                        <span className="badge badge-neutral caption-5" style={{ width: 'fit-content' }}>
+                          {c.isBootstrap ? 'BOOTSTRAP' : 'WALLET'}
+                        </span>
+                        {c.paymentNote ? (
+                          <span className="caption-5" style={{ color: 'var(--text-muted)' }}>
+                            {c.paymentNote}
+                          </span>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="caption-2">{c.generatedByName || 'Admin'}</td>
                     <td>
@@ -148,9 +170,13 @@ export default function AdminCodesPage() {
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm button-xsm"
-                          onClick={() => {
-                            navigator.clipboard.writeText(c.code);
-                            setBanner({ type: 'success', text: `Code ${c.code} copied.` });
+                          onClick={async () => {
+                            const ok = await copyToClipboard(c.code);
+                            setBanner(
+                              ok
+                                ? { type: 'success', text: `Code ${c.code} copied.` }
+                                : { type: 'error', text: 'Could not copy automatically. Please copy manually.' }
+                            );
                           }}
                         >
                           <Copy size={14} weight="regular" aria-hidden="true" />

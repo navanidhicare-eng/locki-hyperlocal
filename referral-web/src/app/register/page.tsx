@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle, Clock, WarningCircle } from '@phosphor-icons/react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { extractTenDigitIndianMobile, isValidEmail } from '@/lib/lineage';
@@ -73,6 +74,10 @@ function RegisterFormContent() {
       setError('Enter a valid 10 digit Indian mobile number.');
       return;
     }
+    if (!sponsorCode.trim()) {
+      setError('Sponsor referral code is required.');
+      return;
+    }
     if (!email.trim() || !isValidEmail(email)) {
       setError('Enter a valid email address.');
       return;
@@ -111,6 +116,9 @@ function RegisterFormContent() {
   return (
     <div className="card grid" style={{ gap: 'var(--sp-300)' }}>
       <div>
+        <div style={{ marginBottom: 'var(--sp-200)' }}>
+          <BrandLogo size="lg" />
+        </div>
         <div style={{ marginBottom: 'var(--sp-100)' }}>
           <span className="badge badge-inactive caption-3">
             <Clock size={14} weight="regular" aria-hidden="true" />
@@ -122,7 +130,7 @@ function RegisterFormContent() {
         </h1>
         <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
           Join under your sponsor lineage to receive your permanent Member ID, activate your
-          wallet, and unlock Loki Pro inside the Loki Mobile App.
+          wallet, and unlock Mana Clubs Pro.
         </p>
       </div>
 
@@ -154,14 +162,15 @@ function RegisterFormContent() {
       <form onSubmit={handleSubmit} className="grid" style={{ gap: 'var(--sp-200)' }} noValidate>
         <div>
           <label htmlFor="reg-sponsor" className="field-label title-4">
-            Sponsor referral code {isSponsorLocked ? '(locked)' : '(optional)'}
+            Sponsor referral code {isSponsorLocked ? '(locked)' : '*'}
           </label>
           <div style={{ display: 'flex', gap: 'var(--sp-75)', flexWrap: 'wrap' }}>
             <input
               id="reg-sponsor"
               className="input mono"
               style={{ flex: 1, minWidth: 200 }}
-              placeholder="RAVI4829 or LOKIADMIN"
+              placeholder="Enter sponsor referral code"
+              required
               value={sponsorCode}
               readOnly={isSponsorLocked}
               onChange={(e) => setSponsorCode(e.target.value.toUpperCase())}

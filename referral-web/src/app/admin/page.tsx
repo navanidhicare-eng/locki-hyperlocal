@@ -70,7 +70,7 @@ export default function AdminOverviewPage() {
             </span>
           </div>
           <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-            Monitor partner activations, Loki app visibility, wallet flow, and milestone payouts.
+            Monitor partner activations, Mana Clubs visibility, wallet flow, and milestone payouts.
           </p>
         </div>
 
@@ -121,7 +121,7 @@ export default function AdminOverviewPage() {
             <span className="caption-3" style={{ color: 'var(--text-muted)' }}>
               Loki app listings
             </span>
-            <Storefront size={18} weight="regular" color="#d95d32" aria-hidden="true" />
+            <Storefront size={18} weight="regular" color="#00e5ff" aria-hidden="true" />
           </div>
           <div className="mono heading-4">
             {data.stats.activeListings} / {data.stats.totalListings}

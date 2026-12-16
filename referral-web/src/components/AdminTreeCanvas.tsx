@@ -319,8 +319,8 @@ export function AdminTreeCanvas({
               overflow: 'hidden',
               borderRadius: 0,
               border: 'none',
-              backgroundColor: '#0b0b0b',
-              backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)',
+              backgroundColor: '#06070d',
+              backgroundImage: 'radial-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px)',
               backgroundSize: '24px 24px',
               cursor: 'grab',
               touchAction: 'none',
@@ -333,8 +333,8 @@ export function AdminTreeCanvas({
               overflow: 'hidden',
               borderRadius: 'var(--rad-12)',
               border: '1px solid var(--border-strong)',
-              backgroundColor: '#0b0b0b',
-              backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)',
+              backgroundColor: '#06070d',
+              backgroundImage: 'radial-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px)',
               backgroundSize: '24px 24px',
               cursor: 'grab',
               touchAction: 'none',
@@ -372,7 +372,7 @@ export function AdminTreeCanvas({
                 key={e.key}
                 d={d}
                 fill="none"
-                stroke="rgba(217, 93, 50, 0.45)"
+                stroke="rgba(0, 229, 255, 0.45)"
                 strokeWidth={2}
               />
             );
@@ -403,11 +403,11 @@ export function AdminTreeCanvas({
                 padding: '10px 12px',
                 borderRadius: 'var(--rad-12)',
                 border: isSelected
-                  ? '1.5px solid #d95d32'
-                  : '1px solid rgba(255, 255, 255, 0.14)',
+                  ? '1.5px solid #00e5ff'
+                  : '1px solid rgba(0, 229, 255, 0.2)',
                 background: isSelected
-                  ? 'linear-gradient(180deg, rgba(217, 93, 50, 0.18) 0%, #181818 100%)'
-                  : '#181818',
+                  ? 'linear-gradient(180deg, rgba(0, 229, 255, 0.16) 0%, #0b101d 100%)'
+                  : '#0b101d',
                 color: 'var(--text-primary)',
                 fontFamily: 'inherit',
                 textAlign: 'left',
@@ -416,7 +416,7 @@ export function AdminTreeCanvas({
                 gridTemplateColumns: 'minmax(0, 1fr)',
                 gap: 6,
                 boxShadow: isSelected
-                  ? '0 0 0 3px rgba(217, 93, 50, 0.18)'
+                  ? '0 0 0 3px rgba(0, 229, 255, 0.18)'
                   : '0 6px 16px rgba(0,0,0,0.45)',
               }}
             >

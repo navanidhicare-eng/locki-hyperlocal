@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import { ArrowRight, WarningCircle } from '@phosphor-icons/react';
 import { extractTenDigitIndianMobile, isValidEmail } from '@/lib/lineage';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 
@@ -62,12 +63,15 @@ export default function LoginPage() {
         style={{ maxWidth: 480, paddingTop: 'var(--sp-900)', paddingBottom: 'var(--sp-700)' }}
       >
         <div className="card grid" style={{ gap: 'var(--sp-300)' }}>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <BrandLogo size="lg" />
+          </div>
           <div>
             <h1 className="heading-4" style={{ marginBottom: 'var(--sp-75)' }}>
-              Sign in to Loki Partner
+              Sign in to mclubs
             </h1>
             <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-              Access your wallet balance, referral tree, activation codes, and Loki app listings.
+              Access your Mana Clubs wallet balance, referral tree, and activation codes.
             </p>
           </div>
 

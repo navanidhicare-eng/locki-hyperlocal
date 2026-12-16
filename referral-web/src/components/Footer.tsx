@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
 
 export function Footer() {
   return (
@@ -21,13 +22,10 @@ export function Footer() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-100)' }}>
-            <span className="brand-mark" aria-hidden="true">
-              L
-            </span>
+            <BrandLogo size="md" />
             <div>
-              <div className="body-4">Loki Partner Network</div>
               <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                Shared database portal for the Loki Customer App
+                Mana Clubs Partner Network &amp; Wallet Portal
               </div>
             </div>
           </div>

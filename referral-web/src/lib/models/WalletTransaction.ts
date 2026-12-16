@@ -2,8 +2,11 @@ import mongoose, { Schema, Model, Types } from 'mongoose';
 
 export type WalletTxType =
   | 'CODE_GEN'
+  | 'CODE_SALE'
   | 'INSTANT_REF'
+  | 'COMMISSION_OUT'
   | 'MONTHLY_BONUS'
+  | 'BONUS_OUT'
   | 'TRANSFER_OUT'
   | 'TRANSFER_IN'
   | 'ADMIN_BOOTSTRAP'
@@ -33,8 +36,11 @@ const WalletTransactionSchema = new Schema<IWalletTransaction>(
       type: String,
       enum: [
         'CODE_GEN',
+        'CODE_SALE',
         'INSTANT_REF',
+        'COMMISSION_OUT',
         'MONTHLY_BONUS',
+        'BONUS_OUT',
         'TRANSFER_OUT',
         'TRANSFER_IN',
         'ADMIN_BOOTSTRAP',

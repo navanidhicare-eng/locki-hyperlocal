@@ -1,11 +1,11 @@
 {
-  "name": "Loki Partner Network",
-  "short_name": "Loki Partner",
-  "description": "Web-Only Referral, Wallet, Activation Code & Business Listing Portal for Loki",
+  "name": "mclubs — Mana Clubs",
+  "short_name": "mclubs",
+  "description": "Mana Clubs (mclubs) Web-Only Referral, Wallet, Activation Code & Five-Level Bonus Portal",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#D95D32",
+  "background_color": "#06070d",
+  "theme_color": "#00e5ff",
   "icons": [
     {
       "src": "/icon.svg",

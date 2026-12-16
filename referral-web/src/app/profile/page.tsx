@@ -26,6 +26,7 @@ import {
 } from '@phosphor-icons/react';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
+import { copyToClipboard } from '@/lib/clipboard';
 import { DashboardSkeleton } from '@/components/Skeleton';
 
 interface ProfileDetails {
@@ -109,17 +110,21 @@ export default function ProfilePage() {
     router.push('/login');
   }
 
-  function copyValue(value: string, label: string) {
-    navigator.clipboard.writeText(value);
-    setBanner({ type: 'success', text: `${label} copied` });
+  async function copyValue(value: string, label: string) {
+    const ok = await copyToClipboard(value);
+    setBanner(
+      ok
+        ? { type: 'success', text: `${label} copied` }
+        : { type: 'error', text: 'Could not copy automatically. Please copy manually.' }
+    );
   }
 
   async function shareInvite(link: string, idNo: string) {
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'Join me on Loki',
-          text: `Use my Loki ID ${idNo} to join:`,
+          title: 'Join me on mclubs',
+          text: `Use my Mana Clubs ID ${idNo} to join:`,
           url: link,
         });
         return;
@@ -372,7 +377,7 @@ export default function ProfilePage() {
                 <Crown size={26} weight="duotone" aria-hidden="true" />
               </div>
               <span className="title-4" style={{ color: 'var(--text-secondary)' }}>
-                Loki Pro
+                Mana Clubs Pro
               </span>
             </div>
             <div className="heading-4">
@@ -448,7 +453,7 @@ export default function ProfilePage() {
               <span className="title-4">Invited By</span>
             </div>
             <span className="body-4">
-              {sponsor ? `${sponsor.name} (${sponsor.referralCode})` : 'Loki Main'}
+              {sponsor ? `${sponsor.name} (${sponsor.referralCode})` : 'Mana Clubs Main'}
             </span>
           </div>
         </section>
@@ -460,8 +465,8 @@ export default function ProfilePage() {
             style={{ gap: 'var(--sp-200)', marginBottom: 'var(--sp-300)' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-100)' }}>
-              <Storefront size={22} weight="duotone" color="#d95d32" aria-hidden="true" />
-              <h2 className="heading-6">My Loki Shops ({listings.length})</h2>
+              <Storefront size={22} weight="duotone" color="#00e5ff" aria-hidden="true" />
+              <h2 className="heading-6">My Mana Clubs Shops ({listings.length})</h2>
             </div>
 
             <div className="grid grid-2" style={{ gap: 'var(--sp-100)' }}>

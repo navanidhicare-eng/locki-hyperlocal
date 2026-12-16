@@ -150,14 +150,26 @@ export async function creditProfileInSession(params: {
   return updated.toObject();
 }
 
+export async function getCompanyTreasuryIdInSession(
+  session: ClientSession
+): Promise<Types.ObjectId | null> {
+  const admin = await ReferralProfileModel.findOne({ role: 'super_admin' })
+    .sort({ createdAt: 1 })
+    .select('_id')
+    .session(session);
+  return admin ? admin._id : null;
+}
+
 export async function debitProfileInSession(params: {
   profileId: string | Types.ObjectId;
   amount: number;
   type: WalletTxType;
   relatedProfileId?: string | Types.ObjectId | null;
+  levelDepth?: number | null;
   referenceId?: string | null;
   idempotencyKey?: string;
   note: string;
+  allowNegative?: boolean;
   session: ClientSession;
 }): Promise<IReferralProfile> {
   if (params.amount <= 0) {
@@ -166,8 +178,12 @@ export async function debitProfileInSession(params: {
 
   const pid = toObjectId(params.profileId);
 
+  const filter = params.allowNegative
+    ? { _id: pid }
+    : { _id: pid, walletBalance: { $gte: params.amount } };
+
   const updated = await ReferralProfileModel.findOneAndUpdate(
-    { _id: pid, walletBalance: { $gte: params.amount } },
+    filter,
     { $inc: { walletBalance: -params.amount, lockVersion: 1 } },
     { session: params.session, new: true }
   );
@@ -196,6 +212,7 @@ export async function debitProfileInSession(params: {
         balanceBefore,
         balanceAfter,
         relatedProfileId: params.relatedProfileId ? toObjectId(params.relatedProfileId) : null,
+        levelDepth: params.levelDepth ?? null,
         referenceId: params.referenceId || null,
         ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
         note: params.note,
@@ -298,6 +315,9 @@ export async function registerUser(input: {
   if (!rawEmail || !isValidEmail(email)) {
     throw new DomainError('Enter a valid email address', 400);
   }
+  if (!input.sponsorCode || !input.sponsorCode.trim()) {
+    throw new DomainError('Sponsor referral code is required to register', 400);
+  }
   if (!input.password || input.password.length < 6) {
     throw new DomainError('Password must contain at least 6 characters', 400);
   }
@@ -326,24 +346,14 @@ export async function registerUser(input: {
           throw new DomainError('Email address is already registered. Please sign in.', 409);
         }
 
-        let sponsor: IReferralProfile | null = null;
-        if (input.sponsorCode && input.sponsorCode.trim()) {
-          const cleanSponsorCode = normalizeMemberId(input.sponsorCode);
-          sponsor = await ReferralProfileModel.findOne({
-            $or: [{ referralCode: cleanSponsorCode }, { legacyReferralCodes: cleanSponsorCode }],
-          })
-            .session(session)
-            .lean();
-          if (!sponsor) {
-            throw new DomainError('Invalid sponsor referral code', 400);
-          }
-        } else {
-          sponsor = await ReferralProfileModel.findOne({ role: 'super_admin' })
-            .session(session)
-            .lean();
-          if (!sponsor) {
-            throw new DomainError('Sponsor referral code is required', 400);
-          }
+        const cleanSponsorCode = normalizeMemberId(input.sponsorCode!);
+        const sponsor = await ReferralProfileModel.findOne({
+          $or: [{ referralCode: cleanSponsorCode }, { legacyReferralCodes: cleanSponsorCode }],
+        })
+          .session(session)
+          .lean();
+        if (!sponsor) {
+          throw new DomainError('Invalid sponsor referral code', 400);
         }
 
         // Link existing Loki user cleanly by normalized phone or email without splitting accounts
@@ -567,8 +577,19 @@ export async function generateUserActivationCode(profileId: string) {
   });
 }
 
-export async function generateBootstrapCodes(adminProfileId: string, count = 5) {
+export async function generateBootstrapCodes(
+  adminProfileId: string,
+  count = 5,
+  paymentNote?: string
+) {
   const safeCount = Math.max(1, Math.min(50, Math.floor(count)));
+  const cleanNote = (paymentNote || '').trim();
+  if (cleanNote.length < 4) {
+    throw new DomainError(
+      'Cash/UPI payment reference is required (at least 4 characters) to issue bootstrap codes',
+      400
+    );
+  }
   return runInTransaction(async (session) => {
     const admin = await ReferralProfileModel.findById(toObjectId(adminProfileId)).session(session);
     if (!admin || !isSuperAdminRole(admin.role)) {
@@ -579,11 +600,24 @@ export async function generateBootstrapCodes(adminProfileId: string, count = 5) 
       code: generateActivationToken(),
       generatedBy: admin._id,
       isBootstrap: true,
+      paymentNote: cleanNote,
       amount: ACTIVATION_FEE_INR,
       status: 'UNUSED' as const,
     }));
 
     const created = await ActivationCodeModel.insertMany(docs, { session });
+
+    const companyId = (await getCompanyTreasuryIdInSession(session)) || admin._id;
+    await creditProfileInSession({
+      profileId: companyId,
+      amount: safeCount * ACTIVATION_FEE_INR,
+      type: 'CODE_SALE',
+      referenceId: created[0]._id.toString(),
+      idempotencyKey: `bootstrapissue:${created[0]._id.toString()}`,
+      note: `Bootstrap code sale (${safeCount} × ₹${ACTIVATION_FEE_INR}) — ${cleanNote}`,
+      session,
+    });
+
     return created.map((c) => c.toObject());
   });
 }
@@ -636,6 +670,9 @@ export async function activateProfileWithCode(profileId: string, rawCode: string
       throw new DomainError('Account is already ACTIVE', 409);
     }
 
+    const companyId = await getCompanyTreasuryIdInSession(session);
+    const companyIdStr = companyId?.toString() ?? null;
+
     // 3. Walk up to 5 ancestors in reverse order: credit L1-L5 instant payouts + increment l1..l5 counters
     const uplineChain = getUplineChainFromAncestors(activatedProfile.ancestors || [], 5);
     const instantPayouts: Array<{ level: number; profileId: string; amount: number }> = [];
@@ -643,25 +680,56 @@ export async function activateProfileWithCode(profileId: string, rawCode: string
 
     for (const entry of uplineChain) {
       const payoutAmount = INSTANT_PAYOUT_BY_LEVEL[entry.level];
+      const isCompanyUpline = companyIdStr !== null && entry.profileId === companyIdStr;
 
-      const updatedUpline = await creditProfileInSession({
-        profileId: entry.profileId,
-        amount: payoutAmount,
-        type: 'INSTANT_REF',
-        relatedProfileId: activatedProfile._id,
-        levelDepth: entry.level,
-        incrementLevelCount: entry.level,
-        referenceId: claimedCode._id.toString(),
-        idempotencyKey: `instant:${activatedProfile._id.toString()}:L${entry.level}:${entry.profileId}`,
-        note: `Level ${entry.level} instant referral payout from ${activatedProfile.fullName} (${activatedProfile.referralCode})`,
-        session,
-      });
+      let updatedUpline: IReferralProfile;
+      if (isCompanyUpline) {
+        // Super Admin (Company Account) is in the upline: reward stays in Company Account; only increment levelCount
+        const levelField = `levelCounts.l${entry.level}`;
+        const incDoc = await ReferralProfileModel.findByIdAndUpdate(
+          toObjectId(entry.profileId),
+          { $inc: { [levelField]: 1, lockVersion: 1 } },
+          { session, new: true }
+        );
+        if (!incDoc) {
+          throw new DomainError('Company upline account not found', 404);
+        }
+        updatedUpline = incDoc.toObject();
+      } else {
+        updatedUpline = await creditProfileInSession({
+          profileId: entry.profileId,
+          amount: payoutAmount,
+          type: 'INSTANT_REF',
+          relatedProfileId: activatedProfile._id,
+          levelDepth: entry.level,
+          incrementLevelCount: entry.level,
+          referenceId: claimedCode._id.toString(),
+          idempotencyKey: `instant:${activatedProfile._id.toString()}:L${entry.level}:${entry.profileId}`,
+          note: `Level ${entry.level} instant referral payout from ${activatedProfile.fullName} (${activatedProfile.referralCode})`,
+          session,
+        });
 
-      instantPayouts.push({
-        level: entry.level,
-        profileId: entry.profileId,
-        amount: payoutAmount,
-      });
+        if (companyId) {
+          await debitProfileInSession({
+            profileId: companyId,
+            amount: payoutAmount,
+            type: 'COMMISSION_OUT',
+            relatedProfileId: updatedUpline._id,
+            levelDepth: entry.level,
+            referenceId: claimedCode._id.toString(),
+            idempotencyKey: `commout:${activatedProfile._id.toString()}:L${entry.level}:${entry.profileId}`,
+            note: `Level ${entry.level} payout to ${updatedUpline.fullName} (${updatedUpline.referralCode}) for ${activatedProfile.referralCode}`,
+            allowNegative: true,
+            session,
+          });
+        }
+
+        instantPayouts.push({
+          level: entry.level,
+          profileId: entry.profileId,
+          amount: payoutAmount,
+        });
+      }
 
       const rule = MILESTONE_RULES[entry.level];
       const countForLevel = updatedUpline.levelCounts[`l${entry.level}` as keyof typeof updatedUpline.levelCounts];

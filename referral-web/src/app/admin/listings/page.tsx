@@ -19,9 +19,9 @@ export default function AdminListingsPage() {
   return (
     <>
       <header>
-        <h1 className="heading-4">Loki App Listings</h1>
+        <h1 className="heading-4">Mana Clubs Listings</h1>
         <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-          Monitor shops, skilled trades, autos, and taxis synced directly to the Loki mobile app.
+          Monitor shops, skilled trades, autos, and taxis synced to the Mana Clubs network.
         </p>
       </header>
 
@@ -55,7 +55,7 @@ export default function AdminListingsPage() {
             <div className="title-4">No partner business listings yet</div>
             <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
               When partners add a shop or service from their dashboard, it appears here with live
-              Loki app visibility status.
+              Mana Clubs visibility status.
             </p>
           </div>
         ) : (
@@ -68,7 +68,7 @@ export default function AdminListingsPage() {
                   <th className="caption-3">Category</th>
                   <th className="caption-3">Mandal</th>
                   <th className="caption-3">Phone</th>
-                  <th className="caption-3">Loki visibility</th>
+                  <th className="caption-3">Visibility</th>
                 </tr>
               </thead>
               <tbody>
