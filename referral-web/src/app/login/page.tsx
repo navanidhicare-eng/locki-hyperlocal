@@ -7,7 +7,6 @@ import { ArrowRight, WarningCircle } from '@phosphor-icons/react';
 import { extractTenDigitIndianMobile, isValidEmail } from '@/lib/lineage';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Footer } from '@/components/Footer';
-import { Navbar } from '@/components/Navbar';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -55,12 +54,10 @@ export default function LoginPage() {
 
   return (
     <div className="page-shell">
-      <Navbar />
-
       <main
         id="main-content"
         className="container"
-        style={{ maxWidth: 480, paddingTop: 'var(--sp-900)', paddingBottom: 'var(--sp-700)' }}
+        style={{ maxWidth: 480, paddingTop: 'var(--sp-500)', paddingBottom: 'var(--sp-700)' }}
       >
         <div className="card grid" style={{ gap: 'var(--sp-300)' }}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>

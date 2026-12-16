@@ -6,7 +6,6 @@ import { FormEvent, Suspense, useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle, Clock, WarningCircle } from '@phosphor-icons/react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Footer } from '@/components/Footer';
-import { Navbar } from '@/components/Navbar';
 import { extractTenDigitIndianMobile, isValidEmail } from '@/lib/lineage';
 
 interface SponsorPreview {
@@ -267,11 +266,10 @@ function RegisterFormContent() {
 export default function RegisterPage() {
   return (
     <div className="page-shell">
-      <Navbar />
       <main
         id="main-content"
         className="container"
-        style={{ maxWidth: 500, paddingTop: 'var(--sp-900)', paddingBottom: 'var(--sp-700)' }}
+        style={{ maxWidth: 500, paddingTop: 'var(--sp-500)', paddingBottom: 'var(--sp-700)' }}
       >
         <Suspense
           fallback={
