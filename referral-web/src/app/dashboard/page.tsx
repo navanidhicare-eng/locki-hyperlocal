@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { PwaInstallButton } from '@/components/PwaInstallButton';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -514,6 +515,7 @@ export default function DashboardPage() {
           paddingBottom: 'calc(96px + env(safe-area-inset-bottom))',
         }}
       >
+        <PwaInstallButton />
         {banner && (
           <div
             className={`alert ${banner.type === 'success' ? 'alert-success' : 'alert-error'} body-6`}
