@@ -30,8 +30,8 @@ export function BrandLogo({ size = 'sm' }: BrandLogoProps) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/logos/mclubs-logo.jpg"
-        alt="mclubs — Mana Clubs"
+        src="/logos/mdc-logo.jpg"
+        alt="MDC — Fulfill Your Dreams"
         style={{
           width: '100%',
           height: '100%',

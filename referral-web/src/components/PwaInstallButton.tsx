@@ -96,7 +96,7 @@ export function PwaInstallButton() {
             <DeviceMobile size={18} weight="duotone" aria-hidden="true" />
           </div>
           <div>
-            <div className="title-4">Install mclubs Web App</div>
+            <div className="title-4">Install MDC Web App</div>
             <div className="caption-5" style={{ color: 'var(--text-secondary)' }}>
               Add to your home screen for one-tap access
             </div>

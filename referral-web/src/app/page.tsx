@@ -80,11 +80,11 @@ export default async function LandingPage() {
               }}
             >
               <Sparkle size={14} weight="duotone" aria-hidden="true" />
-              <span>Mana Clubs Partner Portal</span>
+              <span>MDC • Fulfill Your Dreams</span>
             </div>
 
             <h1 className="heading-2 hero-heading-gradient" style={{ maxWidth: 500 }}>
-              Welcome to mclubs
+              Welcome to MDC
             </h1>
 
             <div

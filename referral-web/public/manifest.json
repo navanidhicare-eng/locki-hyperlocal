@@ -1,7 +1,7 @@
 {
-  "name": "mclubs — Mana Clubs",
-  "short_name": "mclubs",
-  "description": "Mana Clubs (mclubs) Web-Only Referral, Wallet, Activation Code & Five-Level Bonus Portal",
+  "name": "MDC — Fulfill Your Dreams",
+  "short_name": "MDC",
+  "description": "MDC Partner Network — Fulfill Your Dreams",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#06070d",

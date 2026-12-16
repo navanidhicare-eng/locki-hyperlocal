@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { PwaInstallButton } from '@/components/PwaInstallButton';
+import { formatUsd, inrToUsd, usdToInr } from '@/lib/currency';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -332,7 +333,7 @@ export default function DashboardPage() {
     e.preventDefault();
     setBanner(null);
     if (!redeemCodeInput.trim()) {
-      setBanner({ type: 'error', text: 'Enter your ₹1,000 activation code before submitting.' });
+      setBanner({ type: 'error', text: `Enter your ${formatUsd(1000)} activation code before submitting.` });
       return;
     }
     setBusy(true);
@@ -390,8 +391,9 @@ export default function DashboardPage() {
   async function handleTransfer(e: FormEvent) {
     e.preventDefault();
     setBanner(null);
-    if (!recipientInput.trim() || Number(transferAmount) <= 0) {
-      setBanner({ type: 'error', text: 'Enter a recipient identifier and a positive rupee amount.' });
+    const inrAmount = usdToInr(Number(transferAmount));
+    if (!recipientInput.trim() || inrAmount <= 0) {
+      setBanner({ type: 'error', text: 'Enter a recipient identifier and a positive USD amount.' });
       return;
     }
     setBusy(true);
@@ -401,7 +403,7 @@ export default function DashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           recipientIdentifier: recipientInput,
-          amount: Number(transferAmount),
+          amount: inrAmount,
           note: transferNote,
         }),
       });
@@ -424,9 +426,13 @@ export default function DashboardPage() {
   async function handleWithdraw(e: FormEvent) {
     e.preventDefault();
     setBanner(null);
-    const numericAmt = Number(withdrawAmount);
-    if (!Number.isFinite(numericAmt) || numericAmt < 10000) {
-      setBanner({ type: 'error', text: 'Minimum withdrawal amount is ₹10,000.' });
+    const numericUsd = Number(withdrawAmount);
+    const inrAmount = usdToInr(numericUsd);
+    if (!Number.isFinite(numericUsd) || inrAmount < 10000) {
+      setBanner({
+        type: 'error',
+        text: `Minimum withdrawal amount is ${formatUsd(10000)} (₹10,000).`,
+      });
       return;
     }
 
@@ -458,7 +464,7 @@ export default function DashboardPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: numericAmt,
+          amount: inrAmount,
           payoutMethod: withdrawMethod,
           payoutDetails: formattedDetails,
         }),
@@ -513,7 +519,7 @@ export default function DashboardPage() {
       case 'MONTHLY_BONUS':
         return tx.levelDepth ? `Monthly Bonus (Level ${tx.levelDepth})` : 'Monthly Bonus';
       case 'CODE_GEN':
-        return 'Made ₹1,000 Code';
+        return `Made ${formatUsd(1000)} Code`;
       case 'TRANSFER_IN':
         return 'Money Received';
       case 'TRANSFER_OUT':
@@ -600,7 +606,7 @@ export default function DashboardPage() {
                 <Key size={20} weight="duotone" aria-hidden="true" />
               </div>
               <div className="title-4" style={{ color: 'var(--warning)' }}>
-                Enter ₹1,000 Code to Activate
+                Enter {formatUsd(1000)} Code to Activate
               </div>
             </div>
             <form
@@ -742,10 +748,10 @@ export default function DashboardPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-75)', flexWrap: 'wrap' }}>
                           <span className="badge badge-neutral mono caption-3">L{lvl.level}</span>
                           <span className="body-4">
-                            ₹{lvl.monthlyAmount.toLocaleString('en-IN')}/mo
+                            {formatUsd(lvl.monthlyAmount)}/mo
                           </span>
                           <span className="caption-4" style={{ color: 'var(--text-muted)' }}>
-                            (+₹{lvl.instantPayout})
+                            (+{formatUsd(lvl.instantPayout)})
                           </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-75)' }}>
@@ -912,7 +918,7 @@ export default function DashboardPage() {
                         <tr key={item.plan!.id}>
                           <td className="body-4">Level {item.level}</td>
                           <td className="mono body-4">
-                            ₹{item.plan!.monthlyAmount.toLocaleString('en-IN')}
+                            {formatUsd(item.plan!.monthlyAmount)}
                           </td>
                           <td className="mono body-6">
                             {item.plan!.monthsPaid} / {item.plan!.monthsTotal}
@@ -975,13 +981,12 @@ export default function DashboardPage() {
                             Level {lvl.level} Complete
                           </span>
                           <span className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                            Instant ₹{instantTotal.toLocaleString('en-IN')} + 12-mo ₹
-                            {bonusTotal.toLocaleString('en-IN')}
+                            Instant {formatUsd(instantTotal)} + 12-mo {formatUsd(bonusTotal)}
                           </span>
                         </div>
                       </div>
                       <span className="mono body-4" style={{ color: 'var(--success)', fontWeight: 700 }}>
-                        ₹{levelTotal.toLocaleString('en-IN')}
+                        {formatUsd(levelTotal)}
                       </span>
                     </div>
                   );
@@ -1010,14 +1015,13 @@ export default function DashboardPage() {
                   </span>
                 </div>
                 <span className="mono heading-5" style={{ color: 'var(--success)' }}>
-                  ₹
-                  {levelProgress
-                    .reduce(
+                  {formatUsd(
+                    levelProgress.reduce(
                       (sum, lvl) =>
                         sum + lvl.targetActive * lvl.instantPayout + lvl.monthlyAmount * lvl.totalMonths,
                       0
                     )
-                    .toLocaleString('en-IN')}
+                  )}
                 </span>
               </div>
             </section>
@@ -1099,14 +1103,15 @@ export default function DashboardPage() {
 
                   <div>
                     <label htmlFor="xfer-amount" className="field-label title-4">
-                      Amount (₹)
+                      Amount ($)
                     </label>
                     <input
                       id="xfer-amount"
                       type="number"
-                      min={1}
+                      min={0.1}
+                      step="0.01"
                       className="input mono"
-                      placeholder="500"
+                      placeholder="5.00"
                       value={transferAmount}
                       onChange={(e) => setTransferAmount(e.target.value)}
                       required
@@ -1143,24 +1148,24 @@ export default function DashboardPage() {
                     Request withdrawal
                   </h2>
                   <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-                    Minimum withdrawal is <strong>₹10,000</strong>. <strong>18% tax</strong> is
-                    deducted on every withdrawal, and approved payouts are credited within{' '}
-                    <strong>5 to 7 working days</strong>. Rejected requests refund automatically to
-                    your wallet.
+                    Minimum withdrawal is <strong>{formatUsd(10000)}</strong> (Fixed rate $1 = ₹85).{' '}
+                    <strong>18% tax</strong> is deducted on every withdrawal, and approved payouts
+                    are credited within <strong>5 to 7 working days</strong>.
                   </p>
                 </div>
 
                 <form onSubmit={handleWithdraw} className="grid" style={{ gap: 'var(--sp-200)' }} noValidate>
                   <div>
                     <label htmlFor="wdr-amount" className="field-label title-4">
-                      Amount (₹)
+                      Amount ($)
                     </label>
                     <input
                       id="wdr-amount"
                       type="number"
-                      min={10000}
+                      min={inrToUsd(10000)}
+                      step="0.01"
                       className="input mono"
-                      placeholder="10000"
+                      placeholder={String(inrToUsd(10000))}
                       value={withdrawAmount}
                       onChange={(e) => setWithdrawAmount(e.target.value)}
                       required
@@ -1275,7 +1280,7 @@ export default function DashboardPage() {
                             Withdrawal Amount
                           </span>
                           <span className="mono caption-3">
-                            ₹{Number(withdrawAmount).toLocaleString('en-IN')}
+                            ${Number(withdrawAmount).toFixed(2)}
                           </span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1283,7 +1288,7 @@ export default function DashboardPage() {
                             18% Tax Cut
                           </span>
                           <span className="mono caption-3" style={{ color: 'var(--danger)' }}>
-                            −₹{Math.round(Number(withdrawAmount) * 0.18).toLocaleString('en-IN')}
+                            −${(Number(withdrawAmount) * 0.18).toFixed(2)}
                           </span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1291,11 +1296,7 @@ export default function DashboardPage() {
                             Net Amount You Receive
                           </span>
                           <span className="mono body-4" style={{ color: 'var(--success)' }}>
-                            ₹
-                            {Math.max(
-                              0,
-                              Number(withdrawAmount) - Math.round(Number(withdrawAmount) * 0.18)
-                            ).toLocaleString('en-IN')}
+                            ${(Number(withdrawAmount) * 0.82).toFixed(2)}
                           </span>
                         </div>
                       </div>
@@ -1324,7 +1325,7 @@ export default function DashboardPage() {
                       <tbody>
                         {withdrawals.map((w) => (
                           <tr key={w.id}>
-                            <td className="mono body-4">₹{w.amount}</td>
+                            <td className="mono body-4">{formatUsd(w.amount)}</td>
                             <td className="caption-2">
                               {w.payoutMethod}: {w.payoutDetails}
                             </td>
@@ -1411,10 +1412,10 @@ export default function DashboardPage() {
                                 color: isCredit ? 'var(--success)' : 'var(--danger)',
                               }}
                             >
-                              {isCredit ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN')}
+                              {isCredit ? '+' : '-'}{formatUsd(tx.amount)}
                             </div>
                             <div className="mono caption-5" style={{ color: 'var(--text-muted)' }}>
-                              Bal ₹{tx.balanceAfter.toLocaleString('en-IN')}
+                              Bal {formatUsd(tx.balanceAfter)}
                             </div>
                           </div>
                         </div>
@@ -1468,11 +1469,11 @@ export default function DashboardPage() {
             >
               <div>
                 <h2 className="heading-6" style={{ marginBottom: 'var(--sp-50)' }}>
-                  Generate single use ₹1,000 activation code
+                  Generate single use {formatUsd(1000)} activation code
                 </h2>
                 <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-                  Requires at least ₹1,000 in your wallet balance. Deducts ₹1,000 immediately on
-                  generation.
+                  Requires at least {formatUsd(1000)} in your wallet balance. Deducts{' '}
+                  {formatUsd(1000)} immediately on generation.
                 </p>
               </div>
               <button
@@ -1482,7 +1483,7 @@ export default function DashboardPage() {
                 onClick={handleGenerateCode}
               >
                 <Key size={18} weight="regular" aria-hidden="true" />
-                Generate ₹1,000 code
+                Generate {formatUsd(1000)} code
               </button>
             </section>
 
@@ -1526,8 +1527,8 @@ export default function DashboardPage() {
                     <div className="card-inner grid" style={{ gap: 'var(--sp-75)' }}>
                       <div className="title-4">No activation codes generated yet</div>
                       <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-                        Once your account is active with ₹1,000 or more, generate codes here to
-                        onboard downline partners.
+                        Once your account is active with {formatUsd(1000)} or more, generate codes
+                        here to onboard downline partners.
                       </p>
                     </div>
                   );
@@ -1566,7 +1567,7 @@ export default function DashboardPage() {
                               {c.code}
                             </span>
                             <span className="mono caption-5" style={{ color: 'var(--text-secondary)' }}>
-                              ₹{c.amount}
+                              {formatUsd(c.amount)}
                             </span>
                           </div>
                           <span
@@ -1638,7 +1639,7 @@ export default function DashboardPage() {
                       {filteredCodes.map((c) => (
                         <tr key={c.id}>
                           <td className="mono body-4">{c.code}</td>
-                          <td className="mono body-6">₹{c.amount}</td>
+                          <td className="mono body-6">{formatUsd(c.amount)}</td>
                           <td>
                             <span
                               className={`badge caption-3 ${

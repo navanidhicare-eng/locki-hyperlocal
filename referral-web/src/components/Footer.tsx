@@ -25,7 +25,7 @@ export function Footer() {
             <BrandLogo size="md" />
             <div>
               <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                Mana Clubs Partner Network &amp; Wallet Portal
+                MDC • Fulfill Your Dreams
               </div>
             </div>
           </div>

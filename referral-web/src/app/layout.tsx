@@ -4,19 +4,19 @@ import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'mclubs — Mana Clubs | Partner Network & Five-Level Rewards',
+  title: 'MDC — Fulfill Your Dreams | Partner Network & Wallet',
   description:
-    'Join Mana Clubs (mclubs). Activate with a ₹1,000 code to unlock instant five-level wallet payouts and twelve-month milestone income.',
+    'Join MDC. Fulfill your dreams with five-level instant payouts and twelve-month milestone rewards.',
   manifest: '/manifest.json',
   icons: {
     icon: '/icon.svg',
   },
   openGraph: {
-    title: 'mclubs — Mana Clubs',
+    title: 'MDC — Fulfill Your Dreams',
     description:
-      'One-time ₹1,000 activation unlocks instant five-level payouts and twelve-month milestone rewards on Mana Clubs.',
+      'Join MDC and unlock five-level instant rewards and twelve-month milestone income.',
     type: 'website',
-    images: ['/logos/mclubs-logo.jpg'],
+    images: ['/logos/mdc-logo.jpg'],
   },
 };
 

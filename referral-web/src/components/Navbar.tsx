@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { SignOut, Wallet } from '@phosphor-icons/react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { formatUsd } from '@/lib/currency';
 
 interface NavActionProps {
   isAuthenticated?: boolean;
@@ -85,19 +86,19 @@ export function Navbar({
                   type="button"
                   className="wallet-pill"
                   onClick={onWalletClick}
-                  aria-label={`Wallet balance ₹${walletBalance.toLocaleString('en-IN')}`}
+                  aria-label={`Wallet balance ${formatUsd(walletBalance)}`}
                 >
                   <Wallet size={20} weight="duotone" color="#34d399" aria-hidden="true" />
-                  <span className="mono button-sm">₹{walletBalance.toLocaleString('en-IN')}</span>
+                  <span className="mono button-sm">{formatUsd(walletBalance)}</span>
                 </button>
               ) : (
                 <Link
                   href="/dashboard?tab=wallet"
                   className="wallet-pill"
-                  aria-label={`Wallet balance ₹${walletBalance.toLocaleString('en-IN')}`}
+                  aria-label={`Wallet balance ${formatUsd(walletBalance)}`}
                 >
                   <Wallet size={20} weight="duotone" color="#34d399" aria-hidden="true" />
-                  <span className="mono button-sm">₹{walletBalance.toLocaleString('en-IN')}</span>
+                  <span className="mono button-sm">{formatUsd(walletBalance)}</span>
                 </Link>
               )
             )}

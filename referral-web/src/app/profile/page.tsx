@@ -27,6 +27,7 @@ import {
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { copyToClipboard } from '@/lib/clipboard';
+import { formatUsd } from '@/lib/currency';
 import { DashboardSkeleton } from '@/components/Skeleton';
 
 interface ProfileDetails {
@@ -434,7 +435,7 @@ export default function ProfilePage() {
                 My Money
               </span>
             </div>
-            <div className="mono heading-3">₹{profile.walletBalance.toLocaleString('en-IN')}</div>
+            <div className="mono heading-3">{formatUsd(profile.walletBalance)}</div>
           </div>
 
           <div className="card-compact grid" style={{ gap: 'var(--sp-100)' }}>
@@ -550,7 +551,7 @@ export default function ProfilePage() {
             <span className="body-4">
               {profile.activatedAt
                 ? new Date(profile.activatedAt).toLocaleDateString('en-IN')
-                : 'Enter ₹1,000 Code'}
+                : 'Enter Activation Code'}
             </span>
           </div>
 

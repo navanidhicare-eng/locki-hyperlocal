@@ -121,7 +121,7 @@ function RegisterFormContent() {
         <div style={{ marginBottom: 'var(--sp-100)' }}>
           <span className="badge badge-inactive caption-3">
             <Clock size={14} weight="regular" aria-hidden="true" />
-            Starts INACTIVE until ₹1,000 activation
+            Starts INACTIVE until {`$11.76`} activation
           </span>
         </div>
         <h1 className="heading-4" style={{ marginBottom: 'var(--sp-75)' }}>
