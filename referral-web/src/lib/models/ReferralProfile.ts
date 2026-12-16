@@ -8,6 +8,12 @@ export interface ILevelCounts {
   l5: number;
 }
 
+export interface INominee {
+  name: string;
+  relation: string;
+  phone: string;
+}
+
 export interface IReferralProfile {
   _id: Types.ObjectId;
   lokiUserId: string;
@@ -27,6 +33,8 @@ export interface IReferralProfile {
   walletBalance: number;
   lockVersion: number;
   levelCounts: ILevelCounts;
+  maxQualifiedLevel: number;
+  nominee?: INominee | null;
   activatedAt?: Date | null;
   createdAt?: Date;
   updatedAt?: Date;
@@ -78,15 +86,28 @@ const ReferralProfileSchema = new Schema<IReferralProfile>(
       l4: { type: Number, default: 0 },
       l5: { type: Number, default: 0 },
     },
+    maxQualifiedLevel: { type: Number, default: 0, min: 0, max: 5, index: true },
+    nominee: {
+      type: {
+        name: { type: String, trim: true, default: '' },
+        relation: { type: String, trim: true, default: '' },
+        phone: { type: String, trim: true, default: '' },
+      },
+      default: null,
+    },
     activatedAt: { type: Date, default: null },
   },
   { timestamps: true, collection: 'referral_profiles' }
 );
 
+ReferralProfileSchema.index({ sponsorId: 1, status: 1, maxQualifiedLevel: 1 });
+
 if (
   mongoose.models.ReferralProfile &&
   (!mongoose.models.ReferralProfile.schema.path('permanentId') ||
-    !mongoose.models.ReferralProfile.schema.path('legacyReferralCodes'))
+    !mongoose.models.ReferralProfile.schema.path('legacyReferralCodes') ||
+    !mongoose.models.ReferralProfile.schema.path('maxQualifiedLevel') ||
+    !mongoose.models.ReferralProfile.schema.path('nominee'))
 ) {
   mongoose.deleteModel('ReferralProfile');
 }

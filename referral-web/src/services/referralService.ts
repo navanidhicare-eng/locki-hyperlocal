@@ -732,9 +732,25 @@ export async function activateProfileWithCode(profileId: string, rawCode: string
       }
 
       const rule = MILESTONE_RULES[entry.level];
-      const countForLevel = updatedUpline.levelCounts[`l${entry.level}` as keyof typeof updatedUpline.levelCounts];
+      let isLevelQualified = false;
+      if (entry.level === 1) {
+        isLevelQualified = updatedUpline.levelCounts.l1 >= rule.targetActive;
+      } else {
+        const qualifiedLegs = await ReferralProfileModel.countDocuments({
+          sponsorId: updatedUpline._id,
+          status: 'ACTIVE',
+          maxQualifiedLevel: { $gte: entry.level - 1 },
+        }).session(session);
+        isLevelQualified = qualifiedLegs >= 25;
+      }
 
-      if (countForLevel >= rule.targetActive) {
+      if (isLevelQualified) {
+        await ReferralProfileModel.updateOne(
+          { _id: updatedUpline._id },
+          { $max: { maxQualifiedLevel: entry.level } },
+          { session }
+        );
+
         const existingPlan = await MonthlyBonusPlanModel.findOne({
           profileId: updatedUpline._id,
           levelReached: entry.level,
@@ -1095,8 +1111,8 @@ export async function createWithdrawalRequest(params: {
   payoutDetails: string;
 }) {
   const amount = Math.floor(Number(params.amount));
-  if (!Number.isFinite(amount) || amount < 100) {
-    throw new DomainError('Minimum withdrawal amount is ₹100', 400);
+  if (!Number.isFinite(amount) || amount < 10000) {
+    throw new DomainError('Minimum withdrawal amount is ₹10,000', 400);
   }
   if (!params.payoutDetails?.trim()) {
     throw new DomainError('UPI ID or bank details are required', 400);
@@ -1110,11 +1126,16 @@ export async function createWithdrawalRequest(params: {
       throw new DomainError('Activate your account before requesting a withdrawal', 403);
     }
 
+    const taxAmount = Math.round(amount * 0.18);
+    const netPayableAmount = Math.max(0, amount - taxAmount);
+
     const [created] = await WithdrawalRequestModel.create(
       [
         {
           profileId: pid,
           amount,
+          taxAmount,
+          netPayableAmount,
           payoutMethod: params.payoutMethod || 'UPI',
           payoutDetails: params.payoutDetails.trim(),
           status: 'PENDING',
@@ -1129,7 +1150,7 @@ export async function createWithdrawalRequest(params: {
       type: 'WITHDRAWAL',
       referenceId: created._id.toString(),
       idempotencyKey: `wdr:debit:${created._id.toString()}`,
-      note: `Withdrawal request via ${params.payoutMethod || 'UPI'} (${params.payoutDetails.trim()})`,
+      note: `Withdrawal request via ${params.payoutMethod || 'UPI'} (${params.payoutDetails.trim()}) • 18% Tax: ₹${taxAmount}, Net Payout: ₹${netPayableAmount}`,
       session,
     });
 
@@ -1216,6 +1237,45 @@ export async function adminCreditWallet(params: {
   });
 }
 
+export async function updateMemberNominee(
+  profileId: string,
+  input: { name: string; relation: string; phone: string }
+) {
+  await connectMongo();
+  const cleanName = input.name.trim();
+  const cleanRelation = input.relation.trim();
+  const cleanPhone = input.phone.trim();
+
+  if (cleanName.length < 2) {
+    throw new DomainError('Enter a valid nominee name', 400);
+  }
+  if (cleanRelation.length < 2) {
+    throw new DomainError('Select or enter nominee relationship', 400);
+  }
+  const tenDigits = extractTenDigitIndianMobile(cleanPhone);
+  if (!tenDigits) {
+    throw new DomainError('Enter a valid 10-digit nominee mobile number', 400);
+  }
+
+  const nominee = {
+    name: cleanName,
+    relation: cleanRelation,
+    phone: `+91${tenDigits}`,
+  };
+
+  const updated = await ReferralProfileModel.findByIdAndUpdate(
+    toObjectId(profileId),
+    { $set: { nominee } },
+    { new: true }
+  ).lean();
+
+  if (!updated) {
+    throw new DomainError('Profile not found', 404);
+  }
+
+  return updated.nominee;
+}
+
 export async function getUserDashboardData(profileId: string) {
   await connectMongo();
   const pid = toObjectId(profileId);
@@ -1228,7 +1288,7 @@ export async function getUserDashboardData(profileId: string) {
         .lean()
     : null;
 
-  const [transactions, codes, bonusPlans, listings, withdrawals, directReferrals] =
+  const [transactions, codes, bonusPlans, listings, withdrawals, directReferrals, directQualAgg] =
     await Promise.all([
       WalletTransactionModel.find({ profileId: pid }).sort({ createdAt: -1 }).limit(50).lean(),
       ActivationCodeModel.find({ generatedBy: pid }).sort({ createdAt: -1 }).limit(30).lean(),
@@ -1236,10 +1296,14 @@ export async function getUserDashboardData(profileId: string) {
       BusinessListingModel.find({ profileId: pid }).sort({ createdAt: -1 }).lean(),
       WithdrawalRequestModel.find({ profileId: pid }).sort({ createdAt: -1 }).limit(20).lean(),
       ReferralProfileModel.find({ sponsorId: pid })
-        .select('fullName phone referralCode status createdAt activatedAt')
+        .select('fullName phone referralCode status createdAt activatedAt maxQualifiedLevel')
         .sort({ createdAt: -1 })
         .limit(50)
         .lean(),
+      ReferralProfileModel.aggregate<{ _id: number; count: number }>([
+        { $match: { sponsorId: pid, status: 'ACTIVE', maxQualifiedLevel: { $gte: 1 } } },
+        { $group: { _id: '$maxQualifiedLevel', count: { $sum: 1 } } },
+      ]),
     ]);
 
   const usedByIds = Array.from(
@@ -1252,9 +1316,18 @@ export async function getUserDashboardData(profileId: string) {
     : [];
   const usedByMap = new Map(usedByProfiles.map((p) => [p._id.toString(), p]));
 
+  const countLegsAtLeast = (minQualifiedLevel: number) =>
+    directQualAgg
+      .filter((row) => (row._id ?? 0) >= minQualifiedLevel)
+      .reduce((sum, row) => sum + row.count, 0);
+
   const levelProgress = ([1, 2, 3, 4, 5] as const).map((level) => {
-    const activeCount = profile.levelCounts[`l${level}` as keyof typeof profile.levelCounts] ?? 0;
     const rule = MILESTONE_RULES[level];
+    const rawCount = profile.levelCounts[`l${level}` as keyof typeof profile.levelCounts] ?? 0;
+    const activeCount =
+      level === 1
+        ? rawCount
+        : Math.round((Math.min(25, countLegsAtLeast(level - 1)) / 25) * rule.targetActive);
     const plan = bonusPlans.find((p) => p.levelReached === level) || null;
     return {
       level,
@@ -1297,6 +1370,7 @@ export async function getUserDashboardData(profileId: string) {
       walletBalance: profile.walletBalance,
       depth: (profile.ancestors || []).length,
       levelCounts: profile.levelCounts,
+      nominee: profile.nominee ?? null,
       createdAt: profile.createdAt ?? null,
       activatedAt: profile.activatedAt ?? null,
       lokiPro: {
@@ -1361,6 +1435,8 @@ export async function getUserDashboardData(profileId: string) {
     withdrawals: withdrawals.map((w) => ({
       id: w._id.toString(),
       amount: w.amount,
+      taxAmount: w.taxAmount ?? Math.round(w.amount * 0.18),
+      netPayableAmount: w.netPayableAmount ?? w.amount - Math.round(w.amount * 0.18),
       payoutMethod: w.payoutMethod,
       payoutDetails: w.payoutDetails,
       status: w.status,

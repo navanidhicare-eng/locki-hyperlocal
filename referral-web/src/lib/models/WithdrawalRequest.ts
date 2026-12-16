@@ -4,6 +4,8 @@ export interface IWithdrawalRequest {
   _id: Types.ObjectId;
   profileId: Types.ObjectId;
   amount: number;
+  taxAmount?: number;
+  netPayableAmount?: number;
   payoutMethod: string;
   payoutDetails: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -17,6 +19,8 @@ const WithdrawalRequestSchema = new Schema<IWithdrawalRequest>(
   {
     profileId: { type: Schema.Types.ObjectId, ref: 'ReferralProfile', required: true, index: true },
     amount: { type: Number, required: true, min: 1 },
+    taxAmount: { type: Number, default: 0 },
+    netPayableAmount: { type: Number, default: 0 },
     payoutMethod: { type: String, default: 'UPI' },
     payoutDetails: { type: String, required: true },
     status: { type: String, enum: ['PENDING', 'APPROVED', 'REJECTED'], default: 'PENDING', index: true },

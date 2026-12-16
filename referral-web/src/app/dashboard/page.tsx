@@ -182,8 +182,33 @@ export default function DashboardPage() {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawMethod, setWithdrawMethod] = useState('UPI');
   const [withdrawDetails, setWithdrawDetails] = useState('');
+  const [bankAccountNo, setBankAccountNo] = useState('');
+  const [bankIfsc, setBankIfsc] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [bankBranch, setBankBranch] = useState('');
+
+  const [dreamDate, setDreamDate] = useState('');
+  const [dreamDateInput, setDreamDateInput] = useState('');
+  const [editingDreamDate, setEditingDreamDate] = useState(false);
+  const [codeFilter, setCodeFilter] = useState<'UNUSED' | 'USED' | 'ALL'>('UNUSED');
 
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id || typeof window === 'undefined') return;
+    const saved = window.localStorage.getItem(`mclubs_dream_date_${user.id}`) || '';
+    if (saved) {
+      setDreamDate(saved);
+      setDreamDateInput(saved);
+    }
+  }, [user?.id]);
+
+  function saveDreamDate() {
+    if (!dreamDateInput || !user?.id || typeof window === 'undefined') return;
+    window.localStorage.setItem(`mclubs_dream_date_${user.id}`, dreamDateInput);
+    setDreamDate(dreamDateInput);
+    setEditingDreamDate(false);
+  }
 
   const loadTransactionsPage = useCallback(async (pageNum = 1) => {
     setTxLoading(true);
@@ -399,19 +424,43 @@ export default function DashboardPage() {
   async function handleWithdraw(e: FormEvent) {
     e.preventDefault();
     setBanner(null);
-    if (Number(withdrawAmount) < 100 || !withdrawDetails.trim()) {
-      setBanner({ type: 'error', text: 'Enter at least ₹100 and valid UPI or bank details.' });
+    const numericAmt = Number(withdrawAmount);
+    if (!Number.isFinite(numericAmt) || numericAmt < 10000) {
+      setBanner({ type: 'error', text: 'Minimum withdrawal amount is ₹10,000.' });
       return;
     }
+
+    let formattedDetails = withdrawDetails.trim();
+    if (withdrawMethod === 'BANK') {
+      if (
+        !bankAccountNo.trim() ||
+        !bankIfsc.trim() ||
+        !bankName.trim() ||
+        !bankBranch.trim()
+      ) {
+        setBanner({
+          type: 'error',
+          text: 'Enter Bank Account Number, IFSC Code, Bank Name, and Branch.',
+        });
+        return;
+      }
+      formattedDetails = `A/C: ${bankAccountNo.trim()} | IFSC: ${bankIfsc
+        .trim()
+        .toUpperCase()} | Bank: ${bankName.trim()} | Branch: ${bankBranch.trim()}`;
+    } else if (!formattedDetails) {
+      setBanner({ type: 'error', text: 'Enter a valid UPI ID.' });
+      return;
+    }
+
     setBusy(true);
     try {
       const res = await fetch('/api/wallet/withdraw', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: Number(withdrawAmount),
+          amount: numericAmt,
           payoutMethod: withdrawMethod,
-          payoutDetails: withdrawDetails,
+          payoutDetails: formattedDetails,
         }),
       });
       const data = await res.json();
@@ -421,6 +470,10 @@ export default function DashboardPage() {
         setBanner({ type: 'success', text: data.message });
         setWithdrawAmount('');
         setWithdrawDetails('');
+        setBankAccountNo('');
+        setBankIfsc('');
+        setBankName('');
+        setBankBranch('');
         await loadDashboard();
       }
     } finally {
@@ -733,13 +786,113 @@ export default function DashboardPage() {
             </section>
 
             <section className="card grid" style={{ gap: 'var(--sp-200)' }}>
-              <h2 className="heading-6">Twelve month bonus schedules</h2>
+              <h2 className="heading-6">
+                {activePlans.length === 0 ? 'My Dream Goal' : 'My 12-Month Bonus'}
+              </h2>
               {activePlans.length === 0 ? (
-                <div className="card-inner grid" style={{ gap: 'var(--sp-75)' }}>
-                  <div className="title-4">No milestone bonus unlocked yet</div>
+                <div
+                  className="card-inner grid"
+                  style={{
+                    gap: 'var(--sp-75)',
+                    borderColor: 'rgba(0, 229, 255, 0.28)',
+                    background:
+                      'radial-gradient(circle at right top, rgba(0, 229, 255, 0.1), transparent 60%), var(--bg-elevated)',
+                  }}
+                >
+                  <div className="grid" style={{ gap: 10 }}>
+                    {dreamDate && !editingDreamDate ? (
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          flexWrap: 'wrap',
+                          paddingBottom: 10,
+                          borderBottom: '1px solid rgba(0, 229, 255, 0.16)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <span className="badge badge-active mono caption-3">
+                            Promise Date: {new Date(`${dreamDate}T00:00:00`).toLocaleDateString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </span>
+                          {(() => {
+                            const diffDays = Math.ceil(
+                              (new Date(`${dreamDate}T23:59:59`).getTime() - Date.now()) /
+                                (1000 * 60 * 60 * 24)
+                            );
+                            return (
+                              <span className="mono caption-5" style={{ color: 'var(--success)' }}>
+                                {diffDays > 0 ? `${diffDays} days left` : 'Target day arrived!'}
+                              </span>
+                            );
+                          })()}
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm button-xsm"
+                          style={{ minHeight: 34, padding: '4px 10px' }}
+                          onClick={() => setEditingDreamDate(true)}
+                        >
+                          Change Date
+                        </button>
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          flexWrap: 'wrap',
+                          paddingBottom: 10,
+                          borderBottom: '1px solid rgba(0, 229, 255, 0.16)',
+                        }}
+                      >
+                        <span className="caption-2" style={{ color: 'var(--text-secondary)' }}>
+                          Set your Dream Promise Date:
+                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <input
+                            type="date"
+                            className="input mono"
+                            style={{ width: 'auto', minHeight: 38, padding: '6px 10px' }}
+                            aria-label="Dream Promise Date"
+                            value={dreamDateInput}
+                            onChange={(e) => setDreamDateInput(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm button-xsm"
+                            style={{ minHeight: 38 }}
+                            disabled={!dreamDateInput}
+                            onClick={saveDreamDate}
+                          >
+                            Save Promise
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="title-4" style={{ color: 'var(--accent)' }}>
+                      {dreamDate
+                        ? `“I promise myself to fulfill my lifelong dreams by ${new Date(
+                            `${dreamDate}T00:00:00`
+                          ).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })} — my time starts now.”`
+                        : '“Turn the dreams you\u2019ve held for years into reality — your time starts now.”'}
+                    </div>
+                  </div>
                   <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-                    Reach 25 active direct referrals at Level 1 to unlock ₹1,000 per month for
-                    twelve installments.
+                    Every big goal begins with one step. Grow your team to unlock twelve months of
+                    recurring milestone rewards.
                   </p>
                 </div>
               ) : (
@@ -990,8 +1143,10 @@ export default function DashboardPage() {
                     Request withdrawal
                   </h2>
                   <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-                    Minimum withdrawal is ₹100. Rejected requests refund automatically to your
-                    wallet balance.
+                    Minimum withdrawal is <strong>₹10,000</strong>. <strong>18% tax</strong> is
+                    deducted on every withdrawal, and approved payouts are credited within{' '}
+                    <strong>5 to 7 working days</strong>. Rejected requests refund automatically to
+                    your wallet.
                   </p>
                 </div>
 
@@ -1003,9 +1158,9 @@ export default function DashboardPage() {
                     <input
                       id="wdr-amount"
                       type="number"
-                      min={100}
+                      min={10000}
                       className="input mono"
-                      placeholder="100"
+                      placeholder="10000"
                       value={withdrawAmount}
                       onChange={(e) => setWithdrawAmount(e.target.value)}
                       required
@@ -1027,18 +1182,124 @@ export default function DashboardPage() {
                     </select>
                   </div>
 
-                  <div>
-                    <label htmlFor="wdr-details" className="field-label title-4">
-                      UPI ID or bank details
-                    </label>
-                    <input
-                      id="wdr-details"
-                      className="input"
-                      placeholder="partner@upi"
-                      value={withdrawDetails}
-                      onChange={(e) => setWithdrawDetails(e.target.value)}
-                      required
-                    />
+                  {withdrawMethod === 'UPI' ? (
+                    <div>
+                      <label htmlFor="wdr-details" className="field-label title-4">
+                        UPI ID *
+                      </label>
+                      <input
+                        id="wdr-details"
+                        className="input"
+                        placeholder="partner@upi"
+                        value={withdrawDetails}
+                        onChange={(e) => setWithdrawDetails(e.target.value)}
+                        required
+                      />
+                    </div>
+                  ) : (
+                    <div className="grid" style={{ gap: 'var(--sp-100)' }}>
+                      <div>
+                        <label htmlFor="wdr-ac" className="field-label title-4">
+                          Bank Account Number *
+                        </label>
+                        <input
+                          id="wdr-ac"
+                          className="input mono"
+                          placeholder="Enter account number"
+                          value={bankAccountNo}
+                          onChange={(e) => setBankAccountNo(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="grid grid-2" style={{ gap: 'var(--sp-100)' }}>
+                        <div>
+                          <label htmlFor="wdr-ifsc" className="field-label title-4">
+                            IFSC Code *
+                          </label>
+                          <input
+                            id="wdr-ifsc"
+                            className="input mono"
+                            placeholder="SBIN0001234"
+                            value={bankIfsc}
+                            onChange={(e) => setBankIfsc(e.target.value.toUpperCase())}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="wdr-bank-name" className="field-label title-4">
+                            Bank Name *
+                          </label>
+                          <input
+                            id="wdr-bank-name"
+                            className="input"
+                            placeholder="State Bank of India"
+                            value={bankName}
+                            onChange={(e) => setBankName(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label htmlFor="wdr-branch" className="field-label title-4">
+                          Branch Name *
+                        </label>
+                        <input
+                          id="wdr-branch"
+                          className="input"
+                          placeholder="Enter branch name"
+                          value={bankBranch}
+                          onChange={(e) => setBankBranch(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 18% Tax Breakdown Notice */}
+                  <div
+                    className="card-inner grid"
+                    style={{
+                      gap: 6,
+                      padding: '12px 14px',
+                      borderColor: 'rgba(255, 184, 0, 0.3)',
+                      background: 'rgba(255, 184, 0, 0.06)',
+                    }}
+                  >
+                    <div className="caption-3" style={{ color: 'var(--warning)' }}>
+                      18% Tax Deduction Applies at Withdrawal
+                    </div>
+                    {Number(withdrawAmount) > 0 && (
+                      <div className="grid" style={{ gap: 4 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span className="caption-5" style={{ color: 'var(--text-secondary)' }}>
+                            Withdrawal Amount
+                          </span>
+                          <span className="mono caption-3">
+                            ₹{Number(withdrawAmount).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span className="caption-5" style={{ color: 'var(--text-secondary)' }}>
+                            18% Tax Cut
+                          </span>
+                          <span className="mono caption-3" style={{ color: 'var(--danger)' }}>
+                            −₹{Math.round(Number(withdrawAmount) * 0.18).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span className="caption-3" style={{ color: 'var(--text-primary)' }}>
+                            Net Amount You Receive
+                          </span>
+                          <span className="mono body-4" style={{ color: 'var(--success)' }}>
+                            ₹
+                            {Math.max(
+                              0,
+                              Number(withdrawAmount) - Math.round(Number(withdrawAmount) * 0.18)
+                            ).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <button
@@ -1226,20 +1487,66 @@ export default function DashboardPage() {
             </section>
 
             <section className="card grid" style={{ gap: 'var(--sp-200)' }}>
-              <h2 className="heading-6">Generated codes</h2>
-              {codes.length === 0 ? (
-                <div className="card-inner grid" style={{ gap: 'var(--sp-75)' }}>
-                  <div className="title-4">No activation codes generated yet</div>
-                  <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-                    Once your account is active with ₹1,000 or more, generate codes here to
-                    onboard downline partners.
-                  </p>
-                </div>
-              ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 'var(--sp-100)',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <h2 className="heading-6">Generated codes</h2>
+                {codes.length > 0 && (
+                  <div className="tabs">
+                    {(['UNUSED', 'USED', 'ALL'] as const).map((key) => {
+                      const count =
+                        key === 'ALL'
+                          ? codes.length
+                          : codes.filter((c) => c.status === key).length;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`tab button-sm ${codeFilter === key ? 'tab-active' : ''}`}
+                          onClick={() => setCodeFilter(key)}
+                        >
+                          {key} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+              {(() => {
+                const filteredCodes =
+                  codeFilter === 'ALL' ? codes : codes.filter((c) => c.status === codeFilter);
+                if (codes.length === 0) {
+                  return (
+                    <div className="card-inner grid" style={{ gap: 'var(--sp-75)' }}>
+                      <div className="title-4">No activation codes generated yet</div>
+                      <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
+                        Once your account is active with ₹1,000 or more, generate codes here to
+                        onboard downline partners.
+                      </p>
+                    </div>
+                  );
+                }
+                if (filteredCodes.length === 0) {
+                  return (
+                    <div className="card-inner grid" style={{ gap: 'var(--sp-75)' }}>
+                      <div className="title-4">No {codeFilter.toLowerCase()} codes</div>
+                      <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
+                        Switch tabs above to view {codeFilter === 'UNUSED' ? 'used' : 'unused'} codes.
+                      </p>
+                    </div>
+                  );
+                }
+                return (
                 <>
                   {/* Mobile compact cards (no horizontal scroll/clipping) */}
                   <div className="mobile-only" style={{ gap: 'var(--sp-100)' }}>
-                    {codes.map((c) => (
+                    {filteredCodes.map((c) => (
                       <div
                         key={c.id}
                         className="card-inner grid"
@@ -1328,7 +1635,7 @@ export default function DashboardPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {codes.map((c) => (
+                      {filteredCodes.map((c) => (
                         <tr key={c.id}>
                           <td className="mono body-4">{c.code}</td>
                           <td className="mono body-6">₹{c.amount}</td>
@@ -1385,7 +1692,8 @@ export default function DashboardPage() {
                   </table>
                   </div>
                 </>
-              )}
+                );
+              })()}
             </section>
           </div>
         )}

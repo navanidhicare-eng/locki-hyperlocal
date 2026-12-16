@@ -126,11 +126,11 @@ function RegisterFormContent() {
           </span>
         </div>
         <h1 className="heading-4" style={{ marginBottom: 'var(--sp-75)' }}>
-          Create partner account
+          Join Mana Clubs as a Member
         </h1>
         <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-          Join under your sponsor lineage to receive your permanent Member ID, activate your
-          wallet, and unlock Mana Clubs Pro.
+          Become a member today and fulfill your dreams — receive your permanent Member ID, activate
+          your wallet, and start growing your rewards.
         </p>
       </div>
 

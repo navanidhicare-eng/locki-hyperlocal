@@ -49,6 +49,11 @@ interface ProfileDetails {
   };
   createdAt?: string | null;
   activatedAt?: string | null;
+  nominee?: {
+    name: string;
+    relation: string;
+    phone: string;
+  } | null;
   lokiPro?: {
     isProActive: boolean;
     activatedAt: string | null;
@@ -78,6 +83,67 @@ export default function ProfilePage() {
   const [sponsor, setSponsor] = useState<SponsorSummary | null>(null);
   const [listings, setListings] = useState<ListingSummary[]>([]);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [dreamText, setDreamText] = useState('');
+  const [dreamInput, setDreamInput] = useState('');
+  const [editingDream, setEditingDream] = useState(false);
+
+  const [nomineeName, setNomineeName] = useState('');
+  const [nomineeRelation, setNomineeRelation] = useState('Spouse');
+  const [nomineePhone, setNomineePhone] = useState('');
+  const [editingNominee, setEditingNominee] = useState(false);
+  const [savingNominee, setSavingNominee] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    if (profile.nominee?.name) {
+      setNomineeName(profile.nominee.name);
+      setNomineeRelation(profile.nominee.relation || 'Spouse');
+      setNomineePhone(profile.nominee.phone || '');
+    }
+  }, [profile]);
+
+  async function saveNominee(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingNominee(true);
+    setBanner(null);
+    try {
+      const res = await fetch('/api/profile/nominee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: nomineeName,
+          relation: nomineeRelation,
+          phone: nomineePhone,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setBanner({ type: 'error', text: data.message || 'Could not save nominee.' });
+      } else {
+        setProfile((prev) => (prev ? { ...prev, nominee: data.nominee } : prev));
+        setEditingNominee(false);
+        setBanner({ type: 'success', text: 'Nominee details saved!' });
+      }
+    } finally {
+      setSavingNominee(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!profile?.id || typeof window === 'undefined') return;
+    const saved = window.localStorage.getItem(`mclubs_dream_text_${profile.id}`) || '';
+    setDreamText(saved);
+    setDreamInput(saved);
+  }, [profile?.id]);
+
+  function saveDream() {
+    if (!profile?.id || typeof window === 'undefined') return;
+    const trimmed = dreamInput.trim();
+    window.localStorage.setItem(`mclubs_dream_text_${profile.id}`, trimmed);
+    setDreamText(trimmed);
+    setEditingDream(false);
+    setBanner({ type: 'success', text: 'Your dream has been saved!' });
+  }
 
   const loadProfile = useCallback(async () => {
     try {
@@ -372,22 +438,65 @@ export default function ProfilePage() {
           </div>
 
           <div className="card-compact grid" style={{ gap: 'var(--sp-100)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-100)' }}>
-              <div className={`icon-badge ${profile.lokiPro?.isProActive ? 'icon-badge-accent' : 'icon-badge-warn'}`}>
-                <Crown size={26} weight="duotone" aria-hidden="true" />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-100)' }}>
+                <div className="icon-badge icon-badge-accent">
+                  <Crown size={26} weight="duotone" aria-hidden="true" />
+                </div>
+                <span className="title-4" style={{ color: 'var(--text-secondary)' }}>
+                  My Dream
+                </span>
               </div>
-              <span className="title-4" style={{ color: 'var(--text-secondary)' }}>
-                Mana Clubs Pro
-              </span>
+              {dreamText && !editingDream && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm button-xsm"
+                  style={{ minHeight: 32, padding: '4px 10px' }}
+                  onClick={() => setEditingDream(true)}
+                >
+                  Edit
+                </button>
+              )}
             </div>
-            <div className="heading-4">
-              {profile.lokiPro?.isProActive
-                ? `${profile.lokiPro.remainingDays} Days Left`
-                : 'Not Active'}
-            </div>
-            {profile.lokiPro?.proExpiresAt && (
-              <div className="caption-4" style={{ color: 'var(--text-muted)' }}>
-                Till {new Date(profile.lokiPro.proExpiresAt).toLocaleDateString('en-IN')}
+
+            {dreamText && !editingDream ? (
+              <div className="body-4" style={{ color: 'var(--accent)' }}>
+                &ldquo;{dreamText}&rdquo;
+              </div>
+            ) : (
+              <div className="grid" style={{ gap: 8 }}>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="Write your dream (e.g. Own House, Car...)"
+                  maxLength={120}
+                  value={dreamInput}
+                  onChange={(e) => setDreamInput(e.target.value)}
+                />
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm button-sm"
+                    style={{ minHeight: 36 }}
+                    disabled={!dreamInput.trim()}
+                    onClick={saveDream}
+                  >
+                    Save Dream
+                  </button>
+                  {editingDream && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm button-sm"
+                      style={{ minHeight: 36 }}
+                      onClick={() => {
+                        setDreamInput(dreamText);
+                        setEditingDream(false);
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -456,6 +565,135 @@ export default function ProfilePage() {
               {sponsor ? `${sponsor.name} (${sponsor.referralCode})` : 'Mana Clubs Main'}
             </span>
           </div>
+        </section>
+
+        {/* Nominee Details */}
+        <section
+          className="card grid"
+          style={{ gap: 'var(--sp-200)', marginBottom: 'var(--sp-300)' }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-100)' }}>
+              <div className="icon-badge-sm icon-badge-accent">
+                <UsersThree size={20} weight="duotone" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="heading-6">Nominee Details</h2>
+                <p className="caption-5" style={{ color: 'var(--text-muted)' }}>
+                  Family nominee for your Mana Clubs account
+                </p>
+              </div>
+            </div>
+            {profile.nominee?.name && !editingNominee && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm button-xsm"
+                style={{ minHeight: 34, padding: '4px 12px' }}
+                onClick={() => setEditingNominee(true)}
+              >
+                Edit
+              </button>
+            )}
+          </div>
+
+          {profile.nominee?.name && !editingNominee ? (
+            <div className="grid grid-3" style={{ gap: 'var(--sp-100)' }}>
+              <div className="card-inner">
+                <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
+                  Nominee Name
+                </div>
+                <div className="body-4" style={{ marginTop: 4 }}>
+                  {profile.nominee.name}
+                </div>
+              </div>
+              <div className="card-inner">
+                <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
+                  Relationship
+                </div>
+                <div className="body-4" style={{ marginTop: 4 }}>
+                  {profile.nominee.relation}
+                </div>
+              </div>
+              <div className="card-inner">
+                <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
+                  Mobile Number
+                </div>
+                <div className="mono body-4" style={{ marginTop: 4 }}>
+                  {profile.nominee.phone}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={saveNominee} className="grid" style={{ gap: 'var(--sp-100)' }}>
+              <div className="grid grid-3" style={{ gap: 'var(--sp-100)' }}>
+                <div>
+                  <label htmlFor="nom-name" className="field-label title-4">
+                    Nominee Name *
+                  </label>
+                  <input
+                    id="nom-name"
+                    className="input"
+                    placeholder="Full name"
+                    value={nomineeName}
+                    onChange={(e) => setNomineeName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="nom-rel" className="field-label title-4">
+                    Relationship *
+                  </label>
+                  <select
+                    id="nom-rel"
+                    className="select"
+                    value={nomineeRelation}
+                    onChange={(e) => setNomineeRelation(e.target.value)}
+                  >
+                    <option value="Spouse">Spouse</option>
+                    <option value="Father">Father</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Son">Son</option>
+                    <option value="Daughter">Daughter</option>
+                    <option value="Brother">Brother</option>
+                    <option value="Sister">Sister</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="nom-phone" className="field-label title-4">
+                    Nominee Mobile *
+                  </label>
+                  <input
+                    id="nom-phone"
+                    className="input mono"
+                    placeholder="10-digit mobile"
+                    value={nomineePhone}
+                    onChange={(e) => setNomineePhone(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="submit" className="btn btn-primary btn-sm button-sm" disabled={savingNominee}>
+                  {savingNominee ? 'Saving...' : 'Save Nominee'}
+                </button>
+                {editingNominee && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm button-sm"
+                    onClick={() => {
+                      setNomineeName(profile.nominee?.name || '');
+                      setNomineeRelation(profile.nominee?.relation || 'Spouse');
+                      setNomineePhone(profile.nominee?.phone || '');
+                      setEditingNominee(false);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
         </section>
 
         {/* My Shops / Services (Clean visual summary) */}
