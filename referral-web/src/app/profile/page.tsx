@@ -190,8 +190,8 @@ export default function ProfilePage() {
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'Join me on mclubs',
-          text: `Use my Mana Clubs ID ${idNo} to join:`,
+          title: 'Join me on My Dreams Club',
+          text: `Join My Dreams Club with my ID ${idNo}:`,
           url: link,
         });
         return;

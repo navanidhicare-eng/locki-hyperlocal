@@ -500,8 +500,8 @@ export default function DashboardPage() {
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'Join me on mclubs',
-          text: `Use my Mana Clubs referral code ${memberCode} to join:`,
+          title: 'Join me on My Dreams Club',
+          text: `Join My Dreams Club with my referral code ${memberCode}:`,
           url: link,
         });
         return;
