@@ -4,17 +4,17 @@ import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'MDC — Fulfill Your Dreams | Partner Network & Wallet',
+  title: 'MDC (My Dreams Club) — Fulfill Your Dreams',
   description:
-    'Join MDC. Fulfill your dreams with five-level instant payouts and twelve-month milestone rewards.',
+    'Join My Dreams Club (MDC). Fulfill your dreams with five-level instant payouts and twelve-month milestone rewards.',
   manifest: '/manifest.json',
   icons: {
     icon: '/icon.svg',
   },
   openGraph: {
-    title: 'MDC — Fulfill Your Dreams',
+    title: 'MDC (My Dreams Club) — Fulfill Your Dreams',
     description:
-      'Join MDC and unlock five-level instant rewards and twelve-month milestone income.',
+      'Join My Dreams Club (MDC) and unlock five-level instant rewards and twelve-month milestone income.',
     type: 'website',
     images: ['/logos/mdc-logo.jpg'],
   },

@@ -1,7 +1,7 @@
 {
-  "name": "MDC — Fulfill Your Dreams",
+  "name": "MDC (My Dreams Club)",
   "short_name": "MDC",
-  "description": "MDC Partner Network — Fulfill Your Dreams",
+  "description": "My Dreams Club (MDC) — Fulfill Your Dreams",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#06070d",

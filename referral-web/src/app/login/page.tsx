@@ -65,10 +65,10 @@ export default function LoginPage() {
           </div>
           <div>
             <h1 className="heading-4" style={{ marginBottom: 'var(--sp-75)' }}>
-              Sign in to mclubs
+              Sign in to MDC
             </h1>
             <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-              Access your Mana Clubs wallet balance, referral tree, and activation codes.
+              Access your My Dreams Club wallet balance, referral tree, and activation codes.
             </p>
           </div>
 

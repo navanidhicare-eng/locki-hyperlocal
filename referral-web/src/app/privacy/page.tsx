@@ -19,14 +19,14 @@ export default function PrivacyPage() {
           </Link>
           <h1 className="heading-3">Privacy policy</h1>
           <p className="body-3" style={{ color: 'var(--text-secondary)' }}>
-            mclubs (Mana Clubs) collects your name, mobile number, optional email, sponsor lineage,
-            and business listing details solely to authenticate your account, process wallet
-            transactions, and manage active Mana Clubs partner listings.
+            MDC (My Dreams Club) collects your name, mobile number, optional email, sponsor
+            lineage, nominee details, and membership records solely to authenticate your account and
+            process wallet transactions.
           </p>
           <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-            Wallet balances and immutable transaction records are stored in the shared Mana Clubs
-            database. Passwords are stored using bcrypt hashes and authentication tokens are issued
-            over HTTP only cookies.
+            Wallet balances and immutable transaction records are stored securely in the MDC (My
+            Dreams Club) database. Passwords are stored using bcrypt hashes and authentication
+            tokens are issued over HTTP-only cookies.
           </p>
         </div>
       </main>

@@ -25,7 +25,7 @@ export function Footer() {
             <BrandLogo size="md" />
             <div>
               <div className="caption-5" style={{ color: 'var(--text-muted)' }}>
-                MDC • Fulfill Your Dreams
+                MDC (My Dreams Club) • Fulfill Your Dreams
               </div>
             </div>
           </div>

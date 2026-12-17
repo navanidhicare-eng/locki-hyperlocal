@@ -19,15 +19,15 @@ export default function TermsPage() {
           </Link>
           <h1 className="heading-3">Terms of service</h1>
           <p className="body-3" style={{ color: 'var(--text-secondary)' }}>
-            Account activation requires redeeming a valid single use ₹1,000 activation code.
-            Business listings remain pending until activation completes, after which they are
-            published automatically to the Mana Clubs network.
+            MDC (My Dreams Club) membership activation requires redeeming a valid single-use $11.76
+            activation code (fixed conversion rate $1 = ₹85). Minimum withdrawal is $117.65 with
+            18% tax deduction, credited within 5 to 7 working days upon approval.
           </p>
           <p className="body-6" style={{ color: 'var(--text-secondary)' }}>
-            Peer to peer wallet transfers are permitted between any valid, non suspended members
-            using their referral code, with self transfers blocked and every transfer recorded in
-            an atomic ledger. Milestone bonus schedules unlock once per user and level and disburse
-            up to twelve monthly installments.
+            Peer-to-peer wallet transfers are permitted between valid, non-suspended MDC members
+            using their Permanent ID, mobile number, or email, with self-transfers blocked and every
+            transfer recorded in an atomic ledger. Milestone bonus schedules unlock once per member
+            and level under the 25×25 balance rule and disburse up to twelve monthly installments.
           </p>
         </div>
       </main>

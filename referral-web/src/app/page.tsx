@@ -80,7 +80,7 @@ export default async function LandingPage() {
               }}
             >
               <Sparkle size={14} weight="duotone" aria-hidden="true" />
-              <span>MDC • Fulfill Your Dreams</span>
+              <span>MDC (My Dreams Club) • Fulfill Your Dreams</span>
             </div>
 
             <h1 className="heading-2 hero-heading-gradient" style={{ maxWidth: 500 }}>
